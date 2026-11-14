@@ -32,6 +32,13 @@ async function initDB() {
     )
   `);
 
+  // Currency of the group's amounts (deposits...). Only a label - amounts are never converted.
+  // Added after the table existed.
+  const groupColumns = await db.all(`PRAGMA table_info(groups)`);
+  if (!groupColumns.some((column) => column.name === "currency")) {
+    await db.exec(`ALTER TABLE groups ADD COLUMN currency TEXT NOT NULL DEFAULT 'PLN'`);
+  }
+
   // Tworzymy tabelę List
   await db.exec(`
     CREATE TABLE IF NOT EXISTS lists (

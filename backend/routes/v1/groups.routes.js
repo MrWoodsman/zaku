@@ -48,5 +48,55 @@ router.post("/join", async (req, res) => {
   }
 });
 
+// Currencies a group can pick (ISO 4217). Keep in sync with frontend/src/config/currencies.ts.
+const CURRENCIES = ["PLN", "EUR", "USD", "GBP", "CZK", "CHF", "SEK", "NOK", "DKK", "HUF", "RON", "UAH"];
+
+// Group endpoints skip the group check in app.js, so the settings ones do it themselves
+async function findGroup(req, res) {
+  const groupId = req.headers["x-group-id"];
+  if (!groupId) {
+    res.status(401).json({ message: "Brak ID grupy" });
+    return null;
+  }
+
+  const group = await req.db.get(`SELECT id, currency FROM groups WHERE id = ?`, [groupId]);
+  if (!group) {
+    res.status(401).json({ message: "Nieznana grupa" });
+    return null;
+  }
+  return group;
+}
+
+// GET /api/v1/groups/settings -> Settings shared by the whole group: { currency }
+router.get("/settings", async (req, res) => {
+  try {
+    const group = await findGroup(req, res);
+    if (!group) return;
+    res.json({ currency: group.currency });
+  } catch (err) {
+    req.log.error({ err }, "Failed to read group settings");
+    res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
+// PUT /api/v1/groups/settings -> Body: { currency }. Only changes the label of the amounts.
+router.put("/settings", async (req, res) => {
+  try {
+    const group = await findGroup(req, res);
+    if (!group) return;
+
+    const currency = req.body?.currency;
+    if (!CURRENCIES.includes(currency)) {
+      return res.status(400).json({ message: "Nieprawidłowa waluta" });
+    }
+
+    await req.db.run(`UPDATE groups SET currency = ? WHERE id = ?`, [currency, group.id]);
+    res.json({ currency });
+  } catch (err) {
+    req.log.error({ err }, "Failed to update group settings");
+    res.status(500).json({ message: "Błąd serwera" });
+  }
+});
+
 module.exports = router;
 module.exports.normalizeGroupId = normalizeGroupId;

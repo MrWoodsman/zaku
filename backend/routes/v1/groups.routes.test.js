@@ -39,6 +39,53 @@ describe("nieznana grupa w x-group-id", () => {
   });
 });
 
+describe("ustawienia grupy (waluta)", () => {
+  beforeEach(async () => {
+    await db.run(`INSERT INTO groups (id, name) VALUES ('DOM-AB12', 'DOM-AB12')`);
+  });
+
+  it("domyślna waluta to PLN", async () => {
+    const res = await request(app).get("/api/v1/groups/settings").set("x-group-id", "DOM-AB12");
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ currency: "PLN" });
+  });
+
+  it("zmienia walutę tylko tej grupy", async () => {
+    await db.run(`INSERT INTO groups (id, name) VALUES ('INNA-GRUPA', 'INNA-GRUPA')`);
+
+    const put = await request(app)
+      .put("/api/v1/groups/settings")
+      .set("x-group-id", "DOM-AB12")
+      .send({ currency: "EUR" });
+    expect(put.status).toBe(200);
+    expect(put.body).toEqual({ currency: "EUR" });
+
+    const mine = await request(app).get("/api/v1/groups/settings").set("x-group-id", "DOM-AB12");
+    const other = await request(app).get("/api/v1/groups/settings").set("x-group-id", "INNA-GRUPA");
+    expect(mine.body.currency).toBe("EUR");
+    expect(other.body.currency).toBe("PLN");
+  });
+
+  it("nieznana waluta -> 400", async () => {
+    const res = await request(app)
+      .put("/api/v1/groups/settings")
+      .set("x-group-id", "DOM-AB12")
+      .send({ currency: "XXX" });
+
+    expect(res.status).toBe(400);
+  });
+
+  it("bez grupy -> 401, nieznana grupa -> 401", async () => {
+    const none = await request(app).get("/api/v1/groups/settings");
+    const unknown = await request(app).get("/api/v1/groups/settings").set("x-group-id", "NIE-MA");
+
+    expect(none.status).toBe(401);
+    expect(unknown.status).toBe(401);
+    expect(unknown.body.message).toBe("Nieznana grupa");
+  });
+});
+
 describe("POST /api/v1/groups", () => {
   it("tworzy grupę i normalizuje kod -> 201", async () => {
     const res = await request(app).post("/api/v1/groups").send({ id: "  dom ab12 " });
