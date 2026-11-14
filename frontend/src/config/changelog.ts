@@ -7,6 +7,18 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  /* Not released yet - uncomment this entry (and check the date) when v0.61.0 ships.
+  {
+    version: "0.61.0",
+    date: "14.11.2026",
+    changes: [
+      "Aplikacja jest teraz po angielsku - język zmienisz w Ustawieniach. Po angielsku są wszystkie ekrany, powiadomienia, komunikaty błędów, daty i kwoty",
+      "Waluta grupy - wybierasz ją w Ustawieniach (np. złoty, euro, funt) i dotyczy wszystkich w grupie, np. kuponów kaucji. Zmiana nie przelicza kwot, zmienia tylko ich oznaczenie",
+      "W „Dostosuj pasek” ustawisz kolejność zakładek - łapiesz uchwyt i przeciągasz w górę lub w dół",
+      "Lista sklepów jest ułożona według alfabetu wybranego języka, więc „Żabka” nie ląduje już na końcu",
+    ],
+  },
+  */
   {
     version: "0.60.0",
     date: "07.11.2026",
