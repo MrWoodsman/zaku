@@ -1,5 +1,6 @@
 import type { AddRecipeToListPayload, ShoppingListData } from "@shared/types";
 import { fetchWithGroup } from "./api";
+import { apiErrorMessage, tNow } from "@/i18n";
 
 // DODAWANIE LISTY
 export const addListApi = async (name: string) => {
@@ -11,7 +12,7 @@ export const addListApi = async (name: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się utworzyć listy");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.createList"));
   }
 
   return response.json();
@@ -25,7 +26,7 @@ export const deleteListApi = async (listId: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się usunąć listy");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.deleteList"));
   }
 
   return response.json();
@@ -41,7 +42,7 @@ export const renameListApi = async (listId: string, updatedName: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się zmienić nazwy");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.renameList"));
   }
 
   return response.json();
@@ -51,7 +52,7 @@ export const renameListApi = async (listId: string, updatedName: string) => {
 export const fetchAllShoppingListsApi = async (): Promise<ShoppingListData[]> => {
   const response = await fetchWithGroup("/api/v1/lists");
 
-  if (!response.ok) throw new Error("Błąd pobierania");
+  if (!response.ok) throw new Error(tNow("errors.api.fetch"));
 
   return response.json();
 };
@@ -60,7 +61,7 @@ export const fetchAllShoppingListsApi = async (): Promise<ShoppingListData[]> =>
 export const fetchShoppingListApi = async (listId: string): Promise<ShoppingListData> => {
   const response = await fetchWithGroup(`/api/v1/lists/${listId}`);
 
-  if (!response.ok) throw new Error("Błąd pobierania");
+  if (!response.ok) throw new Error(tNow("errors.api.fetch"));
 
   return response.json();
 };
@@ -88,7 +89,7 @@ export const addRecipeToListApi = async (payload: AddRecipeToListPayload) => {
     body: JSON.stringify(payload),
   });
 
-  if (!response.ok) throw new Error("Błąd podczas dodawania przepisu do listy");
+  if (!response.ok) throw new Error(tNow("errors.api.addRecipeToList"));
 
   return response.json();
 };

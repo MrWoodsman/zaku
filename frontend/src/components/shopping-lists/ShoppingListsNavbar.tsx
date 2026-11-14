@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { ButtonGroup } from "@/components/ui/button-group";
 // COMPONENTS
 import { ListAddOverlay } from "../overlay/lists/ListAddOverlay";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 type ShoppingListsNavbarProps = {
   inputVal: string;
@@ -21,6 +23,7 @@ export function ShoppingListsNavbar({
   setInputVal,
   itemToButSum,
 }: ShoppingListsNavbarProps) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   return (
@@ -34,7 +37,7 @@ export function ShoppingListsNavbar({
             type="text"
             value={inputVal}
             onInput={(e) => setInputVal(e.currentTarget.value)}
-            placeholder="Szukaj"
+            placeholder={t("shopping.search")}
           />
         </ButtonGroup>
         <div className="flex gap-2">
@@ -53,7 +56,7 @@ export function ShoppingListsNavbar({
           </Button>
           <ListAddOverlay>
             <Button variant="accent" onClick={(e) => e.currentTarget.blur()}>
-              Dodaj <Plus className="size-4" />
+              {t("common.add")} <Plus className="size-4" />
             </Button>
           </ListAddOverlay>
         </div>

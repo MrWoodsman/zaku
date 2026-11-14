@@ -1,16 +1,19 @@
 import { Copy, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { SettingsSection } from "./SettingsSection";
 import { SettingsRow } from "./SettingsRow";
 
 export function GroupSection({ groupId, onLeave }: { groupId: string; onLeave: () => void }) {
+  const { t } = useLanguage();
+
   return (
     <SettingsSection
-      title="Grupa"
-      description="Podaj ten kod osobie, z którą chcesz współdzielić listy zakupów."
+      title={t("settings.group.title")}
+      description={t("settings.group.description")}
     >
       <SettingsRow
-        label="ID Grupy"
+        label={t("settings.group.id")}
         trailing={
           <div className="flex items-center gap-1">
             <span className="font-mono text-sm font-semibold tracking-wider">{groupId}</span>
@@ -19,7 +22,7 @@ export function GroupSection({ groupId, onLeave }: { groupId: string; onLeave: (
               size="icon-sm"
               onClick={() => {
                 navigator.clipboard.writeText(groupId);
-                alert("Skopiowano kod do schowka!");
+                alert(t("settings.group.copied"));
               }}
             >
               <Copy className="size-4" />
@@ -28,7 +31,7 @@ export function GroupSection({ groupId, onLeave }: { groupId: string; onLeave: (
         }
       />
       <SettingsRow
-        label="Opuść grupę"
+        label={t("settings.group.leave")}
         destructive
         onClick={onLeave}
         trailing={<LogOut className="size-4 text-destructive" />}

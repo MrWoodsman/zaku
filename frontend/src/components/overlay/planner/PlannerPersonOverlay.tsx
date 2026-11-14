@@ -19,6 +19,8 @@ import {
   useDeletePlannerPersonMutation,
   useUpdatePlannerPersonMutation,
 } from "@/hooks/usePlanner";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface PlannerPersonOverlayProps {
   children: React.ReactNode;
@@ -99,13 +101,14 @@ interface PersonListProps {
 }
 
 function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListProps) {
+  const { t } = useLanguage();
+
   return (
     <>
       <DrawerHeader className="px-0 text-left">
-        <DrawerTitle>Czyj plan?</DrawerTitle>
+        <DrawerTitle>{t("planner.person.whose")}</DrawerTitle>
         <DrawerDescription>
-          Wybierz osobę, której posiłki chcesz widzieć i planować. Wpisy bez osoby są wspólne i widać
-          je u wszystkich.
+          {t("planner.person.whoseDescription")}
         </DrawerDescription>
       </DrawerHeader>
 
@@ -118,7 +121,7 @@ function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListP
           <span className="flex size-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <UsersIcon className="size-3.5" />
           </span>
-          <span className="flex-1 text-sm font-medium">Wszyscy</span>
+          <span className="flex-1 text-sm font-medium">{t("planner.everyone")}</span>
           {selectedId === null && <CheckIcon className="size-4 text-highlight" />}
         </button>
 
@@ -136,7 +139,7 @@ function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListP
             <Button
               size="icon-lg"
               variant="ghost"
-              aria-label={`Edytuj: ${person.name}`}
+              aria-label={t("planner.person.edit", { name: person.name })}
               onClick={() => onEdit(person)}
             >
               <PencilIcon className="text-muted-foreground" />
@@ -145,7 +148,7 @@ function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListP
         ))}
 
         <Button variant="secondary" className="mt-1 h-11 w-full" onClick={onAdd}>
-          <PlusIcon /> Dodaj osobę
+          <PlusIcon /> {t("planner.person.add")}
         </Button>
       </div>
     </>
@@ -161,6 +164,7 @@ interface PersonFormProps {
 }
 
 function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFormProps) {
+  const { t } = useLanguage();
   const [name, setName] = useState(editing?.name ?? "");
   const [color, setColor] = useState<string>(editing?.color ?? PERSON_COLORS[0]);
   const [slots, setSlots] = useState<MealSlot[]>(editing?.slots ?? DEFAULT_SLOTS);
@@ -186,11 +190,11 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
   return (
     <>
       <DrawerHeader className="px-0 text-left">
-        <DrawerTitle>{editing ? "Edytuj osobę" : "Nowa osoba"}</DrawerTitle>
+        <DrawerTitle>{editing ? t("planner.person.editTitle") : t("planner.person.newTitle")}</DrawerTitle>
         <DrawerDescription>
           {editing
-            ? "Zmiana jest widoczna dla całej grupy."
-            : "Imię i kolor pomogą odróżnić posiłki poszczególnych osób."}
+            ? t("planner.person.editDescription")
+            : t("planner.person.newDescription")}
         </DrawerDescription>
       </DrawerHeader>
 
@@ -204,12 +208,12 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
         <Input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Imię"
+          placeholder={t("planner.person.name")}
           maxLength={40}
           className="h-12 bg-secondary/30 text-base"
         />
 
-        <div className="flex flex-wrap items-center gap-3" role="radiogroup" aria-label="Kolor">
+        <div className="flex flex-wrap items-center gap-3" role="radiogroup" aria-label={t("planner.person.color")}>
           {PERSON_COLORS.map((swatch) => (
             <button
               key={swatch}
@@ -244,7 +248,7 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
             <input
               type="color"
               value={color}
-              aria-label="Własny kolor"
+              aria-label={t("planner.person.customColor")}
               onChange={(e) => setColor(e.target.value)}
               className="absolute inset-0 size-full cursor-pointer opacity-0"
             />
@@ -252,14 +256,14 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">Posiłki w ciągu dnia</p>
+          <p className="text-xs font-medium text-muted-foreground">{t("planner.person.mealsOfDay")}</p>
           <SlotToggles value={slots} onChange={setSlots} />
         </div>
 
         <div className="flex gap-2 pt-2">
           {canGoBack && (
             <Button type="button" variant="secondary" className="h-12 px-4" onClick={onBack}>
-              Wróć
+              {t("planner.person.back")}
             </Button>
           )}
           <Button
@@ -269,10 +273,10 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
             disabled={!trimmed || isBusy}
           >
             {editing ? (
-              "Zapisz"
+              t("common.save")
             ) : (
               <>
-                <UserPlusIcon className="size-5" /> Dodaj osobę
+                <UserPlusIcon className="size-5" /> {t("planner.person.add")}
               </>
             )}
           </Button>
@@ -282,12 +286,12 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
           <HoldToConfirmButton
             variant="destructive"
             duration="delete"
-            hint="Przytrzymaj, aby usunąć osobę"
+            hint={t("planner.person.holdToDelete")}
             className="h-11 w-full"
             onConfirm={() => deletePerson(editing.id, { onSuccess: () => onDeleted(editing.id) })}
             disabled={isBusy}
           >
-            <Trash2Icon /> Usuń osobę (jej posiłki zostaną wspólne)
+            <Trash2Icon /> {t("planner.person.delete")}
           </HoldToConfirmButton>
         )}
       </form>

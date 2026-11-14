@@ -1,6 +1,9 @@
 import { Wand2 } from "lucide-react";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 export function AutoListScreen() {
+  const { t } = useLanguage();
+
   return (
     <div className="h-full flex flex-col items-center justify-center p-6 text-center pt-[max(16px,var(--safe-top))] bg-background">
       <div className="relative mb-6">
@@ -10,15 +13,14 @@ export function AutoListScreen() {
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold tracking-tight text-foreground mb-3">Inteligentna Lista</h1>
+      <h1 className="text-2xl font-bold tracking-tight text-foreground mb-3">{t("shopping.auto.title")}</h1>
 
       <p className="text-sm text-muted-foreground max-w-70 leading-relaxed">
-        Twój asystent zakupowy uczy się nawyków. Zbieramy statystyki, aby w przyszłości móc z
-        wyprzedzeniem przewidzieć, czego Ci brakuje w lodówce.
+        {t("shopping.auto.description")}
       </p>
 
       <div className="mt-8 px-4 py-1.5 bg-secondary/50 text-secondary-foreground text-xs font-semibold rounded-full uppercase tracking-widest border border-border">
-        Wkrótce
+        {t("shopping.auto.soon")}
       </div>
     </div>
   );

@@ -3,6 +3,8 @@ import type { Deposit } from "@shared/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { DepositDetailsOverlay } from "@/components/overlay/deposit/DepositDetailsOverlay";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { useCurrency } from "@/hooks/useGroupSettings";
 import { formatDepositValue, getDepositState, getExpiryLabel } from "./depositStatus";
 
 interface DepositCardProps {
@@ -10,6 +12,8 @@ interface DepositCardProps {
 }
 
 export function DepositCard({ deposit }: DepositCardProps) {
+  const { t, locale, dateLocale } = useLanguage();
+  const currency = useCurrency();
   const state = getDepositState(deposit);
   const isUsed = state === "used";
   const isExpiring = state === "expiring";
@@ -37,7 +41,7 @@ export function DepositCard({ deposit }: DepositCardProps) {
 
           <div className="min-w-0 flex-1 space-y-0.5">
             <p className={cn("truncate text-base font-medium", isUsed && "line-through")}>
-              {deposit.shop_name ?? "Bez sklepu"}
+              {deposit.shop_name ?? t("deposit.noShop")}
             </p>
             <div
               className={cn(
@@ -50,7 +54,7 @@ export function DepositCard({ deposit }: DepositCardProps) {
               ) : (
                 !isUsed && <ClockIcon className="size-3.5 shrink-0" />
               )}
-              <span className="truncate">{getExpiryLabel(deposit)}</span>
+              <span className="truncate">{getExpiryLabel(deposit, t, dateLocale)}</span>
               {/* Last 4 digits to tell similar vouchers apart */}
               {deposit.code && !isUsed && (
                 <span className="shrink-0 rounded-sm bg-foreground/5 px-1.5 font-mono text-muted-foreground">
@@ -66,7 +70,7 @@ export function DepositCard({ deposit }: DepositCardProps) {
               isUsed && "text-muted-foreground line-through",
             )}
           >
-            {formatDepositValue(deposit.value)}
+            {formatDepositValue(deposit.value, locale, currency)}
           </span>
         </CardContent>
       </Card>

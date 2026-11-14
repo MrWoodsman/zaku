@@ -21,10 +21,13 @@ import { showSuccessToast } from "@/utils/toastHandler";
 import { formatPortions } from "@/utils/plural";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 type FilterType = "all" | "draft" | "private" | "global";
 
 export function RecipesAllScreen() {
+  const { t } = useLanguage();
   const { groupId } = useGroup();
   const { data, isLoading, error } = useAllRecipesQuery();
 
@@ -39,8 +42,8 @@ export function RecipesAllScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie udało się załadować przepisów!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("recipes.loadFailedTitle")}
+        description={t("recipes.loadFailedDescription")}
       />
     );
   // 1. Wyciągamy tylko przepisy, których jesteś właścicielem
@@ -72,7 +75,7 @@ export function RecipesAllScreen() {
           />
           <input
             type="text"
-            placeholder="Szukaj w swoich przepisach..."
+            placeholder={t("recipes.all.searchPlaceholder")}
             value={searchVal}
             onChange={(e) => setSearchVal(e.target.value)}
             className="w-full bg-secondary/50 border border-border/50 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
@@ -82,24 +85,24 @@ export function RecipesAllScreen() {
         {/* Przyciski filtrów (Pills) */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-2 px-2">
           <FilterPill
-            label="Wszystkie"
+            label={t("recipes.all.filterAll")}
             isActive={activeFilter === "all"}
             onClick={() => setActiveFilter("all")}
           />
           <FilterPill
-            label="Szkice"
+            label={t("recipes.all.filterDrafts")}
             isActive={activeFilter === "draft"}
             onClick={() => setActiveFilter("draft")}
             icon={<FileEdit size={14} />}
           />
           <FilterPill
-            label="Prywatne"
+            label={t("recipes.all.filterPrivate")}
             isActive={activeFilter === "private"}
             onClick={() => setActiveFilter("private")}
             icon={<Lock size={14} />}
           />
           <FilterPill
-            label="Globalne"
+            label={t("recipes.all.filterGlobal")}
             isActive={activeFilter === "global"}
             onClick={() => setActiveFilter("global")}
             icon={<Globe size={14} />}
@@ -114,7 +117,7 @@ export function RecipesAllScreen() {
             <div className="flex size-14 items-center justify-center rounded-2xl bg-highlight/10 text-highlight">
               <Search size={24} />
             </div>
-            <p className="text-sm text-muted-foreground">Brak wyników dla tych filtrów.</p>
+            <p className="text-sm text-muted-foreground">{t("recipes.all.noResults")}</p>
           </div>
         ) : (
           filteredRecipes.map((recipe) => <RecipeItem key={recipe.id} recipe={recipe} />)
@@ -157,6 +160,7 @@ function FilterPill({
 // KOMPONENT POJEDYNCZEGO PRZEPISU
 // ---------------------------------------------------------
 function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { mutate: deleteRecipe, isPending: isDeleting } = useDeleteRecipeMutation();
 
@@ -167,7 +171,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
   const handleDeleteConfirm = () => {
     deleteRecipe(recipe.id, {
       onSuccess: () => {
-        showSuccessToast(`Usunięto przepis ${recipe.name}`);
+        showSuccessToast(t("recipes.deleted", { name: recipe.name }));
       },
     });
   };
@@ -180,17 +184,17 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
         {/* NAGŁÓWEK I ODZNAKI */}
         <div className="flex justify-between items-start gap-3">
           <h1 className="text-lg font-semibold leading-tight line-clamp-2">
-            {recipe.name || "Nienazwany przepis"}
+            {recipe.name || t("recipes.unnamed")}
           </h1>
 
           <div className="flex flex-col items-end gap-1 shrink-0">
             {/* ODZNAKA: SZKIC / PRYWATNY / GLOBALNY */}
             {isDraft ? (
-              <Badge variant="draft" icon={<FileEdit size={12} />} label="SZKIC" />
+              <Badge variant="draft" icon={<FileEdit size={12} />} label={t("recipes.all.badgeDraft")} />
             ) : recipe.is_global ? (
-              <Badge variant="global" icon={<Globe size={12} />} label="GLOBALNY" />
+              <Badge variant="global" icon={<Globe size={12} />} label={t("recipes.all.badgeGlobal")} />
             ) : (
-              <Badge variant="private" icon={<Lock size={12} />} label="PRYWATNY" />
+              <Badge variant="private" icon={<Lock size={12} />} label={t("recipes.all.badgePrivate")} />
             )}
           </div>
         </div>
@@ -198,7 +202,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
         {/* OPIS I CZAS */}
         <div className="flex flex-col gap-1.5">
           <p className="text-sm text-muted-foreground line-clamp-2">
-            {recipe.description || <span className="italic opacity-60">Brak opisu...</span>}
+            {recipe.description || <span className="italic opacity-60">{t("recipes.noDescription")}</span>}
           </p>
 
           <div className="text-xs font-medium flex flex-wrap items-center gap-x-4 gap-y-1 text-foreground/70 mt-1">
@@ -207,7 +211,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
               {recipe.time_to_make > 0 ? (
                 `${recipe.time_to_make} min`
               ) : (
-                <span className="italic opacity-60">Brak czasu</span>
+                <span className="italic opacity-60">{t("recipes.all.noTime")}</span>
               )}
             </div>
 
@@ -215,7 +219,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             {recipe.servings ? (
               <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <UtensilsCrossedIcon size={14} className="opacity-70" />
-                {formatPortions(recipe.servings)}
+                {formatPortions(recipe.servings, t)}
               </div>
             ) : null}
           </div>
@@ -236,7 +240,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             onClick={handleEdit}
           >
             <PenBox size={16} />
-            {isDraft ? "Dokończ edycję" : "Edytuj przepis"}
+            {isDraft ? t("recipes.finishEditing") : t("recipes.editRecipe")}
           </Button>
 
           {/* Hold instead of a confirm modal - same gesture as every other delete */}
@@ -244,7 +248,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             variant="destructive"
             size="icon"
             duration="delete"
-            hint="Przytrzymaj, aby usunąć przepis"
+            hint={t("recipes.all.holdToDelete")}
             showCountdown={false}
             doneLabel=""
             className="h-9 w-9"

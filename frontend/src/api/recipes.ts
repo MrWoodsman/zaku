@@ -1,5 +1,6 @@
 import type { RecipeItem } from "@shared/types";
 import { fetchWithGroup } from "./api";
+import { apiErrorMessage } from "@/i18n";
 
 // POBRANIE WSZYSTKICH DOSTPENYCH PRZEPDEISOW DLA GRUPY
 export const fetchAllRecipesApi = async (): Promise<RecipeItem[]> => {
@@ -10,7 +11,7 @@ export const fetchAllRecipesApi = async (): Promise<RecipeItem[]> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy pobieraniu danych");
+    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
   }
 
   return response.json();
@@ -25,7 +26,7 @@ export const fetchRecipeDetailsApi = async (id: string): Promise<RecipeItem> => 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy pobieraniu danych");
+    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
   }
 
   return response.json();
@@ -40,7 +41,7 @@ export const createRecipeApi = async (formData: FormData) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił błąd podczas dodawania przepisu");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.addRecipe"));
   }
 
   return response.json();
@@ -55,7 +56,7 @@ export const updateRecipeApi = async ({ id, formData }: { id: string; formData: 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił błąd podczas aktualizowania przepisu");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.updateRecipe"));
   }
 
   return response.json();
@@ -69,7 +70,7 @@ export const deleteRecipeApi = async (id: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił błąd podczas usuwania przepisu");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.deleteRecipe"));
   }
 
   return response.json();

@@ -1,8 +1,17 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { Locale } from "date-fns";
+import {
+  DEFAULT_LANGUAGE,
+  LANGUAGES,
+  LANGUAGE_STORAGE_KEY,
+  localeOf,
+  translate,
+  type Language,
+  type TranslateFn,
+} from "@/i18n";
+import { DATE_LOCALES } from "@/i18n/dateLocale";
 
-// UI-only for now: stores the user's choice, nothing in the app is actually
-// translated yet. Real i18n wiring (react-i18next or similar) comes later.
-export type Language = "pl" | "en";
+export type { Language };
 
 type LanguageProviderProps = {
   children: React.ReactNode;
@@ -12,33 +21,63 @@ type LanguageProviderProps = {
 
 type LanguageProviderState = {
   language: Language;
+  // BCP 47 tag for Intl / toLocale* formatting, e.g. "pl-PL"
+  locale: string;
+  // date-fns locale for format() and the calendar's own labels
+  dateLocale: Locale;
   setLanguage: (language: Language) => void;
+  t: TranslateFn;
 };
 
 const initialState: LanguageProviderState = {
-  language: "pl",
+  language: DEFAULT_LANGUAGE,
+  locale: localeOf(DEFAULT_LANGUAGE),
+  dateLocale: DATE_LOCALES[DEFAULT_LANGUAGE],
   setLanguage: () => null,
+  t: (key) => translate(DEFAULT_LANGUAGE, key),
 };
 
 const LanguageProviderContext = createContext<LanguageProviderState>(initialState);
 
+const isLanguage = (value: unknown): value is Language =>
+  LANGUAGES.some((language) => language.code === value);
+
 export function LanguageProvider({
   children,
-  defaultLanguage = "pl",
-  storageKey = "shopping-list-language",
+  defaultLanguage = DEFAULT_LANGUAGE,
+  storageKey = LANGUAGE_STORAGE_KEY,
   ...props
 }: LanguageProviderProps) {
-  const [language, setLanguageState] = useState<Language>(
-    () => (localStorage.getItem(storageKey) as Language) || defaultLanguage,
+  const [language, setLanguageState] = useState<Language>(() => {
+    const stored = localStorage.getItem(storageKey);
+    return isLanguage(stored) ? stored : defaultLanguage;
+  });
+
+  // Screen readers and the browser's own UI (spellcheck, hyphenation) follow <html lang>
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = useCallback(
+    (next: Language) => {
+      localStorage.setItem(storageKey, next);
+      setLanguageState(next);
+    },
+    [storageKey],
   );
 
-  const value = {
-    language,
-    setLanguage: (language: Language) => {
-      localStorage.setItem(storageKey, language);
-      setLanguageState(language);
-    },
-  };
+  const t = useCallback<TranslateFn>((key, vars) => translate(language, key, vars), [language]);
+
+  const value = useMemo(
+    () => ({
+      language,
+      locale: localeOf(language),
+      dateLocale: DATE_LOCALES[language],
+      setLanguage,
+      t,
+    }),
+    [language, setLanguage, t],
+  );
 
   return (
     <LanguageProviderContext.Provider {...props} value={value}>

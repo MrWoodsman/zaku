@@ -2,18 +2,20 @@ import { useState } from "react";
 import { ChevronRightIcon, SparklesIcon } from "lucide-react";
 import { SettingsSection } from "./SettingsSection";
 import { SettingsRow } from "./SettingsRow";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { WhatsNewOverlay } from "@/components/overlay/WhatsNewOverlay";
 import { CHANGELOG, LATEST_VERSION } from "@/config/changelog";
 
 // "What's new" on demand - the same drawer that pops up after an update
 export function AppSection() {
+  const { t } = useLanguage();
   const [isWhatsNewOpen, setIsWhatsNewOpen] = useState(false);
 
   return (
-    <SettingsSection title="Aplikacja">
+    <SettingsSection title={t("settings.app.title")}>
       <SettingsRow
         icon={<SparklesIcon className="size-4 text-highlight" />}
-        label={`Co nowego w v${LATEST_VERSION}`}
+        label={t("settings.app.whatsNew", { version: LATEST_VERSION })}
         trailing={<ChevronRightIcon className="size-4 text-muted-foreground" />}
         onClick={() => setIsWhatsNewOpen(true)}
       />

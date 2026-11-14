@@ -5,6 +5,7 @@ import type {
   DepositSummaryData,
   UpdateDepositPayload,
 } from "@shared/types";
+import { apiErrorMessage } from "@/i18n";
 import { fetchWithGroup } from "./api";
 
 // ODCZYTYWANIE KODU KRESKOWEGO NA ZDJECIU
@@ -19,9 +20,7 @@ export const sendRequestToProcesPhoto = async (image: File) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(
-      errorData.message || "Wystąpił błąd podczas analizy zdjęcia",
-    );
+    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.scan"));
   }
 
   return response.json();
@@ -46,7 +45,7 @@ export const createDepositApi = async (payload: AddDepositPayload) => {
   // Without this, a 400/500 from the server would still land in onSuccess
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił błąd podczas dodawania kuponu");
+    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.create"));
   }
 
   return response.json();
@@ -74,7 +73,7 @@ export const fetchDepositsPageApi = async (
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy pobieraniu danych");
+    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
   }
 
   return response.json();
@@ -89,7 +88,7 @@ export const fetchDepositSummaryApi = async (): Promise<DepositSummaryData> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy pobieraniu danych");
+    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
   }
 
   return response.json();
@@ -105,7 +104,7 @@ export const setDepositUsedApi = async (depositId: number, used: boolean) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się zapisać zmiany kuponu");
+    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.setUsed"));
   }
 
   return response.json();
@@ -121,7 +120,7 @@ export const updateDepositApi = async (depositId: number, payload: UpdateDeposit
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się zapisać zmian kuponu");
+    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.update"));
   }
 
   return response.json();
@@ -133,7 +132,7 @@ export const deleteDepositApi = async (depositId: number) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się usunąć kuponu");
+    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.remove"));
   }
 
   return response.json();

@@ -27,8 +27,11 @@ import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
 import { useDeviceId } from "@/hooks/useDeviceId";
 import { markListAsSeenApi } from "@/api/lists";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function ShoppingScreen() {
+  const { t } = useLanguage();
   const { id } = useParams() as { id: string };
   const deviceId = useDeviceId();
 
@@ -50,8 +53,8 @@ export function ShoppingScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie znaleziono zawartości listy"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("shopping.contentNotFoundTitle")}
+        description={t("shopping.loadFailedDescription")}
       />
     );
 
@@ -67,7 +70,7 @@ export function ShoppingScreen() {
           <BreadcrumbList className="flex-nowrap min-w-0 gap-1">
             <BreadcrumbItem className="shrink-0">
               <BreadcrumbLink asChild>
-                <Link to={ROUTES.SHOPPING_LISTS}>Lista</Link>
+                <Link to={ROUTES.SHOPPING_LISTS}>{t("shopping.breadcrumbList")}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
 
@@ -90,7 +93,7 @@ export function ShoppingScreen() {
         <Accordion type="multiple" defaultValue={["purchased", "to_buy"]}>
           {/* ... DO KUPIENIA ... */}
           <AccordionItem value="to_buy">
-            <AccordionTrigger>Do kupienia ({toBuyItems.length})</AccordionTrigger>
+            <AccordionTrigger>{t("shopping.toBuy", { count: toBuyItems.length })}</AccordionTrigger>
             <AccordionContent className="flex flex-col pt-1 pb-3 h-fit">
               <AnimatePresence initial={false}>
                 {toBuyItems.map((item) => (
@@ -118,7 +121,7 @@ export function ShoppingScreen() {
 
           {/* ... KUPIONE ... */}
           <AccordionItem value="purchased">
-            <AccordionTrigger>Kupione ({purchasedItems.length})</AccordionTrigger>
+            <AccordionTrigger>{t("shopping.purchased", { count: purchasedItems.length })}</AccordionTrigger>
             <AccordionContent className="flex flex-col pt-1 pb-3 h-fit">
               <AnimatePresence initial={false}>
                 {purchasedItems.map((item) => (

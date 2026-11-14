@@ -6,27 +6,24 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useLanguage, type Language } from "@/components/core/LanguageProvider";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { LANGUAGES, type Language } from "@/i18n";
 import { SettingsSection } from "./SettingsSection";
 import { SettingsRow } from "./SettingsRow";
 
-// flag-icons kody (ISO 3166-1 alpha-2) - dowolnie rozszerzalne w przyszłości
-// bez konieczności ręcznego rysowania kolejnych flag.
-const LANGUAGES: { code: Language; flag: string; label: string }[] = [
-  { code: "pl", flag: "pl", label: "Polski" },
-  { code: "en", flag: "gb", label: "English" },
-];
-
 export function LanguageSection() {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const current = LANGUAGES.find((l) => l.code === language) ?? LANGUAGES[0];
 
   return (
-    <SettingsSection title="Język" description="Wybierz język interfejsu aplikacji.">
+    <SettingsSection
+      title={t("settings.language.title")}
+      description={t("settings.language.description")}
+    >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <SettingsRow
-            label="Język interfejsu"
+            label={t("settings.language.label")}
             onClick={() => {}}
             trailing={
               <span className="flex items-center gap-2 text-sm text-muted-foreground">

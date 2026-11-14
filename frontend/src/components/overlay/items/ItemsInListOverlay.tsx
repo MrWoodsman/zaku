@@ -20,6 +20,9 @@ import {
 } from "@/hooks/useItemMutations";
 import { showErrorToast, showSuccessToast } from "@/utils/toastHandler";
 import { HoldToConfirmButton } from "@/components/common/HoldToConfirmButton";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ItemsInListOverlayProps {
   listID: string;
@@ -27,6 +30,7 @@ interface ItemsInListOverlayProps {
 }
 
 export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayProps) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
 
   const totalItems = items.length;
@@ -51,19 +55,22 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
 
   const handleCopyList = () => {
     if (isListEmpty) {
-      toast.error("Lista jest pusta, nie ma czego kopiować.");
+      toast.error(t("shopping.listOptions.copyEmpty"));
       return;
     }
 
     const textToCopy = items
-      .map((item) => `${item.completed ? "☑" : "☐"} ${item.name} (${item.quantity} ${item.unit})`)
+      .map(
+        (item) =>
+          `${item.completed ? "☑" : "☐"} ${item.name} (${item.quantity} ${displayUnit(item.unit, t)})`,
+      )
       .join("\n");
 
-    const finalString = `🛒 *Lista zakupów*\n\n${textToCopy}`;
+    const finalString = `${t("shopping.listOptions.copyHeader")}\n\n${textToCopy}`;
 
     if (navigator.clipboard && window.isSecureContext) {
       navigator.clipboard.writeText(finalString);
-      onSuccessAction("Skopiowano listę do schowka!");
+      onSuccessAction(t("shopping.listOptions.copied"));
     } else {
       const textArea = document.createElement("textarea");
       textArea.value = finalString;
@@ -74,9 +81,9 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
 
       try {
         document.execCommand("copy");
-        onSuccessAction("Skopiowano listę do schowka!");
+        onSuccessAction(t("shopping.listOptions.copied"));
       } catch (error) {
-        showErrorToast(error instanceof Error ? error : "Wystąpił błąd podczas kopiowania");
+        showErrorToast(error instanceof Error ? error : t("shopping.listOptions.copyFailed"));
       } finally {
         textArea.remove();
         setIsOpen(false);
@@ -98,7 +105,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left pb-4">
-          <DrawerTitle className="text-xl">Opcje listy</DrawerTitle>
+          <DrawerTitle className="text-xl">{t("shopping.listOptions.title")}</DrawerTitle>
         </DrawerHeader>
 
         <div className="flex flex-col gap-5">
@@ -108,34 +115,34 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               variant="ghost"
               layout="row"
               duration="short"
-              hint="Przytrzymaj, aby zaznaczyć wszystko jako kupione"
+              hint={t("shopping.listOptions.holdMarkAll")}
               className="justify-start h-13 rounded-none border-b border-border/50 font-medium"
               onConfirm={() =>
                 markAllMutation.mutate(undefined, {
-                  onSuccess: () => onSuccessAction("Wszystko zaznaczone jako kupione!"),
+                  onSuccess: () => onSuccessAction(t("shopping.listOptions.markedAll")),
                 })
               }
               disabled={markAllMutation.isPending || isEverythingBought}
             >
               <CheckCheck className="mr-3 size-5 text-highlight" />
-              Zaznacz wszystko jako kupione
+              {t("shopping.listOptions.markAll")}
             </HoldToConfirmButton>
 
             <HoldToConfirmButton
               variant="ghost"
               layout="row"
               duration="short"
-              hint="Przytrzymaj, aby odznaczyć wszystkie produkty"
+              hint={t("shopping.listOptions.holdUnmark")}
               className="justify-start h-13 rounded-none border-b border-border/50 font-medium"
               onConfirm={() =>
                 resetAllMutation.mutate(undefined, {
-                  onSuccess: () => onSuccessAction("Odznaczono wszystkie produkty."),
+                  onSuccess: () => onSuccessAction(t("shopping.listOptions.unmarkedAll")),
                 })
               }
               disabled={resetAllMutation.isPending || isNothingBought}
             >
               <RotateCcw className="mr-3 size-5 text-primary" />
-              Odznacz wszystko (Reset)
+              {t("shopping.listOptions.unmarkAll")}
             </HoldToConfirmButton>
 
             <Button
@@ -145,13 +152,13 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               disabled={isListEmpty}
             >
               <Copy className="mr-3 size-5 text-foreground/70" />
-              Kopiuj listę jako tekst
+              {t("shopping.listOptions.copy")}
             </Button>
           </div>
 
           <div className="flex flex-col gap-2">
             <h3 className="text-[11px] font-bold tracking-widest text-destructive uppercase px-2">
-              Usuwanie danych
+              {t("shopping.listOptions.deletingData")}
             </h3>
 
             <div className="bg-destructive/10 rounded-xl overflow-hidden flex flex-col border border-destructive/20">
@@ -161,17 +168,17 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
                 tone="destructive"
                 layout="row"
                 duration="delete"
-                hint="Przytrzymaj, aby usunąć kupione produkty"
+                hint={t("shopping.listOptions.holdDeleteBought")}
                 className="justify-start h-13 rounded-none border-b border-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive font-medium"
                 onConfirm={() =>
                   deleteCompletedMutation.mutate(undefined, {
-                    onSuccess: () => onSuccessAction("Usunięto kupione produkty."),
+                    onSuccess: () => onSuccessAction(t("shopping.listOptions.deletedBought")),
                   })
                 }
                 disabled={deleteCompletedMutation.isPending || isNothingBought}
               >
                 <Trash2 className="mr-3 size-5" />
-                Usuń tylko kupione
+                {t("shopping.listOptions.deleteBought")}
               </HoldToConfirmButton>
 
               <HoldToConfirmButton
@@ -179,17 +186,17 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
                 tone="destructive"
                 layout="row"
                 duration="delete"
-                hint="Przytrzymaj, aby usunąć wszystkie produkty"
+                hint={t("shopping.listOptions.holdDeleteAll")}
                 className="justify-start h-13 rounded-none text-destructive hover:bg-destructive/20 hover:text-destructive font-medium"
                 onConfirm={() =>
                   deleteAllMutation.mutate(undefined, {
-                    onSuccess: () => onSuccessAction("Lista została całkowicie wyczyszczona."),
+                    onSuccess: () => onSuccessAction(t("shopping.listOptions.deletedAll")),
                   })
                 }
                 disabled={deleteAllMutation.isPending || isListEmpty}
               >
                 <Trash className="mr-3 size-5" />
-                Usuń wszystkie produkty
+                {t("shopping.listOptions.deleteAll")}
               </HoldToConfirmButton>
             </div>
           </div>

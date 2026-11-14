@@ -1,10 +1,11 @@
 import { format } from "date-fns";
-import { pl } from "date-fns/locale"; // Polska lokalizacja dla date-fns
 import { CalendarIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 import {
   Popover,
   PopoverContent,
@@ -32,6 +33,7 @@ export function DepositDatePicker({
   highlightDate,
   highlightLabel,
 }: DepositDatePickerProps) {
+  const { t, dateLocale } = useLanguage();
   const [open, setOpen] = useState(false);
 
   return (
@@ -48,9 +50,9 @@ export function DepositDatePicker({
           {label && <span className="mr-1.5 text-muted-foreground">{label}</span>}
           {value ? (
             // Shorter date when sharing the row with a label
-            <span className="truncate">{format(value, label ? "d MMM yyyy" : "d MMMM yyyy", { locale: pl })}</span>
+            <span className="truncate">{format(value, label ? "d MMM yyyy" : "d MMMM yyyy", { locale: dateLocale })}</span>
           ) : (
-            <span>Wybierz datę</span>
+            <span>{t("deposit.validity.pickDate")}</span>
           )}
         </Button>
       </PopoverTrigger>
@@ -79,7 +81,7 @@ export function DepositDatePicker({
             onChange(date);
             setOpen(false);
           }}
-          locale={pl}
+          locale={dateLocale}
           // Day cells are flex-1 + aspect-square, so a full-width root makes them grow
           className="[--cell-size:--spacing(10)]"
           classNames={{ root: "w-full" }}
@@ -88,7 +90,7 @@ export function DepositDatePicker({
         {highlightDate && highlightLabel && (
           <div className="flex items-center gap-2 border-t border-border px-3 py-2.5 text-xs text-muted-foreground">
             <span className="size-3.5 shrink-0 rounded-sm ring-2 ring-inset ring-highlight" />
-            {highlightLabel} {format(highlightDate, "d MMMM yyyy", { locale: pl })}
+            {highlightLabel} {format(highlightDate, "d MMMM yyyy", { locale: dateLocale })}
           </div>
         )}
       </PopoverContent>

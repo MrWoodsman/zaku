@@ -6,6 +6,8 @@ import { Dices, Clock, Info, ShoppingBag } from "lucide-react";
 import { ROUTES } from "@/config/routes";
 import { createGroupApi, joinGroupApi, GroupApiError } from "@/api/groups";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 type Mode = "join" | "create";
 
@@ -14,6 +16,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ onJoin }: HomeScreenProps) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [groupId, setGroupId] = useState("");
   const [showHelp, setShowHelp] = useState(false);
@@ -73,7 +76,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
         const normalized = rawId.trim().toUpperCase().replace(/\s+/g, "-");
         storeRecents(recentGroups.filter((r) => r !== normalized));
       }
-      setError(err instanceof Error ? err.message : "Nie udało się połączyć z serwerem");
+      setError(err instanceof Error ? err.message : t("app.home.connectFailed"));
       setPending(false);
     }
   };
@@ -96,18 +99,16 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
         <div className="flex flex-col gap-6 pb-[max(8px,var(--safe-bottom))]">
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">
-              {isCreate ? "Utwórz nową grupę" : "Dołącz do grupy"}
+              {isCreate ? t("app.home.createTitle") : t("app.home.joinTitle")}
             </h2>
             <p className="text-sm text-neutral-400">
-              {isCreate
-                ? "Wymyśl kod grupy i podaj go domownikom, aby mogli do niej dołączyć."
-                : "Wpisz kod grupy, którą ktoś już utworzył, aby zarządzać wspólnymi zakupami."}
+              {isCreate ? t("app.home.createDescription") : t("app.home.joinDescription")}
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="Wybierz akcję"
+            aria-label={t("app.home.chooseAction")}
             className="grid grid-cols-2 gap-1 rounded-xl bg-bacground-tone/50 p-1"
           >
             {(["join", "create"] as const).map((m) => (
@@ -122,7 +123,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                   mode === m ? "bg-background text-primary shadow-sm" : "text-primary/60",
                 )}
               >
-                {m === "join" ? "Dołącz do grupy" : "Utwórz nową"}
+                {m === "join" ? t("app.home.joinTab") : t("app.home.createTab")}
               </button>
             ))}
           </div>
@@ -131,7 +132,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center gap-2 text-xs text-primary font-medium uppercase tracking-wider">
                 <Clock size={14} />
-                <span>Ostatnio używane</span>
+                <span>{t("app.home.recent")}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {recentGroups.map((recentId) => (
@@ -151,7 +152,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
           <div className="flex flex-col gap-2">
             <div className="relative">
               <Input
-                placeholder={`np. ${randomHint}`}
+                placeholder={t("app.home.placeholder", { hint: randomHint })}
                 className={cn("h-12 text-lg uppercase", isCreate && "pr-28")}
                 aria-invalid={error ? true : undefined}
                 value={groupId}
@@ -170,7 +171,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                   className="absolute right-1.5 top-1/2 -translate-y-1/2 flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium bg-bacground-tone/80 text-primary hover:text-primary/75 hover:bg-background/50 active:scale-95 rounded-md transition-all motion-reduce:transition-none motion-reduce:active:scale-100 border border-foreground/15"
                 >
                   <Dices size={14} />
-                  Losuj
+                  {t("app.home.randomize")}
                 </button>
               )}
             </div>
@@ -189,7 +190,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                   className="text-[11px] text-primary/75 hover:text-primary/50 active:opacity-60 transition-colors flex items-center gap-1.5 cursor-pointer min-h-11 py-1"
                 >
                   <Info size={12} />
-                  <span>Wymyśl trudną nazwę i udostępnij ją domownikom.</span>
+                  <span>{t("app.home.helpLink")}</span>
                 </button>
               </div>
             )}
@@ -201,7 +202,11 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
             disabled={groupId.trim().length === 0 || pending}
             onClick={() => submit(groupId, mode)}
           >
-            {pending ? "Łączenie…" : isCreate ? "Utwórz grupę" : "Dołącz do grupy"}
+            {pending
+              ? t("app.home.connecting")
+              : isCreate
+                ? t("app.home.createSubmit")
+                : t("app.home.joinSubmit")}
           </Button>
         </div>
       </div>
@@ -226,33 +231,32 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
         <div className="w-12 h-1.5 bg-bacground-tone rounded-full mx-auto mb-6" />
 
         <h3 className="text-xl font-semibold text-primary mb-4 flex items-center gap-2">
-          <Info size={20} className="text-primary/75" />O co chodzi z ID Grupy?
+          <Info size={20} className="text-primary/75" />
+          {t("app.home.helpTitle")}
         </h3>
 
         <div className="space-y-4">
           <div>
             <h4 className="text-sm font-medium text-primary/85 mb-1">
-              Bezpieczeństwo i unikalność
+              {t("app.home.helpSecurityTitle")}
             </h4>
             <p className="text-sm text-primary/60 leading-relaxed">
-              Aplikacja nie wymaga logowania hasłem, więc ID grupy to Twój jedyny klucz. Prosta
-              nazwa (np. "DOM") może być zajęta albo łatwa do odgadnięcia. Kliknij przycisk
-              "Losuj", aby wygenerować bezpieczną końcówkę.
+              {t("app.home.helpSecurityText")}
             </p>
           </div>
 
           <div>
-            <h4 className="text-sm font-medium text-primary/85 mb-1">Współdzielenie list</h4>
+            <h4 className="text-sm font-medium text-primary/85 mb-1">
+              {t("app.home.helpSharingTitle")}
+            </h4>
             <p className="text-sm text-primary/60 leading-relaxed">
-              Aby robić zakupy wspólnie z drugą osobą, musisz podyktować jej dokładnie to samo ID.
-              Kiedy wybierze "Dołącz do grupy" i wpisze je na swoim telefonie, połączycie się w
-              czasie rzeczywistym.
+              {t("app.home.helpSharingText")}
             </p>
           </div>
         </div>
 
         <Button variant="secondary" className="w-full mt-6 h-12" onClick={() => setShowHelp(false)}>
-          Rozumiem, zamknij
+          {t("app.home.helpClose")}
         </Button>
       </div>
     </>

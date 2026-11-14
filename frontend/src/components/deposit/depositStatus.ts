@@ -1,6 +1,7 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
-import { pl } from "date-fns/locale";
+import type { Locale } from "date-fns";
 import type { Deposit } from "@shared/types";
+import type { TranslateFn } from "@/i18n";
 
 // Below this many days left a voucher is highlighted as "expiring soon"
 export const EXPIRING_SOON_DAYS = 7;
@@ -24,27 +25,39 @@ export const getDepositState = (deposit: Deposit): DepositState => {
   return "active";
 };
 
-const currencyFormatter = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN" });
+const currencyFormatters = new Map<string, Intl.NumberFormat>();
 
-// 0.5 -> "0,50 zł"
-export const formatDepositValue = (value: number) => currencyFormatter.format(value);
+// 0.5 PLN -> "0,50 zł" (pl-PL) / "PLN 0.50" (en-GB); currency is the group's (ISO code)
+export const formatDepositValue = (value: number, locale: string, currency: string) => {
+  const key = `${locale}|${currency}`;
+  let formatter = currencyFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, { style: "currency", currency });
+    currencyFormatters.set(key, formatter);
+  }
+  return formatter.format(value);
+};
 
 // Short, human text for the card's second line
-export const getExpiryLabel = (deposit: Deposit) => {
+export const getExpiryLabel = (deposit: Deposit, t: TranslateFn, dateLocale: Locale) => {
   if (deposit.used_at) {
-    return `wykorzystany ${format(parseDbDate(deposit.used_at), "d MMM", { locale: pl })}`;
+    return t("deposit.expiry.usedOn", {
+      date: format(parseDbDate(deposit.used_at), "d MMM", { locale: dateLocale }),
+    });
   }
 
   const daysLeft = getDaysLeft(deposit);
-  if (daysLeft === null || !deposit.expiring_date) return "bez daty ważności";
+  if (daysLeft === null || !deposit.expiring_date) return t("deposit.expiry.noDate");
 
-  // "wygasł 21 wrz" read like "valid until 21 Sep" - say clearly it's past the date
-  if (daysLeft < 0) return `po terminie · ważny był do ${format(parseISO(deposit.expiring_date), "d MMM", { locale: pl })}`;
-  if (daysLeft === 0) return "wygasa dzisiaj";
-  if (daysLeft === 1) return "wygasa jutro";
-  if (daysLeft <= EXPIRING_SOON_DAYS) return `wygasa za ${daysLeft} dni`;
+  const date = format(parseISO(deposit.expiring_date), "d MMM", { locale: dateLocale });
 
-  return `do ${format(parseISO(deposit.expiring_date), "d MMM", { locale: pl })} · za ${daysLeft} dni`;
+  // "expired 21 Sep" read like "valid until 21 Sep" - say clearly it's past the date
+  if (daysLeft < 0) return t("deposit.expiry.overdue", { date });
+  if (daysLeft === 0) return t("deposit.expiry.today");
+  if (daysLeft === 1) return t("deposit.expiry.tomorrow");
+  if (daysLeft <= EXPIRING_SOON_DAYS) return t("deposit.expiry.inDays", { count: daysLeft });
+
+  return t("deposit.expiry.untilAndDays", { date, count: daysLeft });
 };
 
 // Amount typed with the decimal keypad: keep digits and a single separator,
@@ -57,6 +70,10 @@ export const sanitizeAmountInput = (value: string) => {
     cleaned.slice(0, separatorIndex + 1) + cleaned.slice(separatorIndex + 1).replace(/[.,]/g, "")
   );
 };
+
+// 0.5 -> "0,50" / "0.50": an amount for an input field, with the decimal separator of the language
+export const formatAmountInput = (value: number, locale: string) =>
+  value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
 
 // "0,50" -> 0.5 (Polish keyboards type a comma); empty / invalid -> NaN
 export const parseAmount = (value: string | number) => Number(String(value).replace(",", "."));

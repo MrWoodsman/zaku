@@ -12,6 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { useSetShopStatusMutation, useShopsQuery } from "@/hooks/useShops";
 import { normalizeSearch } from "@/utils/normalizeSearch";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ShopPreferencesOverlayProps {
   children: React.ReactNode;
@@ -20,6 +22,8 @@ interface ShopPreferencesOverlayProps {
 // Lets the group mark shops as favorite (shown first in the deposit shop picker)
 // or hidden (not shown there at all). Favorite and hidden are mutually exclusive.
 export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps) {
+  const { t, locale } = useLanguage();
+  const collator = new Intl.Collator(locale);
   const [search, setSearch] = useState("");
   const { data: shops = [], isLoading } = useShopsQuery();
   const { mutate: setStatus } = useSetShopStatusMutation();
@@ -29,7 +33,7 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
   const query = normalizeSearch(search.trim());
   const visibleShops = shops
     .filter((shop) => normalizeSearch(shop.name).includes(query))
-    .sort((a, b) => a.name.localeCompare(b.name, "pl"));
+    .sort((a, b) => collator.compare(a.name, b.name));
 
   const favoriteCount = shops.filter((shop) => shop.status === "favorite").length;
   const hiddenCount = shops.filter((shop) => shop.status === "hidden").length;
@@ -45,20 +49,20 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle>Twoje sklepy</DrawerTitle>
+          <DrawerTitle>{t("deposit.shopPreferences.title")}</DrawerTitle>
           <DrawerDescription>
-            Ulubione pokażą się na górze przy dodawaniu kuponu, ukryte nie będą się pokazywać wcale.
-            Ustawienia są wspólne dla całej grupy.
+            {t("deposit.shopPreferences.description")}
           </DrawerDescription>
         </DrawerHeader>
 
         <div className="flex flex-col gap-3 py-2">
           <div className="flex gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <StarIcon className="size-3.5 fill-highlight text-highlight" /> Ulubione: {favoriteCount}
+              <StarIcon className="size-3.5 fill-highlight text-highlight" />{" "}
+              {t("deposit.shopPreferences.favorites", { count: favoriteCount })}
             </span>
             <span className="flex items-center gap-1">
-              <EyeOffIcon className="size-3.5" /> Ukryte: {hiddenCount}
+              <EyeOffIcon className="size-3.5" /> {t("deposit.shopPreferences.hidden", { count: hiddenCount })}
             </span>
           </div>
 
@@ -68,7 +72,7 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Szukaj sklepu..."
+              placeholder={t("deposit.shopSelect.search")}
               className="h-11 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-base outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
@@ -80,10 +84,14 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
             className="flex h-[50vh] flex-col overflow-y-auto overscroll-contain rounded-lg border border-border"
           >
             {isLoading && (
-              <div className="px-3 py-4 text-center text-sm text-muted-foreground">Ładowanie...</div>
+              <div className="px-3 py-4 text-center text-sm text-muted-foreground">
+                {t("deposit.shopSelect.loading")}
+              </div>
             )}
             {!isLoading && visibleShops.length === 0 && (
-              <div className="px-3 py-4 text-center text-sm text-muted-foreground">Brak sklepów</div>
+              <div className="px-3 py-4 text-center text-sm text-muted-foreground">
+                {t("deposit.shopSelect.none")}
+              </div>
             )}
             {visibleShops.map((shop) => {
               const isFavorite = shop.status === "favorite";
@@ -105,7 +113,11 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={isFavorite ? "Usuń z ulubionych" : "Dodaj do ulubionych"}
+                    aria-label={
+                      isFavorite
+                        ? t("deposit.shopPreferences.removeFavorite")
+                        : t("deposit.shopPreferences.addFavorite")
+                    }
                     aria-pressed={isFavorite}
                     onClick={() => toggle(shop.id, shop.status, "favorite")}
                   >
@@ -116,7 +128,9 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
                   <Button
                     size="icon"
                     variant="ghost"
-                    aria-label={isHidden ? "Pokaż sklep" : "Ukryj sklep"}
+                    aria-label={
+                      isHidden ? t("deposit.shopPreferences.show") : t("deposit.shopPreferences.hide")
+                    }
                     aria-pressed={isHidden}
                     onClick={() => toggle(shop.id, shop.status, "hidden")}
                   >

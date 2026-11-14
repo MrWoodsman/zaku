@@ -8,6 +8,8 @@ import {
   DrawerTitle,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface WhatsNewOverlayProps {
   // Releases to show, newest first (empty = closed)
@@ -22,6 +24,7 @@ interface WhatsNewOverlayProps {
 // Shown once after the app updates to a new version (see useWhatsNew),
 // and on demand from Settings
 export function WhatsNewOverlay({ releases, onClose, openedManually = false }: WhatsNewOverlayProps) {
+  const { t } = useLanguage();
   const [latest] = releases;
 
   return (
@@ -44,9 +47,9 @@ export function WhatsNewOverlay({ releases, onClose, openedManually = false }: W
                   <SparklesIcon className="size-7" />
                 </div>
               </div>
-              <DrawerTitle className="text-xl">Co nowego?</DrawerTitle>
+              <DrawerTitle className="text-xl">{t("app.whatsNew.title")}</DrawerTitle>
               <DrawerDescription>
-                {openedManually ? "Nowości w wersji " : "Aplikacja została zaktualizowana do "}
+                {openedManually ? t("app.whatsNew.manual") : t("app.whatsNew.updated")}
                 <span className="font-mono font-medium text-foreground">v{latest.version}</span>
                 {openedManually && ` · ${latest.date}`}
               </DrawerDescription>
@@ -81,11 +84,11 @@ export function WhatsNewOverlay({ releases, onClose, openedManually = false }: W
             </div>
 
             <Button variant="raised" className="mt-5 h-11 w-full" onClick={onClose}>
-              {openedManually ? "Zamknij" : "Super, sprawdzam!"}
+              {openedManually ? t("common.close") : t("app.whatsNew.gotIt")}
             </Button>
             {!openedManually && (
               <p className="mt-3 text-center text-xs text-muted-foreground">
-                Pełna historia zmian jest w Ustawieniach.
+                {t("app.whatsNew.historyHint")}
               </p>
             )}
           </>

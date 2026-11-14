@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -17,10 +18,12 @@ export function ConfirmModal({
   onConfirm,
   title,
   description,
-  cancelText = "Anuluj",
-  confirmText = "Potwierdź",
+  cancelText,
+  confirmText,
   confirmVariant = "default",
 }: ConfirmModalProps) {
+  const { t } = useLanguage();
+
   // Jeśli modal jest zamknięty, w ogóle go nie renderujemy
   if (!isOpen) return null;
 
@@ -38,7 +41,7 @@ export function ConfirmModal({
         {/* Przyciski */}
         <div className="flex gap-3 w-full">
           <Button variant="outline" className="flex-1" onClick={() => onOpenChange(false)}>
-            {cancelText}
+            {cancelText ?? t("common.cancel")}
           </Button>
 
           <Button
@@ -51,7 +54,7 @@ export function ConfirmModal({
               // ale lepiej zamykać modal z poziomu rodzica DOPIERO, gdy akcja się powiedzie)
             }}
           >
-            {confirmText}
+            {confirmText ?? t("common.confirm")}
           </Button>
         </div>
       </div>

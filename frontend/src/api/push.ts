@@ -1,8 +1,9 @@
 import { fetchWithGroup } from "./api";
+import { tNow } from "@/i18n";
 
 export const fetchVapidPublicKeyApi = async (): Promise<string> => {
   const response = await fetchWithGroup("/api/v1/push/vapid-public-key");
-  if (!response.ok) throw new Error("Nie udało się pobrać klucza VAPID");
+  if (!response.ok) throw new Error(tNow("errors.api.vapid"));
 
   const { publicKey } = await response.json();
   return publicKey;
@@ -15,7 +16,7 @@ export const subscribeToPushApi = async (deviceId: string, subscription: PushSub
     body: JSON.stringify({ deviceId, subscription: subscription.toJSON() }),
   });
 
-  if (!response.ok) throw new Error("Nie udało się zapisać subskrypcji powiadomień");
+  if (!response.ok) throw new Error(tNow("errors.api.subscribe"));
 
   return response.json();
 };
@@ -27,7 +28,7 @@ export const unsubscribeFromPushApi = async (deviceId: string) => {
     body: JSON.stringify({ deviceId }),
   });
 
-  if (!response.ok) throw new Error("Nie udało się wyłączyć powiadomień");
+  if (!response.ok) throw new Error(tNow("errors.api.unsubscribe"));
 
   return response.json();
 };

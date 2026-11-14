@@ -13,8 +13,11 @@ import { showSuccessToast } from "@/utils/toastHandler";
 import { formatPortions } from "@/utils/plural";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function RecipesDraftsScreen() {
+  const { t } = useLanguage();
   const { data, isLoading, error } = useAllRecipesQuery();
   const [searchVal, setSearchVal] = useState("");
 
@@ -25,8 +28,8 @@ export function RecipesDraftsScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie udało się załadować przepisów!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("recipes.loadFailedTitle")}
+        description={t("recipes.loadFailedDescription")}
       />
     );
 
@@ -45,7 +48,7 @@ export function RecipesDraftsScreen() {
           />
           <input
             type="text"
-            placeholder="Szukaj w szkicach..."
+            placeholder={t("recipes.drafts.searchPlaceholder")}
             value={searchVal}
             onChange={(e) => setSearchVal(e.target.value)}
             className="w-full bg-secondary/50 border border-border/50 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
@@ -61,13 +64,13 @@ export function RecipesDraftsScreen() {
 
           <div className="flex flex-col gap-1 w-full">
             <div className="flex justify-between items-center w-full">
-              <h1 className="font-semibold text-lg leading-none tracking-tight">Szkice</h1>
+              <h1 className="font-semibold text-lg leading-none tracking-tight">{t("recipes.drafts.title")}</h1>
               <span className="text-[11px] font-bold bg-background text-muted-foreground px-2 py-0.5 rounded-full border border-border/50 shadow-sm">
                 {drafts.length}
               </span>
             </div>
             <p className="text-[13px] text-muted-foreground leading-relaxed pr-2">
-              Przepisy czekające na dokończenie. Edytuj je, aby trafiły na główną listę.
+              {t("recipes.drafts.description")}
             </p>
           </div>
         </div>
@@ -78,7 +81,9 @@ export function RecipesDraftsScreen() {
               <PenBox size={24} />
             </div>
             <p className="text-sm text-muted-foreground">
-              {drafts.length === 0 ? "Brak szkiców do dokończenia." : "Brak wyników."}
+              {drafts.length === 0
+                ? t("recipes.drafts.noneToFinish")
+                : t("recipes.drafts.noResults")}
             </p>
           </div>
         ) : (
@@ -93,6 +98,7 @@ export function RecipesDraftsScreen() {
 // KOMPONENT POJEDYNCZEGO SZKICU
 // ---------------------------------------------------------
 function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // ODKOMENTUJ TO JAK ZROBISZ MUTACJĘ DO USUWANIA
@@ -107,7 +113,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
   const handleDeleteConfirm = () => {
     deleteRecipe(recipe.id, {
       onSuccess: () => {
-        showSuccessToast(`Usunięto przepis ${recipe.name}`);
+        showSuccessToast(t("recipes.deleted", { name: recipe.name }));
       },
     });
   };
@@ -117,7 +123,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
       <div className="relative border-2 border-dashed border-foreground/20 p-3 rounded-lg flex flex-col gap-3 bg-background/50">
         <div className="flex justify-between items-start gap-2">
           <h1 className="text-lg font-semibold leading-tight mt-0.5">
-            {recipe.name || "Nienazwany przepis"}
+            {recipe.name || t("recipes.unnamed")}
           </h1>
 
           <div className="flex items-center gap-1 shrink-0">
@@ -132,7 +138,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             )}
 
             <div className="bg-secondary text-secondary-foreground h-6 px-2 flex items-center justify-center text-[10px] uppercase font-bold rounded-md tracking-wider">
-              Szkic
+              {t("recipes.drafts.draft")}
             </div>
           </div>
         </div>
@@ -142,7 +148,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             {recipe.description ? (
               recipe.description
             ) : (
-              <span className="italic text-foreground/40">Brak opisu...</span>
+              <span className="italic text-foreground/40">{t("recipes.noDescription")}</span>
             )}
           </h2>
 
@@ -154,14 +160,14 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             ) : (
               <span className="text-xs italic text-foreground/40 flex items-center gap-1 whitespace-nowrap">
                 <Clock size={14} />
-                Brak podanego czasu...
+                {t("recipes.drafts.noTimeGiven")}
               </span>
             )}
 
             {/* ILOSC PORCJI */}
             {recipe.servings ? (
               <h2 className="text-xs font-medium flex items-center gap-1 text-foreground/60 whitespace-nowrap">
-                <UtensilsCrossedIcon size={14} /> {formatPortions(recipe.servings)}
+                <UtensilsCrossedIcon size={14} /> {formatPortions(recipe.servings, t)}
               </h2>
             ) : null}
           </div>
@@ -171,13 +177,13 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
           <div className="w-full aspect-video bg-foreground/10 flex items-center justify-center rounded-md overflow-hidden">
             <img
               src={`${recipe.image_url}`}
-              alt={`Szkic: ${recipe.name}`}
+              alt={t("recipes.drafts.draftAlt", { name: recipe.name })}
               className="w-full h-full object-cover"
             />
           </div>
         ) : (
           <div className="w-full h-20 bg-foreground/5 rounded-md flex items-center justify-center text-foreground/40 text-sm border border-foreground/10">
-            Zdjęcie nie zostało jeszcze dodane
+            {t("recipes.drafts.noPhotoYet")}
           </div>
         )}
 
@@ -185,7 +191,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
         <div className="flex gap-2 mt-1">
           <Button variant="outline" className="flex-1 gap-2" onClick={handleEdit}>
             <PenBox size={16} />
-            Dokończ edycję
+            {t("recipes.finishEditing")}
           </Button>
 
           {/* Hold instead of a confirm modal - same gesture as every other delete */}
@@ -193,7 +199,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
             variant="destructive"
             size="icon"
             duration="delete"
-            hint="Przytrzymaj, aby usunąć szkic"
+            hint={t("recipes.drafts.holdToDelete")}
             showCountdown={false}
             doneLabel=""
             onConfirm={handleDeleteConfirm}

@@ -29,8 +29,11 @@ import { showSuccessToast } from "@/utils/toastHandler";
 import { NotFound } from "@/components/common/NotFound";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { formatPortions } from "@/utils/plural";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function RecipesScreen() {
+  const { t } = useLanguage();
   // STAN MODALA
   const [recipeToDelete, setRecipeToDelete] = useState<RecipeItem | null>(null);
   const { mutate: deleteRecipe, isPending: isDeleting } =
@@ -51,8 +54,8 @@ export function RecipesScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie udało się załadować przepisów!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("recipes.loadFailedTitle")}
+        description={t("recipes.loadFailedDescription")}
       />
     );
 
@@ -85,9 +88,9 @@ export function RecipesScreen() {
         onOpenChange={(isOpen) => {
           if (!isOpen) setRecipeToDelete(null);
         }}
-        title="Usuwanie przepisu"
-        description={`Czy na pewno chcesz usunąć przepis "${recipeToDelete?.name}"? Tej operacji nie można cofnąć.`}
-        confirmText={isDeleting ? "Usuwanie..." : "Usuń przepis"}
+        title={t("recipes.deleteTitle")}
+        description={t("recipes.deleteDescription", { name: recipeToDelete?.name ?? "" })}
+        confirmText={isDeleting ? t("recipes.deleting") : t("recipes.deleteConfirm")}
         confirmVariant="destructive"
         onConfirm={() => {
           if (!recipeToDelete) return;
@@ -95,7 +98,7 @@ export function RecipesScreen() {
           deleteRecipe(recipeToDelete.id, {
             onSuccess: () => {
               setRecipeToDelete(null);
-              showSuccessToast(`Usunięto przepis ${recipeToDelete.name}`);
+              showSuccessToast(t("recipes.deleted", { name: recipeToDelete.name }));
             },
           });
         }}
@@ -111,6 +114,7 @@ function RecipeCard({
   recipe: RecipeItem;
   setRecipeToDelete: (recipe: RecipeItem) => void;
 }) {
+  const { t } = useLanguage();
   const { groupId } = useGroup();
   const navigate = useNavigate();
 
@@ -125,13 +129,13 @@ function RecipeCard({
         {recipe.image_url ? (
           <img
             src={recipe.image_url || ""}
-            alt={`Zdjęcie przedstawiające ${recipe.name}`}
+            alt={t("recipes.photoAlt", { name: recipe.name })}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex flex-col gap-2 items-center justify-center text-muted-foreground">
             <ChefHat size={48} className="opacity-40" />
-            <h2 className="font-semibold">Brak zdjęcia</h2>
+            <h2 className="font-semibold">{t("recipes.noPhoto")}</h2>
           </div>
         )}
 
@@ -141,7 +145,7 @@ function RecipeCard({
             <div className=" bg-blue-600/90 backdrop-blur-sm px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
               <Globe className="text-white" size={14} />
               <span className="text-[10px] font-bold text-white uppercase tracking-wider">
-                Globalny
+                {t("recipes.badgeGlobal")}
               </span>
             </div>
           )}
@@ -149,7 +153,7 @@ function RecipeCard({
             <div className=" bg-yellow-500/90 backdrop-blur-sm px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
               <CrownIcon className="text-white" size={14} />
               <span className="text-[10px] font-bold text-white uppercase tracking-wider">
-                Twój
+                {t("recipes.badgeYours")}
               </span>
             </div>
           )}
@@ -186,7 +190,7 @@ function RecipeCard({
                       }
                     >
                       <Edit size={16} />
-                      Edytuj przepis
+                      {t("recipes.editRecipe")}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={(e) => {
@@ -196,7 +200,7 @@ function RecipeCard({
                       className="text-destructive focus:bg-destructive focus:text-destructive-foreground"
                     >
                       <Trash2 size={16} />
-                      Usuń przepis
+                      {t("recipes.deleteConfirm")}
                     </DropdownMenuItem>
                   </>
                 )}
@@ -224,7 +228,7 @@ function RecipeCard({
                 size={15}
                 className="text-muted-foreground"
               />
-              <span>{formatPortions(recipe.servings)}</span>
+              <span>{formatPortions(recipe.servings, t)}</span>
             </div>
           ) : null}
         </div>
@@ -234,6 +238,7 @@ function RecipeCard({
 }
 
 function RecipesNoFound({ isSearching }: { isSearching: boolean }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   return (
@@ -247,22 +252,22 @@ function RecipesNoFound({ isSearching }: { isSearching: boolean }) {
       </div>
       {isSearching ? (
         <>
-          <p className="text-lg font-medium">Nie znaleziono przepisów</p>
+          <p className="text-lg font-medium">{t("recipes.noResultsTitle")}</p>
           <p className="text-sm text-muted-foreground">
-            Spróbuj wpisać inną nazwę w wyszukiwarce.
+            {t("recipes.noResultsHint")}
           </p>
         </>
       ) : (
         <>
-          <p className="text-lg font-medium">Brak przepisów</p>
+          <p className="text-lg font-medium">{t("recipes.emptyTitle")}</p>
           <p className="mb-4 text-sm text-muted-foreground">
-            Dodaj swój pierwszy przepis, żeby zobaczyć go tutaj.
+            {t("recipes.emptyHint")}
           </p>
           <Button
             variant="accent"
             onClick={() => navigate(ROUTES.RECIPES_EDITOR)}
           >
-            Dodaj przepis <Plus className="size-4" />
+            {t("recipes.addRecipe")} <Plus className="size-4" />
           </Button>
         </>
       )}

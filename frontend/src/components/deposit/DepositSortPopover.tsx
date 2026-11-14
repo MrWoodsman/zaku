@@ -15,13 +15,21 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import { DEFAULT_DEPOSIT_LIST_PARAMS } from "@/hooks/useDepositListParams";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import type { MessageKey } from "@/i18n";
 
 // Each sort has its own wording for the direction, "A–Z" makes no sense for amounts
-const SORT_OPTIONS: { value: DepositSort; label: string; icon: LucideIcon; asc: string; desc: string }[] = [
-  { value: "expiry", label: "Data ważności", icon: CalendarClockIcon, asc: "Najbliższe", desc: "Najdalsze" },
-  { value: "value", label: "Kwota", icon: CoinsIcon, asc: "Od najmniejszej", desc: "Od największej" },
-  { value: "shop", label: "Sklep", icon: StoreIcon, asc: "A–Z", desc: "Z–A" },
-  { value: "added", label: "Data dodania", icon: HistoryIcon, asc: "Najstarsze", desc: "Najnowsze" },
+const SORT_OPTIONS: {
+  value: DepositSort;
+  label: MessageKey;
+  icon: LucideIcon;
+  asc: MessageKey;
+  desc: MessageKey;
+}[] = [
+  { value: "expiry", label: "deposit.sort.expiry", icon: CalendarClockIcon, asc: "deposit.sort.expiryAsc", desc: "deposit.sort.expiryDesc" },
+  { value: "value", label: "deposit.sort.value", icon: CoinsIcon, asc: "deposit.sort.valueAsc", desc: "deposit.sort.valueDesc" },
+  { value: "shop", label: "deposit.sort.shop", icon: StoreIcon, asc: "deposit.sort.shopAsc", desc: "deposit.sort.shopDesc" },
+  { value: "added", label: "deposit.sort.added", icon: HistoryIcon, asc: "deposit.sort.addedAsc", desc: "deposit.sort.addedDesc" },
 ];
 
 interface DepositSortPopoverProps {
@@ -31,12 +39,13 @@ interface DepositSortPopoverProps {
 }
 
 export function DepositSortPopover({ params, onChange, isDefault }: DepositSortPopoverProps) {
+  const { t } = useLanguage();
   const current = SORT_OPTIONS.find((option) => option.value === params.sort) ?? SORT_OPTIONS[0];
 
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="icon" variant="secondary" aria-label="Sortowanie i filtry" className="relative">
+        <Button size="icon" variant="secondary" aria-label={t("deposit.sort.button")} className="relative">
           <SortDescIcon />
           {/* Dot = something differs from the default view */}
           {!isDefault && (
@@ -47,7 +56,7 @@ export function DepositSortPopover({ params, onChange, isDefault }: DepositSortP
 
       <PopoverContent align="end" className="w-64 gap-3 p-2">
         <div className="flex flex-col gap-0.5">
-          <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground">Sortuj według</p>
+          <p className="px-2 pt-1 pb-1.5 text-xs text-muted-foreground">{t("deposit.sort.sortBy")}</p>
           {SORT_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -59,7 +68,7 @@ export function DepositSortPopover({ params, onChange, isDefault }: DepositSortP
               )}
             >
               <option.icon className="size-4 opacity-70" />
-              <span className="flex-1 text-left">{option.label}</span>
+              <span className="flex-1 text-left">{t(option.label)}</span>
               {params.sort === option.value && <CheckIcon className="size-4 text-highlight" />}
             </button>
           ))}
@@ -80,13 +89,13 @@ export function DepositSortPopover({ params, onChange, isDefault }: DepositSortP
               )}
             >
               {order === "asc" ? <ArrowUpIcon className="size-3.5" /> : <ArrowDownIcon className="size-3.5" />}
-              {current[order]}
+              {t(current[order])}
             </button>
           ))}
         </div>
 
         <label className="flex cursor-pointer items-center justify-between gap-2 border-t border-border px-2 pt-3 text-sm">
-          Pokaż wykorzystane
+          {t("deposit.sort.showUsed")}
           <Switch
             checked={params.showUsed}
             onCheckedChange={(showUsed) => onChange({ ...params, showUsed })}
@@ -100,7 +109,7 @@ export function DepositSortPopover({ params, onChange, isDefault }: DepositSortP
             className="text-muted-foreground"
             onClick={() => onChange(DEFAULT_DEPOSIT_LIST_PARAMS)}
           >
-            Przywróć domyślne
+            {t("deposit.sort.reset")}
           </Button>
         )}
       </PopoverContent>

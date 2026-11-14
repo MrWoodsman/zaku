@@ -2,10 +2,12 @@ import { Bell, BellOff, Loader2Icon } from "lucide-react";
 import { SettingsSection } from "./SettingsSection";
 import { SettingsRow } from "./SettingsRow";
 import { Switch } from "@/components/ui/switch";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { showErrorToast, showSuccessToast } from "@/utils/toastHandler";
 
 export function NotificationsSection() {
+  const { t } = useLanguage();
   const { isSupported, permission, isSubscribed, isLoading, subscribe, unsubscribe } =
     usePushNotifications();
 
@@ -15,15 +17,15 @@ export function NotificationsSection() {
     try {
       if (!checked) {
         await unsubscribe();
-        showSuccessToast("Powiadomienia wyłączone");
+        showSuccessToast(t("settings.notifications.disabled"));
         return;
       }
 
       await subscribe();
       if (Notification.permission === "granted") {
-        showSuccessToast("Powiadomienia włączone");
+        showSuccessToast(t("settings.notifications.enabled"));
       } else {
-        showErrorToast("Brak zgody na powiadomienia w przeglądarce");
+        showErrorToast(t("settings.notifications.noPermission"));
       }
     } catch (error) {
       showErrorToast(error as Error);
@@ -32,12 +34,12 @@ export function NotificationsSection() {
 
   return (
     <SettingsSection
-      title="Powiadomienia"
-      description="Dostawaj powiadomienie, gdy ktoś inny doda produkty do wspólnej listy."
+      title={t("settings.notifications.title")}
+      description={t("settings.notifications.description")}
     >
       <SettingsRow
         icon={isSubscribed ? <Bell className="size-4" /> : <BellOff className="size-4" />}
-        label="Powiadomienia push"
+        label={t("settings.notifications.push")}
         trailing={
           isLoading ? (
             <Loader2Icon size={18} className="animate-spin text-muted-foreground" />
@@ -48,8 +50,7 @@ export function NotificationsSection() {
       />
       {permission === "denied" && (
         <p className="px-1 pt-2 text-xs text-muted-foreground/70">
-          Zablokowano powiadomienia dla tej strony - żeby je włączyć, zmień to w ustawieniach
-          witryny w przeglądarce.
+          {t("settings.notifications.blocked")}
         </p>
       )}
     </SettingsSection>

@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/drawer";
 import { SlotToggles } from "@/components/planner/SlotToggles";
 import { useUpdatePlannerPersonMutation } from "@/hooks/usePlanner";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface PlannerSlotsOverlayProps {
   open: boolean;
@@ -18,15 +20,17 @@ interface PlannerSlotsOverlayProps {
 
 // Quick switch for the meals of the day this person sees - saved on every tap
 export function PlannerSlotsOverlay({ open, onOpenChange, person }: PlannerSlotsOverlayProps) {
+  const { t } = useLanguage();
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle>Posiłki w ciągu dnia</DrawerTitle>
+          <DrawerTitle>{t("planner.slotsOverlay.title")}</DrawerTitle>
           <DrawerDescription>
             {person
-              ? `Które posiłki ma widzieć ${person.name}. Posiłek, który już coś zawiera, jest zawsze widoczny.`
-              : "Wybierz osobę, żeby ustawić jej posiłki."}
+              ? t("planner.slotsOverlay.forPerson", { name: person.name })
+              : t("planner.slotsOverlay.pickPerson")}
           </DrawerDescription>
         </DrawerHeader>
 

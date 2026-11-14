@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { formatPortions } from "@/utils/plural";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ScaledServingsInfoProps {
   baseServings: number;
@@ -17,6 +19,7 @@ interface ScaledServingsInfoProps {
 // stepper never shifts. A CSS transition, not a keyframe: tapping the stepper quickly can
 // reverse it halfway.
 export function ScaledServingsInfo({ baseServings, servings, onReset }: ScaledServingsInfoProps) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const isScaled = servings !== baseServings;
 
@@ -31,7 +34,7 @@ export function ScaledServingsInfo({ baseServings, servings, onReset }: ScaledSe
           // Hidden = still there (no layout shift) but invisible, out of the tab order, untappable
           aria-hidden={!isScaled}
           tabIndex={isScaled ? 0 : -1}
-          aria-label="Ilości są przeliczone - pokaż szczegóły"
+          aria-label={t("recipes.scaled.aria")}
           className={cn(
             "size-11 shrink-0 text-amber-600 dark:text-amber-400",
             // scale-* is the CSS `scale` property in Tailwind 4, so it is listed itself
@@ -47,8 +50,7 @@ export function ScaledServingsInfo({ baseServings, servings, onReset }: ScaledSe
 
       <PopoverContent align="end" className="w-64 gap-3 p-3">
         <p className="text-sm">
-          Ilości są przeliczone z oryginału ({formatPortions(baseServings)}). To przybliżenie -
-          przyprawy i czas przygotowania mogą wymagać poprawki.
+          {t("recipes.scaled.info", { original: formatPortions(baseServings, t) })}
         </p>
         <Button
           type="button"
@@ -59,7 +61,7 @@ export function ScaledServingsInfo({ baseServings, servings, onReset }: ScaledSe
             onReset();
           }}
         >
-          <RotateCcwIcon /> Wróć do oryginału ({formatPortions(baseServings)})
+          <RotateCcwIcon /> {t("recipes.scaled.reset", { original: formatPortions(baseServings, t) })}
         </Button>
       </PopoverContent>
     </Popover>

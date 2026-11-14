@@ -9,8 +9,12 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import type { HistoryItem, ShoppingItem } from "@shared/types";
 import { convertTimeToHHMM } from "@/utils/convertTimetoHHMM";
 import { groupByDay } from "@/utils/groupByDay";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function LogsScreen() {
+  const { t } = useLanguage();
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useItemsCompletedQuery();
 
@@ -37,8 +41,8 @@ export function LogsScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie udało się załadować przedmiotów do kupienia!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("shopping.itemsLoadFailedTitle")}
+        description={t("shopping.loadFailedDescription")}
       />
     );
 
@@ -52,7 +56,7 @@ export function LogsScreen() {
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
           <ClockCheckIcon size={18} />
         </div>
-        <h1 className="font-semibold text-lg">Ostatnio kupione</h1>
+        <h1 className="font-semibold text-lg">{t("shopping.history.title")}</h1>
       </div>
 
       {/* CONTENT */}
@@ -63,9 +67,9 @@ export function LogsScreen() {
               <EmptyMedia className="size-14 rounded-2xl bg-highlight/10 text-highlight">
                 <ClockCheckIcon className="size-6" />
               </EmptyMedia>
-              <EmptyTitle>Brak historii</EmptyTitle>
+              <EmptyTitle>{t("shopping.history.emptyTitle")}</EmptyTitle>
               <EmptyDescription>
-                Kupione produkty będą się tu pojawiać w miarę odhaczania ich na listach.
+                {t("shopping.history.emptyDescription")}
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent />
@@ -108,6 +112,8 @@ interface HistoryItemProps {
 }
 
 export function HistoryItem({ item }: HistoryItemProps) {
+  const { t } = useLanguage();
+
   return (
     <Card className="overflow-visible border border-foreground/5 bg-card py-0 ring-0">
       <CardContent className="flex items-center gap-3 px-3 py-2.5">
@@ -118,7 +124,7 @@ export function HistoryItem({ item }: HistoryItemProps) {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-sm font-medium">{item.name}</h1>
           <h2 className="font-mono text-[12px] text-muted-foreground">
-            {item.quantity} {item.unit}
+            {item.quantity} {displayUnit(item.unit, t)}
           </h2>
         </div>
 

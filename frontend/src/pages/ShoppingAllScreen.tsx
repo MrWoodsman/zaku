@@ -22,8 +22,10 @@ import { useUniversalToggleItemMutation } from "@/hooks/useItemMutations";
 import { useAllShoppingItemsQuery } from "@/hooks/useItems";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 export function ShoppingAllScreen() {
+  const { t } = useLanguage();
   const { data: items = [], isLoading, error } = useAllShoppingItemsQuery();
   const universalToggleItemMutation = useUniversalToggleItemMutation();
 
@@ -34,8 +36,8 @@ export function ShoppingAllScreen() {
   if (error)
     return (
       <NotFound
-        title="Nie udało się załadować przedmiotów do kupienia!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("shopping.itemsLoadFailedTitle")}
+        description={t("shopping.loadFailedDescription")}
       />
     );
 
@@ -50,13 +52,13 @@ export function ShoppingAllScreen() {
           <BreadcrumbList className="flex-nowrap min-w-0 gap-1">
             <BreadcrumbItem className="shrink-0">
               <BreadcrumbLink asChild>
-                <Link to={ROUTES.SHOPPING_LISTS}>Listy</Link>
+                <Link to={ROUTES.SHOPPING_LISTS}>{t("shopping.breadcrumbLists")}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator className="shrink-0" />
             <BreadcrumbItem className="min-w-0">
               {/* Statyczna nazwa zamiast nazwy konkretnej listy */}
-              <BreadcrumbPage className="truncate block">Lista zbiorcza</BreadcrumbPage>
+              <BreadcrumbPage className="truncate block">{t("shopping.combinedList")}</BreadcrumbPage>
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -66,7 +68,7 @@ export function ShoppingAllScreen() {
       <div className="flex-1 overflow-y-auto px-2 space-y-2 scrollbar-gutter-stable pb-4">
         <Accordion type="multiple" defaultValue={["purchased", "to_buy"]}>
           <AccordionItem value="to_buy">
-            <AccordionTrigger>Do kupienia ({toBuyItems.length})</AccordionTrigger>
+            <AccordionTrigger>{t("shopping.toBuy", { count: toBuyItems.length })}</AccordionTrigger>
             <AccordionContent className="flex flex-col pt-1 pb-3 h-fit">
               <AnimatePresence initial={false}>
                 {toBuyItems.map((item) => (
@@ -96,7 +98,7 @@ export function ShoppingAllScreen() {
           </AccordionItem>
 
           <AccordionItem value="purchased">
-            <AccordionTrigger>Kupione ({purchasedItems.length})</AccordionTrigger>
+            <AccordionTrigger>{t("shopping.purchased", { count: purchasedItems.length })}</AccordionTrigger>
             <AccordionContent className="flex flex-col pt-1 pb-3 h-fit">
               <AnimatePresence initial={false}>
                 {purchasedItems.map((item) => (

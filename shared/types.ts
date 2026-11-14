@@ -182,3 +182,8 @@ export interface PlannerIngredient {
   unit: string | null;
   quantity: number | null;
 }
+
+// Settings shared by the whole group (GET /api/v1/groups/settings)
+export interface GroupSettings {
+  currency: string;
+}

@@ -3,6 +3,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ItemSettingsOverlay } from "@/components/overlay/items/ItemSettingsOverlay";
 import { cn } from "@/lib/utils";
 import type { ShoppingItem } from "@shared/types";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export interface ItemCardProps {
   listId: string;
@@ -11,6 +14,8 @@ export interface ItemCardProps {
 }
 
 export function ItemCard({ listId, item, onToggle }: ItemCardProps) {
+  const { t } = useLanguage();
+
   return (
     <Card
       className={cn(
@@ -42,7 +47,7 @@ export function ItemCard({ listId, item, onToggle }: ItemCardProps) {
             </h1>
             <h2 className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
               <span className="font-mono">
-                {item.quantity} {item.unit}
+                {item.quantity} {displayUnit(item.unit, t)}
               </span>
 
               {/* Wyświetlamy nazwę listy tylko, jeśli istnieje (czyli np. na widoku zbiorczym) */}

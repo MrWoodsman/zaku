@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Loader2Icon, XIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ImageLightboxProps {
   // Light version, shown immediately
@@ -25,6 +27,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 // Fullscreen photo viewer: pinch / wheel / double-tap to zoom, drag to pan.
 // Built on Radix Dialog so it stacks correctly on top of a Drawer (also a Radix Dialog).
 export function ImageLightbox({ src, fullSrc, alt, open, onOpenChange }: ImageLightboxProps) {
+  const { t } = useLanguage();
   const [transform, setTransform] = useState<Transform>(IDENTITY);
   // URL of the full-quality version once it's fully downloaded
   const [loadedFullSrc, setLoadedFullSrc] = useState<string | null>(null);
@@ -137,14 +140,14 @@ export function ImageLightbox({ src, fullSrc, alt, open, onOpenChange }: ImageLi
 
           {/* Top bar - kept clear of the notch / Dynamic Island */}
           <div className="relative z-10 flex items-center justify-end gap-2 px-3 pt-[max(12px,var(--safe-top))] pb-2">
-            <Button variant="secondary" size="icon-lg" aria-label="Oddal" onClick={() => zoomCenter(1 / 1.5)} disabled={transform.scale <= MIN_SCALE}>
+            <Button variant="secondary" size="icon-lg" aria-label={t("common.lightbox.zoomOut")} onClick={() => zoomCenter(1 / 1.5)} disabled={transform.scale <= MIN_SCALE}>
               <ZoomOutIcon />
             </Button>
-            <Button variant="secondary" size="icon-lg" aria-label="Przybliż" onClick={() => zoomCenter(1.5)} disabled={transform.scale >= MAX_SCALE}>
+            <Button variant="secondary" size="icon-lg" aria-label={t("common.lightbox.zoomIn")} onClick={() => zoomCenter(1.5)} disabled={transform.scale >= MAX_SCALE}>
               <ZoomInIcon />
             </Button>
             <DialogPrimitive.Close asChild>
-              <Button variant="secondary" size="icon-lg" aria-label="Zamknij">
+              <Button variant="secondary" size="icon-lg" aria-label={t("common.close")}>
                 <XIcon />
               </Button>
             </DialogPrimitive.Close>
@@ -184,10 +187,10 @@ export function ImageLightbox({ src, fullSrc, alt, open, onOpenChange }: ImageLi
           <p className="flex items-center justify-center gap-1.5 pb-[max(16px,var(--safe-bottom))] text-center text-xs text-white/50">
             {fullSrc && !isFullLoaded ? (
               <>
-                <Loader2Icon className="size-3.5 animate-spin" /> Wczytuję pełną jakość…
+                <Loader2Icon className="size-3.5 animate-spin" /> {t("common.lightbox.loadingFull")}
               </>
             ) : (
-              "Uszczypnij lub kliknij dwukrotnie, aby przybliżyć"
+              t("common.lightbox.hint")
             )}
           </p>
         </DialogPrimitive.Content>

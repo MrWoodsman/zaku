@@ -1,15 +1,18 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 // Same delay as ScreenSkeleton: nothing for the first moment, then it fades in
 const SHOW_AFTER_MS = 200;
 
 // Placeholder for the planner: header, the strip of days and three meals of the day
 export function PlannerSkeleton() {
+  const { t } = useLanguage();
+
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Ładowanie"
+      aria-label={t("common.loadingStatus")}
       className="h-full animate-in fade-in-0 duration-300 overflow-hidden"
       style={{ animationDelay: `${SHOW_AFTER_MS}ms`, animationFillMode: "both" }}
     >

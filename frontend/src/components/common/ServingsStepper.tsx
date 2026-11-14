@@ -2,6 +2,8 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatPortions } from "@/utils/plural";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ServingsStepperProps {
   value: number;
@@ -21,6 +23,8 @@ export function ServingsStepper({
   max = 100,
   fullWidth = false,
 }: ServingsStepperProps) {
+  const { t } = useLanguage();
+
   return (
     <div
       className={cn(
@@ -36,7 +40,7 @@ export function ServingsStepper({
           "transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:active:scale-100",
           fullWidth ? "size-12" : "size-11",
         )}
-        aria-label="Mniej porcji"
+        aria-label={t("recipes.stepper.fewer")}
         disabled={value <= min}
         onClick={() => onChange(Math.max(min, value - 1))}
       >
@@ -50,7 +54,7 @@ export function ServingsStepper({
         )}
         aria-live="polite"
       >
-        {formatPortions(value)}
+        {formatPortions(value, t)}
       </span>
       <Button
         type="button"
@@ -60,7 +64,7 @@ export function ServingsStepper({
           "transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:active:scale-100",
           fullWidth ? "size-12" : "size-11",
         )}
-        aria-label="Więcej porcji"
+        aria-label={t("recipes.stepper.more")}
         disabled={value >= max}
         onClick={() => onChange(Math.min(max, value + 1))}
       >

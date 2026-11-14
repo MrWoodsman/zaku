@@ -1,5 +1,7 @@
 import type { MealSlot } from "@shared/types";
 import { MEAL_SLOTS } from "@/config/planner";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface SlotTogglesProps {
   value: MealSlot[];
@@ -9,6 +11,7 @@ interface SlotTogglesProps {
 // Which meals of the day a person wants to see. At least one stays on - a day with no
 // meals at all would have nowhere to add anything.
 export function SlotToggles({ value, onChange }: SlotTogglesProps) {
+  const { t } = useLanguage();
   const toggle = (slot: MealSlot) => {
     if (!value.includes(slot)) {
       onChange(
@@ -23,7 +26,7 @@ export function SlotToggles({ value, onChange }: SlotTogglesProps) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      {MEAL_SLOTS.map(({ slot, label }) => {
+      {MEAL_SLOTS.map(({ slot, labelKey }) => {
         const isOn = value.includes(slot);
 
         return (
@@ -38,7 +41,7 @@ export function SlotToggles({ value, onChange }: SlotTogglesProps) {
                 : "border-border text-muted-foreground"
             }`}
           >
-            {label}
+            {t(labelKey)}
           </button>
         );
       })}

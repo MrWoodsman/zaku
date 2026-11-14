@@ -7,6 +7,8 @@ import { ROUTES } from "@/config/routes";
 import { SHARED_COLOR } from "@/config/planner";
 import { useDeletePlannerMealMutation } from "@/hooks/usePlanner";
 import { formatPortions } from "@/utils/plural";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface PlannerMealSlotProps {
   slot: MealSlot;
@@ -29,6 +31,7 @@ export function PlannerMealSlot({
   people,
   person,
 }: PlannerMealSlotProps) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const { mutate: deleteMeal, isPending: isDeleting } = useDeletePlannerMealMutation();
 
@@ -44,9 +47,9 @@ export function PlannerMealSlot({
         // Who it's for (only when it's not obvious), the servings it was planned for, and whether
         // it feeds the shopping list
         const subtitle = [
-          !person ? (owner ? owner.name : "Wspólne") : null,
-          meal.servings ? formatPortions(meal.servings) : null,
-          meal.has_ingredients ? null : "bez składników",
+          !person ? (owner ? owner.name : t("planner.shared")) : null,
+          meal.servings ? formatPortions(meal.servings, t) : null,
+          meal.has_ingredients ? null : t("planner.noIngredients"),
         ]
           .filter(Boolean)
           .join(" · ");
@@ -81,7 +84,7 @@ export function PlannerMealSlot({
                 // A note, not a recipe: a dashed pencil tile says "just a reminder, no ingredients"
                 <span
                   role="img"
-                  aria-label="Własny wpis"
+                  aria-label={t("planner.ownEntry")}
                   className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-border text-muted-foreground"
                 >
                   <PencilLineIcon className="size-5" />
@@ -100,7 +103,7 @@ export function PlannerMealSlot({
               size="icon"
               variant="ghost"
               className="self-center"
-              aria-label={`Usuń z planu: ${meal.title}`}
+              aria-label={t("planner.removeFromPlan", { title: meal.title })}
               disabled={isDeleting}
               onClick={() => deleteMeal(meal.id)}
             >
@@ -114,7 +117,7 @@ export function PlannerMealSlot({
         <Button
           variant="secondary"
           className="h-11 w-full"
-          aria-label={`Dodaj: ${label}`}
+          aria-label={t("planner.addToSlot", { slot: label })}
           onClick={(e) => e.currentTarget.blur()}
         >
           <PlusIcon className="size-5 text-muted-foreground" />

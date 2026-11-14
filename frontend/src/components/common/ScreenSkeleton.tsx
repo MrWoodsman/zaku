@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 // Shapes of the rows a screen is about to show
 type RowShape = "card" | "recipe" | "row" | "detail";
@@ -73,11 +74,13 @@ function RowSkeleton({ shape }: { shape: RowShape }) {
 // Placeholder for a screen that is still loading. Same job as <Loading>, but it shows the
 // screen's own layout, so the content arrives into the right place instead of replacing a spinner.
 export function ScreenSkeleton({ header = "search", shape = "card", rows = 6 }: ScreenSkeletonProps) {
+  const { t } = useLanguage();
+
   return (
     <div
       role="status"
       aria-busy="true"
-      aria-label="Ładowanie"
+      aria-label={t("common.loadingStatus")}
       className="h-full animate-in fade-in-0 duration-300 overflow-hidden"
       style={{ animationDelay: `${SHOW_AFTER_MS}ms`, animationFillMode: "both" }}
     >

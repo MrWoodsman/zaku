@@ -9,6 +9,8 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { Plus, Clock, ListOrdered } from "lucide-react";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface RecipeAddOverlayProps {
   children: React.ReactNode;
@@ -25,6 +27,7 @@ export function RecipeAddOverlay({
   onOpenDrafts,
   onOpenAll,
 }: RecipeAddOverlayProps) {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
 
   const handleAction = (action?: () => void) => {
@@ -38,9 +41,9 @@ export function RecipeAddOverlay({
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle className="text-xl">Co chcesz zrobić?</DrawerTitle>
+          <DrawerTitle className="text-xl">{t("recipes.addMenu.title")}</DrawerTitle>
           <DrawerDescription>
-            Dodaj nowy przepis do bazy lub zarządzaj swoimi listami.
+            {t("recipes.addMenu.description")}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -53,7 +56,7 @@ export function RecipeAddOverlay({
             <div className="bg-background/20 p-1.5 rounded-md">
               <Plus className="w-5 h-5" />
             </div>
-            <span className="text-base font-medium">Utwórz nowy przepis</span>
+            <span className="text-base font-medium">{t("recipes.addMenu.create")}</span>
           </Button>
 
           <hr className="border-border/50 my-1" />
@@ -66,7 +69,7 @@ export function RecipeAddOverlay({
           >
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5" />
-              <span className="text-base">Dokończ szkice</span>
+              <span className="text-base">{t("recipes.addMenu.finishDrafts")}</span>
             </div>
             {/* ZNACZEK LICZNIKA SZKICÓW */}
             {draftsCount > 0 && (
@@ -82,7 +85,7 @@ export function RecipeAddOverlay({
             onClick={() => handleAction(onOpenAll)}
           >
             <ListOrdered className="w-5 h-5" />
-            <span className="text-base">Moje wszystkie przepisy</span>
+            <span className="text-base">{t("recipes.addMenu.myAll")}</span>
           </Button>
         </div>
       </DrawerContent>

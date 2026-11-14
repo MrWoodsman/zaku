@@ -1,5 +1,7 @@
 import { useRef } from "react";
 import { Camera, Clock, UtensilsCrossedIcon } from "lucide-react";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface RecipeBasicInfoProps {
   name: string;
@@ -28,6 +30,7 @@ export function RecipeBasicInfo({
   servings,
   setServings,
 }: RecipeBasicInfoProps) {
+  const { t } = useLanguage();
   // Referencja do ukrytego inputa
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -59,7 +62,7 @@ export function RecipeBasicInfo({
         {imagePreview ? (
           <img
             src={imagePreview}
-            alt="Podgląd"
+            alt={t("recipes.editor.basic.previewAlt")}
             className="w-full h-full object-cover"
           />
         ) : (
@@ -68,7 +71,7 @@ export function RecipeBasicInfo({
               <Camera className="text-muted-foreground" size={24} />
             </div>
             <span className="text-sm font-medium text-muted-foreground">
-              Dodaj zdjęcie potrawy
+              {t("recipes.editor.basic.addPhoto")}
             </span>
           </>
         )}
@@ -76,11 +79,11 @@ export function RecipeBasicInfo({
 
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-foreground/80 pl-1">
-          Nazwa przepisu
+          {t("recipes.editor.basic.name")}
         </label>
         <input
           type="text"
-          placeholder="np. Spaghetti Bolognese"
+          placeholder={t("recipes.editor.basic.namePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="w-full bg-secondary/20 border border-border/50 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -89,10 +92,10 @@ export function RecipeBasicInfo({
 
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-foreground/80 pl-1">
-          Krótki opis
+          {t("recipes.editor.basic.description")}
         </label>
         <textarea
-          placeholder="Napisz coś o tym przepisie..."
+          placeholder={t("recipes.editor.basic.descriptionPlaceholder")}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
@@ -102,7 +105,7 @@ export function RecipeBasicInfo({
 
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-foreground/80 pl-1">
-          Czas przygotowania (min)
+          {t("recipes.editor.basic.time")}
         </label>
         <div className="relative">
           <Clock
@@ -111,7 +114,7 @@ export function RecipeBasicInfo({
           />
           <input
             type="number"
-            placeholder="np. 45"
+            placeholder={t("recipes.editor.basic.timePlaceholder")}
             value={timeToMake}
             onChange={(e) => setTimeToMake(e.target.value)}
             className="w-full bg-secondary/20 border border-border/50 rounded-lg pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -121,7 +124,7 @@ export function RecipeBasicInfo({
 
       <div className="flex flex-col gap-1.5">
         <label className="text-sm font-medium text-foreground/80 pl-1">
-          Ilość porcji
+          {t("recipes.editor.basic.servings")}
         </label>
         <div className="relative">
           <UtensilsCrossedIcon
@@ -134,7 +137,7 @@ export function RecipeBasicInfo({
             min={1}
             max={100}
             step={1}
-            placeholder="np. 4"
+            placeholder={t("recipes.editor.basic.servingsPlaceholder")}
             value={servings}
             onChange={(e) => setServings(e.target.value)}
             className="w-full bg-secondary/20 border border-border/50 rounded-lg pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"

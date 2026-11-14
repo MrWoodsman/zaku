@@ -10,12 +10,15 @@ import {
 } from "@/components/ui/drawer";
 import { useAddListMutation } from "@/hooks/useListMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ListAddOverlayProps {
   children: React.ReactNode;
 }
 
 export function ListAddOverlay({ children }: ListAddOverlayProps) {
+  const { t } = useLanguage();
   const addListMutation = useAddListMutation();
   const [newListName, setNewListName] = useState("");
   const [isOpen, setIsOpen] = useState(false);
@@ -28,7 +31,7 @@ export function ListAddOverlay({ children }: ListAddOverlayProps) {
       onSuccess: () => {
         setNewListName("");
         setIsOpen(false);
-        showSuccessToast(`Pomyślnie utworzono liste ${trimmedName}`);
+        showSuccessToast(t("shopping.addList.created", { name: trimmedName }));
       },
     });
   };
@@ -39,14 +42,14 @@ export function ListAddOverlay({ children }: ListAddOverlayProps) {
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle>Utwórz nową listę</DrawerTitle>
-          <DrawerDescription>Wpisz nazwę dla swojej nowej listy zakupów.</DrawerDescription>
+          <DrawerTitle>{t("shopping.addList.title")}</DrawerTitle>
+          <DrawerDescription>{t("shopping.addList.description")}</DrawerDescription>
         </DrawerHeader>
 
         <div className="flex flex-col gap-4 py-2">
           <input
             type="text"
-            placeholder="Np. Biedronka, Do domu, Remont..."
+            placeholder={t("shopping.addList.placeholder")}
             value={newListName}
             onChange={(e) => setNewListName(e.target.value)}
             onKeyDown={(e) => {
@@ -60,7 +63,7 @@ export function ListAddOverlay({ children }: ListAddOverlayProps) {
             disabled={addListMutation.isPending || newListName.trim() === ""}
             onClick={handleCreate}
           >
-            {addListMutation.isPending ? "Tworzenie..." : "Utwórz listę"}
+            {addListMutation.isPending ? t("shopping.addList.creating") : t("shopping.addList.submit")}
           </Button>
         </div>
       </DrawerContent>

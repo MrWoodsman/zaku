@@ -37,8 +37,11 @@ import { useAddRecipeToListMutation } from "@/hooks/useListMutations";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
 import { showSuccessToast } from "@/utils/toastHandler";
 import { toDateKey } from "@/utils/plannerDates";
-import { pluralPl } from "@/utils/plural";
 import { formatAmount } from "@/utils/scaleIngredients";
+import { displayUnit } from "@/utils/displayUnit";
+import type { MessageKey } from "@/i18n";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface PlannerShoppingOverlayProps {
   // Controlled, because it's opened from the planner's "more" menu
@@ -63,6 +66,8 @@ export function PlannerShoppingOverlay({
   personId,
   personName,
 }: PlannerShoppingOverlayProps) {
+  const { t } = useLanguage();
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
@@ -73,11 +78,12 @@ export function PlannerShoppingOverlay({
         <DrawerHeader className="text-left px-4">
           <DrawerTitle className="text-xl flex items-center gap-2">
             <ShoppingCart className="w-5 h-5 text-primary" />
-            Zakupy z planu
+            {t("planner.shopping.title")}
           </DrawerTitle>
           <DrawerDescription>
-            Składniki z zaplanowanych przepisów{personName ? ` (${personName} i wspólne)` : ""}.
-            Wybierz okres i odznacz to, co już masz.
+            {t("planner.shopping.description", {
+              person: personName ? t("planner.shopping.personSuffix", { name: personName }) : "",
+            })}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -92,12 +98,12 @@ export function PlannerShoppingOverlay({
 
 type RangeMode = "week" | "next" | "days7" | "month" | "custom";
 
-const RANGE_MODES: { mode: RangeMode; label: string }[] = [
-  { mode: "week", label: "Tydzień" },
-  { mode: "next", label: "Następny tydzień" },
-  { mode: "days7", label: "7 dni" },
-  { mode: "month", label: "Miesiąc" },
-  { mode: "custom", label: "Własny" },
+const RANGE_MODES: { mode: RangeMode; label: MessageKey }[] = [
+  { mode: "week", label: "planner.shopping.week" },
+  { mode: "next", label: "planner.shopping.next" },
+  { mode: "days7", label: "planner.shopping.days7" },
+  { mode: "month", label: "planner.shopping.month" },
+  { mode: "custom", label: "planner.shopping.custom" },
 ];
 
 interface DayRange {
@@ -140,6 +146,7 @@ interface ShoppingFormProps {
 }
 
 function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
+  const { t, locale } = useLanguage();
   const navigate = useNavigate();
 
   const [rangeMode, setRangeMode] = useState<RangeMode>(() => defaultRangeMode(anchor));
@@ -177,7 +184,9 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
   const skippedTitles = [...new Set(skippedMeals.map((meal) => meal.title))];
   const skippedNames =
     skippedTitles.slice(0, 3).join(", ") +
-    (skippedTitles.length > 3 ? ` i jeszcze ${skippedTitles.length - 3}` : "");
+    (skippedTitles.length > 3
+      ? t("planner.shopping.andMore", { count: skippedTitles.length - 3 })
+      : "");
 
   const { data: lists } = useAllShoppingListsQuery();
   const { mutate: addToList, isPending } = useAddRecipeToListMutation();
@@ -186,7 +195,8 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
   const [selectedListId, setSelectedListId] = useState("");
   // null = the user hasn't typed their own name, so it follows the chosen period
   const [customListName, setCustomListName] = useState<string | null>(null);
-  const newListName = customListName ?? `Zakupy ${rangeLabel}`.trim();
+  const newListName =
+    customListName ?? t("planner.shopping.defaultName", { range: rangeLabel }).trim();
   // What the user UNticked - so everything starts selected, including ingredients that
   // arrive after the first render
   const [unchecked, setUnchecked] = useState<string[]>([]);
@@ -222,7 +232,7 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
         onSuccess: () => {
           onDone();
           navigate(ROUTES.SHOPPING_LISTS);
-          showSuccessToast("Dodano składniki do listy");
+          showSuccessToast(t("planner.shopping.added"));
         },
       },
     );
@@ -232,7 +242,7 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
     <>
       <div className="flex-1 overflow-y-auto px-4 space-y-6">
         <div className="space-y-3">
-          <h3 className="font-medium text-sm text-foreground">Z jakiego okresu?</h3>
+          <h3 className="font-medium text-sm text-foreground">{t("planner.shopping.period")}</h3>
           <div className="flex flex-wrap gap-2">
             {RANGE_MODES.map(({ mode: value, label }) => (
               <button
@@ -246,7 +256,7 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
                     : "border-border text-muted-foreground"
                 }`}
               >
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
@@ -264,17 +274,17 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
             >
               <TriangleAlert className="mt-0.5 size-4 shrink-0" />
               <p>
-                {skippedMeals.length === 1
-                  ? "1 posiłek nie ma składników i nie trafi na listę"
-                  : `${skippedMeals.length} ${pluralPl(skippedMeals.length, "posiłek", "posiłki", "posiłków")} nie mają składników i nie trafią na listę`}
-                : {skippedNames}. To własne wpisy albo przepisy bez składników.
+                {t("planner.shopping.skippedWithNames", {
+                  summary: t("planner.shopping.skipped", { count: skippedMeals.length }),
+                  names: skippedNames,
+                })}
               </p>
             </div>
           )}
         </div>
 
         <div className="space-y-3">
-          <h3 className="font-medium text-sm text-foreground">Gdzie dodać składniki?</h3>
+          <h3 className="font-medium text-sm text-foreground">{t("recipes.toList.where")}</h3>
           <Select
             value={mode === "existing" ? selectedListId : "new"}
             onValueChange={(val) => {
@@ -288,11 +298,11 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
             }}
           >
             <SelectTrigger className="w-full h-12 bg-secondary/30">
-              <SelectValue placeholder="Wybierz listę zakupów..." />
+              <SelectValue placeholder={t("recipes.toList.chooseListPlaceholder")} />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="new" className="font-bold text-primary py-3">
-                + Utwórz nową listę
+                {t("recipes.toList.createNew")}
               </SelectItem>
               {lists?.map((list) => (
                 <SelectItem key={list.id} value={list.id} className="py-3">
@@ -307,27 +317,30 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
               className="h-12 bg-secondary/30"
               value={newListName}
               onChange={(e) => setCustomListName(e.target.value)}
-              placeholder="Podaj nazwę nowej listy..."
+              placeholder={t("recipes.toList.newNamePlaceholder")}
             />
           )}
         </div>
 
         <div className="space-y-3 pb-4">
           <div className="flex justify-between items-center">
-            <h3 className="font-medium text-sm text-foreground">Składniki do kupienia</h3>
+            <h3 className="font-medium text-sm text-foreground">{t("recipes.toList.ingredientsToBuy")}</h3>
             {ingredients.length > 0 && (
               <span className="text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-md">
-                {selected.length} z {ingredients.length}
+                {t("recipes.toList.selectedOf", {
+                  selected: selected.length,
+                  total: ingredients.length,
+                })}
               </span>
             )}
           </div>
 
           {isLoading && (
-            <p className="py-6 text-center text-sm text-muted-foreground">Ładowanie...</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">{t("common.loading")}</p>
           )}
           {!isLoading && ingredients.length === 0 && (
             <p className="py-6 text-center text-sm text-muted-foreground">
-              W tym okresie nie ma zaplanowanych przepisów ze składnikami. Własne wpisy nie trafiają na listę zakupów.
+              {t("planner.shopping.noIngredients")}
             </p>
           )}
 
@@ -355,7 +368,7 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
                       <span
                         className={`font-semibold ${isSelected ? "text-primary" : "text-muted-foreground/50"}`}
                       >
-                        {formatAmount(ing.quantity)} {ing.unit}
+                        {formatAmount(ing.quantity, locale)} {displayUnit(ing.unit, t)}
                       </span>
                     </div>
                   </label>
@@ -378,7 +391,7 @@ function ShoppingForm({ anchor, personId, onDone }: ShoppingFormProps) {
           ) : (
             <ShoppingCart className="w-5 h-5 mr-2" />
           )}
-          Zapisz składniki na listę
+          {t("recipes.toList.save")}
         </Button>
       </div>
     </>

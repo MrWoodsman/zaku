@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { format, parseISO } from "date-fns";
-import { pl } from "date-fns/locale";
 import { ImageIcon, PencilIcon, RotateCcwIcon } from "lucide-react";
 import type { Deposit } from "@shared/types";
 import {
@@ -20,6 +19,9 @@ import { DepositStatusNotice } from "@/components/deposit/DepositStatusNotice";
 import { formatDepositValue, getDepositState } from "@/components/deposit/depositStatus";
 import { useDeleteDepositMutation, useSetDepositUsedMutation } from "@/hooks/useDepositMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { useCurrency } from "@/hooks/useGroupSettings";
+
 
 interface DepositDetailsOverlayProps {
   deposit: Deposit;
@@ -30,6 +32,8 @@ interface DepositDetailsOverlayProps {
 // hold-to-confirm "mark as used" / undo. "Edit" switches the same drawer into a form
 // (like renaming in ListSettingsOverlay), where the voucher can also be deleted.
 export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverlayProps) {
+  const { t, locale, dateLocale } = useLanguage();
+  const currency = useCurrency();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isPhotoOpen, setIsPhotoOpen] = useState(false);
@@ -48,9 +52,11 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
       { depositId: deposit.id, used: true },
       {
         onSuccess: () => {
-          // Short pause so the "Wykorzystany" state is visible before the drawer closes
+          // Short pause so the "Used" state is visible before the drawer closes
           window.setTimeout(() => handleOpenChange(false), 400);
-          showSuccessToast(`Wykorzystano kupon na ${formatDepositValue(deposit.value)}`);
+          showSuccessToast(
+            t("deposit.details.usedToast", { value: formatDepositValue(deposit.value, locale, currency) }),
+          );
         },
       },
     );
@@ -60,7 +66,9 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
     deleteDeposit(deposit.id, {
       onSuccess: () => {
         handleOpenChange(false);
-        showSuccessToast(`Usunięto kupon na ${formatDepositValue(deposit.value)}`);
+        showSuccessToast(
+          t("deposit.details.deletedToast", { value: formatDepositValue(deposit.value, locale, currency) }),
+        );
       },
     });
   };
@@ -71,13 +79,18 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle>{isEditing ? "Edytuj kupon" : "Kupon kaucji"}</DrawerTitle>
+          <DrawerTitle>{isEditing ? t("deposit.details.editTitle") : t("deposit.details.title")}</DrawerTitle>
           <DrawerDescription>
             {isEditing
-              ? "Popraw dane kuponu, jeśli coś się źle odczytało."
+              ? t("deposit.details.editDescription")
               : deposit.expiring_date
-                ? `${getDepositState(deposit) === "expired" ? "Był ważny" : "Ważny"} do ${format(parseISO(deposit.expiring_date), "d MMMM yyyy", { locale: pl })}`
-                : "Bez daty ważności"}
+                ? t(
+                    getDepositState(deposit) === "expired"
+                      ? "deposit.details.wasValidUntil"
+                      : "deposit.validity.validUntilDate",
+                    { date: format(parseISO(deposit.expiring_date), "d MMMM yyyy", { locale: dateLocale }) },
+                  )
+                : t("deposit.details.noExpiry")}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -91,13 +104,13 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
                 variant="destructive"
                 className="h-11 w-full"
                 duration="delete"
-                hint="Przytrzymaj, aby usunąć kupon"
+                hint={t("deposit.details.holdToDelete")}
                 disabled={isDeleting}
                 onConfirm={handleDelete}
-                holdingLabel="Trzymaj…"
-                doneLabel="Usunięto"
+                holdingLabel={t("deposit.details.holding")}
+                doneLabel={t("deposit.details.deleted")}
               >
-                Przytrzymaj, aby usunąć kupon
+                {t("deposit.details.holdToDelete")}
               </HoldToConfirmButton>
             </>
           ) : (
@@ -112,7 +125,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
                     variant="outline"
                     size="icon"
                     className="size-11 shrink-0"
-                    aria-label="Pokaż zdjęcie kuponu"
+                    aria-label={t("deposit.details.showPhoto")}
                     onClick={() => setIsPhotoOpen(true)}
                   >
                     <ImageIcon />
@@ -122,7 +135,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
                   variant="outline"
                   size="icon"
                   className="size-11 shrink-0"
-                  aria-label="Edytuj kupon"
+                  aria-label={t("deposit.details.edit")}
                   onClick={() => setIsEditing(true)}
                 >
                   <PencilIcon />
@@ -135,7 +148,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
                     disabled={isSettingUsed}
                     onClick={() => setUsed({ depositId: deposit.id, used: false })}
                   >
-                    <RotateCcwIcon /> Cofnij wykorzystanie
+                    <RotateCcwIcon /> {t("deposit.details.undoUse")}
                   </Button>
                 ) : (
                   <HoldToConfirmButton
@@ -144,11 +157,11 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
                     onConfirm={markUsed}
                     // Short enough not to hold up the till, long enough to rule out a stray tap
                     duration="normal"
-                    hint="Przytrzymaj, aby oznaczyć kupon jako wykorzystany"
-                    holdingLabel="Trzymaj…"
-                    doneLabel="Wykorzystany"
+                    hint={t("deposit.details.holdToUseHint")}
+                    holdingLabel={t("deposit.details.holding")}
+                    doneLabel={t("deposit.details.used")}
                   >
-                    Przytrzymaj, aby wykorzystać
+                    {t("deposit.details.holdToUse")}
                   </HoldToConfirmButton>
                 )}
               </div>
@@ -160,7 +173,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
           <ImageLightbox
             src={deposit.image_url}
             fullSrc={deposit.image_original_url}
-            alt={`Zdjęcie kuponu ${deposit.shop_name ?? ""}`}
+            alt={t("deposit.details.photoAlt", { shop: deposit.shop_name ?? "" })}
             open={isPhotoOpen}
             onOpenChange={setIsPhotoOpen}
           />

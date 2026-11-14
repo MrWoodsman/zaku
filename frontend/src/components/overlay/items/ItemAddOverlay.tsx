@@ -11,6 +11,9 @@ import { Plus } from "lucide-react";
 import { Checkbox } from "../../ui/checkbox";
 import { useAddItemMutation } from "@/hooks/useItemMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ItemAddOverlayProps {
   listId: string;
@@ -19,6 +22,7 @@ interface ItemAddOverlayProps {
 const UNITS = ["szt.", "kg", "g", "l", "ml", "opak."];
 
 export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
+  const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const addItemMutation = useAddItemMutation(listId);
@@ -57,7 +61,7 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
       },
       {
         onSuccess: () => {
-          showSuccessToast(`Pomyślnie dodano produkt ${nameToSubmit}`);
+          showSuccessToast(t("shopping.addItem.added", { name: nameToSubmit }));
           if (!keepOpen) {
             setIsOpen(false);
             setNewItemName("");
@@ -72,13 +76,13 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
         <Button variant={"accent"} onClick={(e) => e.currentTarget.blur()}>
-          Dodaj <Plus className="size-4" />
+          {t("common.add")} <Plus className="size-4" />
         </Button>
       </DrawerTrigger>
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle>Dodaj nowy produkt</DrawerTitle>
+          <DrawerTitle>{t("shopping.addItem.title")}</DrawerTitle>
         </DrawerHeader>
 
         {/* ZMIANA: Zamiast <div>, używamy <form onSubmit={...}> */}
@@ -86,7 +90,7 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Np. Mleko 2%..."
+            placeholder={t("shopping.addItem.namePlaceholder")}
             value={newItemName}
             onChange={(e) => setNewItemName(e.target.value)}
             // USUNIĘTO onKeyDown! Formularz HTML sam wie, że "Enter" na klawiaturze to "Submit"
@@ -110,7 +114,7 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
             >
               {UNITS.map((u) => (
                 <option key={u} value={u}>
-                  {u}
+                  {displayUnit(u, t)}
                 </option>
               ))}
             </select>
@@ -126,7 +130,7 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
               onCheckedChange={(checked) => setKeepOpen(checked as boolean)}
               className="size-5"
             />
-            <span className="text-sm text-foreground">Dodawaj wiele produktów z rzędu</span>
+            <span className="text-sm text-foreground">{t("shopping.addItem.keepAdding")}</span>
           </label>
 
           <Button
@@ -139,7 +143,9 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
             className="w-full h-11 mt-2"
             disabled={(addItemMutation.isPending && !keepOpen) || newItemName.length == 0} // Wyłączamy przycisk tylko, jeśli okienko ma się zamknąć
           >
-            {addItemMutation.isPending && !keepOpen ? "Zapisywanie..." : "Zapisz produkt"}
+            {addItemMutation.isPending && !keepOpen
+              ? t("deposit.form.saving")
+              : t("shopping.addItem.save")}
           </Button>
         </form>
       </DrawerContent>

@@ -7,6 +7,7 @@ import { DepositValidityFields } from "@/components/deposit/DepositValidityField
 import {
   DEFAULT_VALID_DAYS,
   computeExpiryDate,
+  formatAmountInput,
   parseAmount,
   sanitizeAmountInput,
 } from "@/components/deposit/depositStatus";
@@ -14,6 +15,9 @@ import { DepositShopSelect } from "@/components/deposit/DepositShopSelect";
 import { useShopsQuery } from "@/hooks/useShops";
 import { useUpdateDepositMutation } from "@/hooks/useDepositMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { useCurrency } from "@/hooks/useGroupSettings";
+
 
 interface DepositEditFormProps {
   deposit: Deposit;
@@ -23,9 +27,11 @@ interface DepositEditFormProps {
 // Same fields and look as DepositAddOverlay, but the code is editable here
 // (to fix a misread barcode) and there's no photo upload
 export function DepositEditForm({ deposit, onDone }: DepositEditFormProps) {
+  const { t, locale } = useLanguage();
+  const currency = useCurrency();
   const [code, setCode] = useState(deposit.code ?? "");
-  // Shown with a comma, like it's typed on a Polish keypad
-  const [value, setValue] = useState<string>(deposit.value.toFixed(2).replace(".", ","));
+  // Shown with the decimal separator of the language, like it's typed on its keypad
+  const [value, setValue] = useState<string>(() => formatAmountInput(deposit.value, locale));
   // Only the expiry date is stored, so the received date is worked out backwards with the
   // default period - the fields start out showing exactly the saved expiry date
   const [receivedDate, setReceivedDate] = useState<Date | undefined>(() =>
@@ -56,7 +62,7 @@ export function DepositEditForm({ deposit, onDone }: DepositEditFormProps) {
       },
       {
         onSuccess: () => {
-          showSuccessToast("Zapisano zmiany kuponu");
+          showSuccessToast(t("deposit.form.saved"));
           onDone();
         },
       },
@@ -73,7 +79,7 @@ export function DepositEditForm({ deposit, onDone }: DepositEditFormProps) {
           inputMode="numeric"
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Numer kuponu"
+          placeholder={t("deposit.form.code")}
           className="box-border h-11 w-full rounded-lg border bg-background px-10 py-0 text-center font-mono text-base text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
@@ -92,13 +98,13 @@ export function DepositEditForm({ deposit, onDone }: DepositEditFormProps) {
             // text + inputMode="decimal": iPhone keypad with a comma (see DepositAddOverlay)
             type="text"
             inputMode="decimal"
-            placeholder="0,50"
+            placeholder={formatAmountInput(0.5, locale)}
             value={value}
             onChange={(e) => setValue(sanitizeAmountInput(e.target.value))}
             className="h-full w-full flex-1 border-none bg-transparent px-3 py-0 text-center text-base text-foreground shadow-none outline-none focus:ring-0"
           />
           <div className="flex h-full items-center justify-center border-l border-input bg-foreground/5 px-4 text-sm font-medium text-foreground/60">
-            PLN
+            {currency}
           </div>
         </div>
 
@@ -115,10 +121,10 @@ export function DepositEditForm({ deposit, onDone }: DepositEditFormProps) {
       <div className="flex gap-2">
         <Button variant="outline" className="h-11 flex-1" onClick={onDone}>
           <X className="mr-2 size-4" />
-          Anuluj
+          {t("common.cancel")}
         </Button>
         <Button variant="raised" className="h-11 flex-1" disabled={!canSave} onClick={handleSave}>
-          {isPending ? "Zapisywanie..." : "Zapisz"}
+          {isPending ? t("deposit.form.saving") : t("common.save")}
         </Button>
       </div>
     </div>

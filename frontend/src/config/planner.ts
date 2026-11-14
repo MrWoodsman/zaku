@@ -1,12 +1,13 @@
 import type { MealSlot } from "@shared/types";
+import type { MessageKey } from "@/i18n";
 
 // Every meal of the day a person can turn on, in the order they happen
-export const MEAL_SLOTS: { slot: MealSlot; label: string }[] = [
-  { slot: "breakfast", label: "Śniadanie" },
-  { slot: "second_breakfast", label: "Drugie śniadanie" },
-  { slot: "lunch", label: "Obiad" },
-  { slot: "snack", label: "Przekąska" },
-  { slot: "dinner", label: "Kolacja" },
+export const MEAL_SLOTS: { slot: MealSlot; labelKey: MessageKey }[] = [
+  { slot: "breakfast", labelKey: "planner.slots.breakfast" },
+  { slot: "second_breakfast", labelKey: "planner.slots.second_breakfast" },
+  { slot: "lunch", labelKey: "planner.slots.lunch" },
+  { slot: "snack", labelKey: "planner.slots.snack" },
+  { slot: "dinner", labelKey: "planner.slots.dinner" },
 ];
 
 // What a person sees until they pick their own (same as on the backend)

@@ -1,5 +1,6 @@
 import type { AggregateShoppingItem, HistoryItem } from "@shared/types";
 import { fetchWithGroup } from "./api";
+import { apiErrorMessage, tNow } from "@/i18n";
 
 // POBIERANIE UKONCZONYCH PRZEDMIOTÓW (stronami)
 export interface CompletedItemsPage {
@@ -15,7 +16,7 @@ export const fetchCompletedItems = async (
     : "/api/v1/items/completed";
   const response = await fetchWithGroup(url);
 
-  if (!response.ok) throw new Error("Błąd pobierania");
+  if (!response.ok) throw new Error(tNow("errors.api.fetch"));
 
   return response.json();
 };
@@ -30,7 +31,7 @@ export const toggleItemApi = async (itemId: string, completed: boolean) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy aktualizacji");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
   }
 
   return response.json();
@@ -46,7 +47,7 @@ export const universalToggleItemApi = async (itemId: string, completed: boolean)
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Błąd aktualizacji statusu");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.updateStatus"));
   }
 
   return response.json();
@@ -68,7 +69,7 @@ export const addItemApi = async (
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się dodać produktu");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.addItem"));
   }
 
   return response.json();
@@ -82,7 +83,7 @@ export const deleteItemApi = async (itemId: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się usunąć produktu");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.deleteItem"));
   }
 
   return response.json();
@@ -101,7 +102,7 @@ export const updateItemApi = async (
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.message || "Nie udało się zapisać zmian");
+    throw new Error(apiErrorMessage(errorData.message, "errors.saveFailed"));
   }
   return response.json();
 };
@@ -109,7 +110,7 @@ export const updateItemApi = async (
 // POBIERANIE WSZYSTKICH PRZEDMIOTÓW DLA GRUPY
 export const fetchAllShoppingItemsApi = async (): Promise<AggregateShoppingItem[]> => {
   const response = await fetchWithGroup(`/api/v1/items`);
-  if (!response.ok) throw new Error("Błąd pobierania wszystkich produktów");
+  if (!response.ok) throw new Error(tNow("errors.api.fetchAllItems"));
 
   return response.json();
 };
@@ -123,7 +124,7 @@ export const markAllItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy aktualizacji");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
   }
 };
 
@@ -134,7 +135,7 @@ export const resetAllItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy aktualizacji");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
   }
 };
 
@@ -145,7 +146,7 @@ export const deleteCompletedItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy aktualizacji");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
   }
 };
 
@@ -156,6 +157,6 @@ export const deleteAllItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(errorData.message || "Wystąpił nieznany błąd przy aktualizacji");
+    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
   }
 };

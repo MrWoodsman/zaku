@@ -8,6 +8,7 @@ import { ButtonGroup } from "@/components/ui/button-group";
 // COMPONENTS
 import { RecipeAddOverlay } from "../overlay/recipes/RecipeAddOverlay";
 import { ROUTES } from "@/config/routes";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 type RecipesListsNavbarProps = {
   inputVal: string;
@@ -16,6 +17,7 @@ type RecipesListsNavbarProps = {
 };
 
 export function RecipesListNavbar({ inputVal, setInputVal, draftsCount }: RecipesListsNavbarProps) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   return (
@@ -29,7 +31,7 @@ export function RecipesListNavbar({ inputVal, setInputVal, draftsCount }: Recipe
             type="text"
             value={inputVal}
             onInput={(e) => setInputVal(e.currentTarget.value)}
-            placeholder="Szukaj"
+            placeholder={t("shopping.search")}
           />
           <Button variant={"outline"} size={"icon"}>
             <Funnel className="size-4" />{" "}

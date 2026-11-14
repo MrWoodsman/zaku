@@ -32,8 +32,12 @@ import { ServingsStepper } from "@/components/common/ServingsStepper";
 import { ScaledServingsInfo } from "@/components/common/ScaledServingsInfo";
 import { NotFound } from "@/components/common/NotFound";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function RecipeViewScreen() {
+  const { t, locale } = useLanguage();
   const { groupId } = useGroup();
 
   const { id } = useParams<{ id: string }>();
@@ -66,8 +70,8 @@ export function RecipeViewScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie udało się załadować przepisu!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("recipes.loadOneFailedTitle")}
+        description={t("recipes.loadFailedDescription")}
       />
     );
 
@@ -96,7 +100,7 @@ export function RecipeViewScreen() {
                 <img
                   src={data.image_url}
                   className="w-full h-full object-cover"
-                  alt={`Zdjęcie ${data?.name}`}
+                  alt={t("recipes.view.photoAlt", { name: data?.name ?? "" })}
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -138,7 +142,7 @@ export function RecipeViewScreen() {
                         className="gap-2 cursor-pointer"
                       >
                         <Edit size={16} />
-                        Edytuj przepis
+                        {t("recipes.editRecipe")}
                       </DropdownMenuItem>
 
                       {/* ZMIANA: Zamiast usuwać, otwieramy modal */}
@@ -148,7 +152,7 @@ export function RecipeViewScreen() {
                         className="gap-2 cursor-pointer"
                       >
                         <Trash2 size={16} />
-                        Usuń przepis
+                        {t("recipes.deleteConfirm")}
                       </DropdownMenuItem>
                     </>
                   )}
@@ -161,7 +165,7 @@ export function RecipeViewScreen() {
                     className="cursor-pointer"
                   >
                     <ShoppingCart size={16} className="mr-2" />
-                    Dodaj składniki do listy
+                    {t("recipes.view.addToList")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -191,7 +195,7 @@ export function RecipeViewScreen() {
               {data?.servings ? (
                 <div className="flex items-center gap-1.5 whitespace-nowrap">
                   <UtensilsCrossedIcon size={15} />
-                  <span>{formatPortions(data.servings)}</span>
+                  <span>{formatPortions(data.servings, t)}</span>
                 </div>
               ) : null}
 
@@ -200,12 +204,12 @@ export function RecipeViewScreen() {
                 {data?.is_global ? (
                   <>
                     <Globe size={15} className="text-blue-500" />
-                    <span>Globalny</span>
+                    <span>{t("recipes.view.global")}</span>
                   </>
                 ) : (
                   <>
                     <Lock size={15} />
-                    <span>Prywatny</span>
+                    <span>{t("recipes.view.private")}</span>
                   </>
                 )}
               </div>
@@ -214,10 +218,10 @@ export function RecipeViewScreen() {
               {data.group_id == groupId && (
                 <div
                   className="flex items-center gap-1.5 whitespace-nowrap"
-                  title="Jesteś właścicielem tego przepisu"
+                  title={t("recipes.view.youOwn")}
                 >
                   <Crown size={15} className="text-yellow-500" />
-                  <span>Twój</span>
+                  <span>{t("recipes.view.yours")}</span>
                 </div>
               )}
             </div>
@@ -235,7 +239,7 @@ export function RecipeViewScreen() {
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-bold uppercase tracking-wider text-foreground/90">
-                Składniki
+                {t("recipes.view.ingredients")}
               </h2>
 
               {/* Only when the recipe says how many servings it is for - otherwise nothing to scale */}
@@ -268,8 +272,8 @@ export function RecipeViewScreen() {
                     </span>
                   </div>
                   <span className="font-mono text-sm font-semibold text-foreground">
-                    {formatAmount(scaleAmount(item.quantity, baseServings, servings))}{" "}
-                    {item.unit}
+                    {formatAmount(scaleAmount(item.quantity, baseServings, servings), locale)}{" "}
+                    {displayUnit(item.unit, t)}
                   </span>
                 </div>
               ))}
@@ -281,7 +285,7 @@ export function RecipeViewScreen() {
           {/* SEKCJA: KROKI PRZYGOTOWANIA */}
           <div className="flex flex-col gap-4 pb-6">
             <h2 className="text-lg font-bold uppercase tracking-wider text-foreground/90">
-              Kroki przygotowania
+              {t("recipes.view.steps")}
             </h2>
             <div className="flex flex-col gap-4">
               {sortedSteps.map((item, index) => (
@@ -327,16 +331,16 @@ export function RecipeViewScreen() {
       <ConfirmModal
         isOpen={isDeleteDialogOpen}
         onOpenChange={setIsDeleteDialogOpen}
-        title="Usuwanie przepisu"
-        description={`Czy na pewno chcesz usunąć przepis "${data.name}"? Tej operacji nie można cofnąć.`}
-        confirmText={isDeleting ? "Usuwanie..." : "Usuń przepis"}
+        title={t("recipes.deleteTitle")}
+        description={t("recipes.deleteDescription", { name: data.name })}
+        confirmText={isDeleting ? t("recipes.deleting") : t("recipes.deleteConfirm")}
         confirmVariant="destructive"
         onConfirm={() => {
           deleteRecipe(data.id, {
             onSuccess: () => {
               setIsDeleteDialogOpen(false);
               navigate(ROUTES.RECIPES, { replace: true });
-              showSuccessToast(`Usunięto przepis ${data.name}`);
+              showSuccessToast(t("recipes.deleted", { name: data.name }));
             },
           });
         }}

@@ -18,6 +18,7 @@ import { DepositValidityFields } from "@/components/deposit/DepositValidityField
 import {
   DEFAULT_VALID_DAYS,
   computeExpiryDate,
+  formatAmountInput,
   parseAmount,
   sanitizeAmountInput,
 } from "@/components/deposit/depositStatus";
@@ -25,6 +26,10 @@ import { format } from "date-fns";
 import { DepositShopSelect } from "@/components/deposit/DepositShopSelect";
 import { useShopsQuery } from "@/hooks/useShops";
 import type { DepositCodeFormat } from "@shared/types";
+import { apiErrorMessage } from "@/i18n";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { useCurrency } from "@/hooks/useGroupSettings";
+
 
 
 interface ListAddOverlayProps {
@@ -32,6 +37,8 @@ interface ListAddOverlayProps {
 }
 
 export function DepositAddOverlay({ children }: ListAddOverlayProps) {
+  const { t, locale } = useLanguage();
+  const currency = useCurrency();
   // OTWARCIE / ZAMKNIECIE
   const [isOpen, setIsOpen] = useState<boolean>(false);
   // DANE DEPOZYTU
@@ -98,7 +105,9 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
       {
         onSuccess() {
           setIsOpen(false);
-          showSuccessToast(`Utworzono kupon depozytu na ${depositValue} PLN`);
+          showSuccessToast(
+            t("deposit.addOverlay.created", { value: `${depositValue} ${currency}` }),
+          );
           resetForm();
         },
       },
@@ -120,10 +129,9 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
-          <DrawerTitle>Dodaj nowy kupon kaucji</DrawerTitle>
+          <DrawerTitle>{t("deposit.addOverlay.title")}</DrawerTitle>
           <DrawerDescription>
-            Wgraj wyraźne zdjęcie kuponu system zczyta kod, możesz dodać sklep
-            ewentualnjie poprawić date{" "}
+            {t("deposit.addOverlay.description")}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -132,11 +140,11 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
           <div className="box-border flex h-11 w-full items-center rounded-lg border border-input bg-background p-1 focus-within:ring-2 focus-within:ring-primary">
             <label className="flex h-full w-full flex-1 cursor-pointer items-center overflow-hidden">
               <div className="flex h-full shrink-0 items-center justify-center rounded-md bg-foreground/10 px-4 font-semibold text-foreground">
-                Wybierz zdjęcie
+                {t("deposit.addOverlay.choosePhoto")}
               </div>
 
               <span className="ml-3 text-sm text-foreground truncate">
-                {depositImage ? depositImage.name : "Brak pliku"}
+                {depositImage ? depositImage.name : t("deposit.addOverlay.noFile")}
               </span>
 
               <input
@@ -162,7 +170,7 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
                         } else {
                           clearImage();
                           showErrorToast(
-                            data.message || "Nie odnaleziono kodu na zdjęciu.",
+                            apiErrorMessage(data.message, "errors.server.codeNotFound"),
                           );
                         }
                       },
@@ -183,7 +191,7 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
                 {/* Sam obrazek */}
                 <img
                   src={previewUrl}
-                  alt="Podgląd"
+                  alt={t("deposit.addOverlay.previewAlt")}
                   className="w-full h-full rounded-md object-cover border border-border"
                 />
                 {/* Nakładka ładująca - renderuj tylko gdy serwer pracuje */}
@@ -230,14 +238,14 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
                 // (type="number" gives a keypad without one)
                 type="text"
                 inputMode="decimal"
-                placeholder="0,50"
+                placeholder={formatAmountInput(0.5, locale)}
                 value={depositValue}
                 onChange={(e) => setDepositValue(sanitizeAmountInput(e.target.value))}
                 className="h-full w-full flex-1 border-none bg-transparent px-3 py-0 text-center text-base text-foreground outline-none shadow-none focus:ring-0"
               />
 
               <div className="h-full px-4 border-l border-input flex items-center justify-center text-sm font-medium text-foreground/60 bg-foreground/5">
-                PLN
+                {currency}
               </div>
             </div>
 
@@ -256,10 +264,10 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
             onClick={handleAdd}
           >
             {isCreating ? (
-              "Dodawnie..."
+              t("deposit.addOverlay.adding")
             ) : (
               <>
-                Dodaj kupon
+                {t("deposit.addOverlay.submit")}
                 <TicketSlashIcon size={18} className="ml-1" />
               </>
             )}

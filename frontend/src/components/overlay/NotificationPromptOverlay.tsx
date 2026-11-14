@@ -4,8 +4,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Switch } from "@/components/ui/switch";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { showErrorToast } from "@/utils/toastHandler";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function NotificationPromptOverlay({ onComplete }: { onComplete: () => void }) {
+  const { t } = useLanguage();
   const { isSubscribed, isLoading, subscribe, unsubscribe } = usePushNotifications();
 
   const handleToggle = async (checked: boolean) => {
@@ -34,16 +37,15 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
       </CardContent>
 
       <CardHeader>
-        <CardTitle>Bądź na bieżąco</CardTitle>
+        <CardTitle>{t("app.notificationPrompt.title")}</CardTitle>
         <p className="text-muted-foreground">
-          Dostawaj powiadomienie, gdy ktoś inny doda produkty do wspólnej listy. W każdej chwili
-          możesz to włączyć lub wyłączyć w Ustawieniach.
+          {t("app.notificationPrompt.description")}
         </p>
       </CardHeader>
 
       <CardFooter className="flex flex-col gap-4 pb-[max(16px,var(--safe-bottom))]">
         <label className="flex w-full items-center justify-between rounded-lg border border-border p-3">
-          <span className="text-sm font-medium">Powiadomienia push</span>
+          <span className="text-sm font-medium">{t("settings.notifications.push")}</span>
           {isLoading ? (
             <Loader2Icon size={18} className="animate-spin text-muted-foreground" />
           ) : (
@@ -52,7 +54,7 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
         </label>
 
         <Button variant="raised" className="w-full" onClick={onComplete}>
-          Dalej
+          {t("app.notificationPrompt.next")}
         </Button>
       </CardFooter>
     </Card>

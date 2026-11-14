@@ -12,8 +12,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { ArrowUpRightIcon, CheckCircle2, HistoryIcon } from "lucide-react";
 import { CHANGELOG } from "@/config/changelog";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function VersionBadge() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   // HISTORIA ZMIAN jest w config/changelog.ts (najnowsza wersja ZAWSZE jako pierwsza)
   const changelog = CHANGELOG;
@@ -45,8 +48,8 @@ export function VersionBadge() {
               <HistoryIcon className="size-7" />
             </div>
           </div>
-          <DrawerTitle className="text-xl">Historia zmian</DrawerTitle>
-          <DrawerDescription>Wszystko, co zmieniło się w aplikacji</DrawerDescription>
+          <DrawerTitle className="text-xl">{t("app.version.history")}</DrawerTitle>
+          <DrawerDescription>{t("app.version.description")}</DrawerDescription>
         </DrawerHeader>
 
         <div className="flex flex-col gap-6 max-h-[55vh] overflow-y-auto pr-1" data-vaul-no-drag>
@@ -58,7 +61,7 @@ export function VersionBadge() {
                   v{latestRelease.version}
                 </span>
                 <span className="text-[10px] bg-highlight/15 text-highlight px-2 py-0.5 rounded-full font-semibold">
-                  Najnowsza
+                  {t("app.version.latest")}
                 </span>
               </div>
               <span className="text-xs text-muted-foreground font-mono">{latestRelease.date}</span>
@@ -109,7 +112,7 @@ export function VersionBadge() {
 
         <DrawerClose asChild>
           <Button variant="raised" className="mt-5 h-11 w-full">
-            Zamknij
+            {t("common.close")}
           </Button>
         </DrawerClose>
       </DrawerContent>

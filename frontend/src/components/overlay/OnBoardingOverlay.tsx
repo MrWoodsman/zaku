@@ -2,15 +2,18 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { ListChecks, Zap, Share2, Smartphone } from "lucide-react";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import type { MessageKey } from "@/i18n";
 
-const steps = [
-  { title: "Witaj!", desc: "To Twoja nowa lista zakupów.", icon: ListChecks },
-  { title: "Szybkie dodawanie", desc: "Wpisz produkt i naciśnij plus.", icon: Zap },
-  { title: "Udostępnianie", desc: "Wyślij listę do domowników.", icon: Share2 },
-  { title: "Szybki dostęp", desc: "Dodaj do ekranu głównego telefonu.", icon: Smartphone },
+const steps: { title: MessageKey; desc: MessageKey; icon: typeof ListChecks }[] = [
+  { title: "app.onboarding.welcomeTitle", desc: "app.onboarding.welcomeDesc", icon: ListChecks },
+  { title: "app.onboarding.quickAddTitle", desc: "app.onboarding.quickAddDesc", icon: Zap },
+  { title: "app.onboarding.shareTitle", desc: "app.onboarding.shareDesc", icon: Share2 },
+  { title: "app.onboarding.accessTitle", desc: "app.onboarding.accessDesc", icon: Smartphone },
 ];
 
 export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(0);
   const StepIcon = steps[currentStep].icon;
 
@@ -28,8 +31,8 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
         </div>
       </CardContent>
       <CardHeader>
-        <CardTitle>{steps[currentStep].title}</CardTitle>
-        <p className="text-muted-foreground">{steps[currentStep].desc}</p>
+        <CardTitle>{t(steps[currentStep].title)}</CardTitle>
+        <p className="text-muted-foreground">{t(steps[currentStep].desc)}</p>
       </CardHeader>
       <CardFooter className="flex flex-col gap-4 pb-[max(16px,var(--safe-bottom))]">
         {/* KROPKI (Indykatory) */}
@@ -50,7 +53,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
               className="flex-1"
               onClick={() => setCurrentStep((s) => s - 1)}
             >
-              Wstecz
+              {t("app.onboarding.back")}
             </Button>
           )}
           <Button
@@ -61,7 +64,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
               currentStep < steps.length - 1 ? setCurrentStep((s) => s + 1) : onComplete()
             }
           >
-            {currentStep === steps.length - 1 ? "Zaczynamy" : "Dalej"}
+            {currentStep === steps.length - 1 ? t("app.onboarding.start") : t("app.onboarding.next")}
           </Button>
         </div>
       </CardFooter>

@@ -27,8 +27,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { showSuccessToast } from "@/utils/toastHandler";
 import { Loading } from "@/components/common/Loading";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function RecipeEditorScreen() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   // 1. SPRAWDZAMY CZY JESTEŚMY W TRYBIE EDYCJI
@@ -253,7 +256,7 @@ export function RecipeEditorScreen() {
   // 5. ZAPISYWANIE (Teraz przyjmuje wybrany tryb z DropdownMenu)
   const handleSave = (mode: "draft" | "private" | "global") => {
     if (!name.trim()) {
-      alert("Nazwa przepisu jest wymagana!");
+      alert(t("recipes.editor.nameRequired"));
       return;
     }
 
@@ -297,7 +300,7 @@ export function RecipeEditorScreen() {
         {
           onSuccess: () => {
             navigate(ROUTES.RECIPES, { replace: true });
-            showSuccessToast(`Zaktualizowano przepis ${name}`);
+            showSuccessToast(t("recipes.editor.updated", { name }));
           },
         },
       );
@@ -305,7 +308,7 @@ export function RecipeEditorScreen() {
       createRecipe(formData, {
         onSuccess: () => {
           navigate(ROUTES.RECIPES, { replace: true });
-          showSuccessToast(`Utworzono przepis ${name}`);
+          showSuccessToast(t("recipes.editor.created", { name }));
         },
       });
     }
@@ -315,8 +318,8 @@ export function RecipeEditorScreen() {
     return (
       <div className="w-full h-dvh">
         <Loading
-          title="Ładowanie przepisu!"
-          description="Jeśli to trwa zbyt długo, sprawdź swoje połączenie internetowe."
+          title={t("recipes.editor.loadingTitle")}
+          description={t("recipes.editor.loadingDescription")}
         />
       </div>
     );
@@ -337,7 +340,7 @@ export function RecipeEditorScreen() {
           </Button>
 
           <h1 className="font-semibold text-lg truncate px-2 text-center flex-1">
-            {isEditing ? "Edytuj przepis" : "Nowy przepis"}
+            {isEditing ? t("recipes.editor.editTitle") : t("recipes.editor.newTitle")}
           </h1>
 
           {/* KWADRATOWY PRZYCISK ZAPISU OTWIERAJĄCY MENU */}
@@ -360,7 +363,7 @@ export function RecipeEditorScreen() {
             {/* DRAWER / MENU OPCJI ZAPISU */}
             <DropdownMenuContent align="end" className="w-64 p-2 rounded-xl">
               <div className="px-2 py-1.5 mb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                Wybierz sposób zapisu
+                {t("recipes.editor.saveMode")}
               </div>
 
               <DropdownMenuItem
@@ -372,10 +375,10 @@ export function RecipeEditorScreen() {
                 </div>
                 <div className="flex flex-col">
                   <span className="font-semibold text-sm">
-                    Zapisz jako szkic
+                    {t("recipes.editor.saveDraft")}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Widoczne tylko dla Ciebie
+                    {t("recipes.editor.saveDraftHint")}
                   </span>
                 </div>
               </DropdownMenuItem>
@@ -392,10 +395,10 @@ export function RecipeEditorScreen() {
                 </div>
                 <div className="flex flex-col">
                   <span className="font-semibold text-sm">
-                    Opublikuj prywatnie
+                    {t("recipes.editor.publishPrivate")}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Tylko dla Twojej grupy
+                    {t("recipes.editor.publishPrivateHint")}
                   </span>
                 </div>
               </DropdownMenuItem>
@@ -412,10 +415,10 @@ export function RecipeEditorScreen() {
                 </div>
                 <div className="flex flex-col">
                   <span className="font-semibold text-sm">
-                    Opublikuj globalnie
+                    {t("recipes.editor.publishGlobal")}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Dla wszystkich w aplikacji
+                    {t("recipes.editor.publishGlobalHint")}
                   </span>
                 </div>
               </DropdownMenuItem>
@@ -463,10 +466,10 @@ export function RecipeEditorScreen() {
         isOpen={showExitDialog}
         onOpenChange={setShowExitDialog}
         onConfirm={confirmExit}
-        title="Niezapisane zmiany"
-        description="Wykryto zmiany w formularzu. Czy na pewno chcesz wyjść bez zapisywania? Twoja praca przepadnie."
-        cancelText="Wróć do edycji"
-        confirmText="Tak, wyjdź"
+        title={t("recipes.editor.unsavedTitle")}
+        description={t("recipes.editor.unsavedDescription")}
+        cancelText={t("recipes.editor.backToEditing")}
+        confirmText={t("recipes.editor.yesLeave")}
         confirmVariant="destructive"
       />
     </>

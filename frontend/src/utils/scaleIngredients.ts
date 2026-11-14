@@ -30,10 +30,14 @@ export function scaleAmount(
   return roundAmount((amount * to) / from);
 }
 
-// 1.5 -> "1,5", 250 -> "250" (Polish decimal comma); anything that isn't a number stays as it is
-export function formatAmount(quantity: number | string | null | undefined): string {
+// 1.5 -> "1,5" / "1.5", 250 -> "250" (decimal separator of the language); anything that isn't a
+// number stays as it is
+export function formatAmount(
+  quantity: number | string | null | undefined,
+  locale = "pl-PL",
+): string {
   const amount = toNumber(quantity);
   if (amount === null) return quantity === null || quantity === undefined ? "" : String(quantity);
 
-  return String(Math.round(amount * 100) / 100).replace(".", ",");
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: false }).format(amount);
 }

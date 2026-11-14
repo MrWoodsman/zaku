@@ -1,5 +1,5 @@
 import { differenceInCalendarDays, format } from "date-fns";
-import { pl } from "date-fns/locale";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { DepositDatePicker } from "./DepositDatePicker";
 import { computeExpiryDate } from "./depositStatus";
 
@@ -19,6 +19,7 @@ export function DepositValidityFields({
   validDays,
   onValidDaysChange,
 }: DepositValidityFieldsProps) {
+  const { t, dateLocale } = useLanguage();
   const expiryDate = computeExpiryDate(receivedDate, validDays);
   const isAlreadyExpired = !!expiryDate && differenceInCalendarDays(expiryDate, new Date()) < 0;
 
@@ -28,11 +29,11 @@ export function DepositValidityFields({
         <DepositDatePicker
           value={receivedDate}
           onChange={onReceivedDateChange}
-          label="Otrzymany"
+          label={t("deposit.validity.received")}
           disableFuture
           // The expiry day is marked in the calendar too, so both dates are visible at once
           highlightDate={expiryDate}
-          highlightLabel="Ważny do"
+          highlightLabel={t("deposit.validity.validUntil")}
         />
 
         {/* Same input + suffix box as the value field */}
@@ -42,7 +43,7 @@ export function DepositValidityFields({
             inputMode="numeric"
             min="1"
             step="1"
-            aria-label="Ile dni ważny"
+            aria-label={t("deposit.validity.daysAria")}
             value={validDays}
             onChange={(e) => {
               const val = e.target.value;
@@ -51,15 +52,17 @@ export function DepositValidityFields({
             className="h-full w-full min-w-0 flex-1 border-none bg-transparent px-2 py-0 text-center text-base text-foreground outline-none shadow-none focus:ring-0"
           />
           <div className="flex h-full items-center justify-center border-l border-input bg-foreground/5 px-3 text-sm font-medium text-foreground/60">
-            dni
+            {t("deposit.validity.days")}
           </div>
         </div>
       </div>
 
       <p className={`px-1 text-xs ${isAlreadyExpired ? "text-destructive" : "text-muted-foreground"}`}>
         {expiryDate
-          ? `${isAlreadyExpired ? "Już po terminie - był ważny" : "Ważny"} do ${format(expiryDate, "d MMMM yyyy (EEEE)", { locale: pl })}`
-          : "Podaj, ile dni kupon jest ważny"}
+          ? t(isAlreadyExpired ? "deposit.validity.alreadyExpired" : "deposit.validity.validUntilDate", {
+              date: format(expiryDate, t("deposit.validity.dateFormat"), { locale: dateLocale }),
+            })
+          : t("deposit.validity.enterDays")}
       </p>
     </div>
   );

@@ -9,6 +9,8 @@ import {
 } from "@/components/ui/popover";
 import { useState } from "react";
 import { normalizeSearch } from "@/utils/normalizeSearch";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface DepositShopSelectProps {
   value: number | null;
@@ -24,6 +26,7 @@ export function DepositShopSelect({
   shops,
   isLoading = false,
 }: DepositShopSelectProps) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   // Popover is portaled into this wrapper (inside the Drawer) instead of <body>,
@@ -65,7 +68,11 @@ export function DepositShopSelect({
             <div className="flex items-center min-w-0">
               <StoreIcon className="mr-2 h-4 w-4 shrink-0 opacity-70" />
               <span className="truncate">
-                {isLoading ? "Ładowanie..." : selectedShop ? selectedShop.name : "Wybierz sklep"}
+                {isLoading
+                  ? t("deposit.shopSelect.loading")
+                  : selectedShop
+                    ? selectedShop.name
+                    : t("deposit.shopSelect.choose")}
               </span>
             </div>
             <ChevronDownIcon className="h-4 w-4 shrink-0 opacity-50" />
@@ -99,7 +106,7 @@ export function DepositShopSelect({
                   selectShop(visibleShops[0].id);
                 }
               }}
-              placeholder="Szukaj sklepu..."
+              placeholder={t("deposit.shopSelect.search")}
               className="h-9 w-full rounded-md border border-input bg-background pr-2 pl-8 text-base outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
@@ -112,7 +119,7 @@ export function DepositShopSelect({
           >
             {visibleShops.length === 0 && (
               <div className="px-2 py-3 text-center text-sm text-muted-foreground">
-                Brak sklepów
+                {t("deposit.shopSelect.none")}
               </div>
             )}
             {visibleShops.map((shop, index) => (

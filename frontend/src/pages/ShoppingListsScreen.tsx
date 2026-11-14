@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 export function ShoppingListsScreen() {
+  const { t } = useLanguage();
   const { data, isLoading, error } = useAllShoppingListsQuery();
   const [searchInput, setSearchInput] = useState("");
 
@@ -20,8 +22,8 @@ export function ShoppingListsScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie znaleziono list zakupowych"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("shopping.listsNotFoundTitle")}
+        description={t("shopping.loadFailedDescription")}
       />
     );
 
@@ -40,12 +42,12 @@ export function ShoppingListsScreen() {
           <div className="p-4 bg-destructive/20 rounded-full text-destructive">
             <AlertCircle size={32} />
           </div>
-          <h3 className="text-lg font-semibold">Coś poszło nie tak</h3>
+          <h3 className="text-lg font-semibold">{t("shopping.somethingWrong")}</h3>
           <p className="text-sm text-neutral-400">
-            Sprawdź połączenie z serwerem i spróbuj ponownie.
+            {t("shopping.checkConnection")}
           </p>
           <Button variant="outline" onClick={() => window.location.reload()}>
-            Odśwież
+            {t("shopping.refresh")}
           </Button>
         </div>
       ) : (

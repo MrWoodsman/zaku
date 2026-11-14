@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import JsBarcode from "jsbarcode";
 import type { Deposit } from "@shared/types";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { useCurrency } from "@/hooks/useGroupSettings";
 import { formatDepositValue, getDepositState, getExpiryLabel } from "./depositStatus";
 
 interface DepositTicketProps {
@@ -51,6 +53,8 @@ function Notch({ side }: { side: "left" | "right" }) {
 // with an outline + shadow in light mode so it doesn't melt into a white background.
 // Code128 - the same format the backend reads from the photo.
 export function DepositTicket({ deposit }: DepositTicketProps) {
+  const { t, locale, dateLocale } = useLanguage();
+  const currency = useCurrency();
   const svgMarkup = useMemo(
     () => (deposit.code ? renderBarcodeSvg(deposit.code, deposit.code_format === "gs1") : null),
     [deposit.code, deposit.code_format],
@@ -58,9 +62,9 @@ export function DepositTicket({ deposit }: DepositTicketProps) {
   const state = getDepositState(deposit);
   const stamp =
     state === "used"
-      ? { label: "Wykorzystany", className: "border-red-600/70 text-red-600/70" }
+      ? { label: t("deposit.ticket.stampUsed"), className: "border-red-600/70 text-red-600/70" }
       : state === "expired"
-        ? { label: "Po terminie", className: "border-neutral-500/70 text-neutral-500/80" }
+        ? { label: t("deposit.ticket.stampExpired"), className: "border-neutral-500/70 text-neutral-500/80" }
         : null;
 
   return (
@@ -73,12 +77,12 @@ export function DepositTicket({ deposit }: DepositTicketProps) {
       {/* TOP: shop + value */}
       <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-4">
         <div className="min-w-0">
-          <p className="text-[11px] tracking-wider text-neutral-500 uppercase">Kupon kaucyjny</p>
-          <p className="truncate text-lg font-semibold">{deposit.shop_name ?? "Bez sklepu"}</p>
-          <p className="text-xs text-neutral-500">{getExpiryLabel(deposit)}</p>
+          <p className="text-[11px] tracking-wider text-neutral-500 uppercase">{t("deposit.ticket.label")}</p>
+          <p className="truncate text-lg font-semibold">{deposit.shop_name ?? t("deposit.noShop")}</p>
+          <p className="text-xs text-neutral-500">{getExpiryLabel(deposit, t, dateLocale)}</p>
         </div>
         <p className="shrink-0 font-mono text-2xl font-semibold text-orange-600">
-          {formatDepositValue(deposit.value)}
+          {formatDepositValue(deposit.value, locale, currency)}
         </p>
       </div>
 
@@ -99,7 +103,7 @@ export function DepositTicket({ deposit }: DepositTicketProps) {
           />
         ) : (
           <p className="py-6 text-sm text-neutral-500">
-            {deposit.code ? "Nie udało się wygenerować kodu" : "Ten kupon nie ma zapisanego kodu"}
+            {deposit.code ? t("deposit.ticket.barcodeFailed") : t("deposit.ticket.noCode")}
           </p>
         )}
         {deposit.code && (

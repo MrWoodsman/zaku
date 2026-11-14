@@ -22,6 +22,8 @@ import { useAddPlannerMealMutation } from "@/hooks/usePlanner";
 import { normalizeSearch } from "@/utils/normalizeSearch";
 import { formatPortions } from "@/utils/plural";
 import { ServingsStepper } from "@/components/common/ServingsStepper";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface MealAddOverlayProps {
   children: React.ReactNode;
@@ -45,6 +47,7 @@ export function MealAddOverlay({
   slotLabel,
   person,
 }: MealAddOverlayProps) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("recipe");
   // A recipe waiting for its servings to be chosen (second step of adding a recipe)
@@ -75,7 +78,10 @@ export function MealAddOverlay({
         <DrawerHeader className="px-0 text-left">
           <DrawerTitle>{slotLabel}</DrawerTitle>
           <DrawerDescription>
-            {dateLabel} · dla: {person ? person.name : "wszystkich"}
+            {t("planner.addMeal.forWho", {
+              date: dateLabel,
+              who: person ? person.name : t("planner.addMeal.everyone"),
+            })}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -96,10 +102,10 @@ export function MealAddOverlay({
         <div className="flex flex-col gap-3 py-2">
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1">
             <ModeButton active={mode === "recipe"} onClick={() => setMode("recipe")}>
-              <ChefHatIcon /> Przepis
+              <ChefHatIcon /> {t("planner.addMeal.recipe")}
             </ModeButton>
             <ModeButton active={mode === "note"} onClick={() => setMode("note")}>
-              <PencilLineIcon /> Własny wpis
+              <PencilLineIcon /> {t("planner.addMeal.note")}
             </ModeButton>
           </div>
 
@@ -150,6 +156,7 @@ function RecipePicker({
   onPick: (recipe: RecipeItem) => void;
   disabled: boolean;
 }) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const { data: recipes = [], isLoading } = useAllRecipesQuery();
 
@@ -166,7 +173,7 @@ function RecipePicker({
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Szukaj przepisu..."
+          placeholder={t("planner.addMeal.searchRecipe")}
           className="h-11 w-full rounded-lg border border-input bg-background pr-3 pl-9 text-base outline-none focus:ring-2 focus:ring-primary"
         />
       </div>
@@ -178,13 +185,15 @@ function RecipePicker({
         className="flex h-[45vh] flex-col overflow-y-auto overscroll-contain rounded-lg border border-border"
       >
         {isLoading && (
-          <div className="px-3 py-4 text-center text-sm text-muted-foreground">Ładowanie...</div>
+          <div className="px-3 py-4 text-center text-sm text-muted-foreground">
+            {t("common.loading")}
+          </div>
         )}
         {!isLoading && visible.length === 0 && (
           <div className="px-3 py-4 text-center text-sm text-muted-foreground">
             {recipes.length === 0
-              ? "Nie masz jeszcze żadnych przepisów - dodaj je w zakładce Przepisy lub wpisz posiłek ręcznie."
-              : "Brak pasujących przepisów"}
+              ? t("planner.addMeal.noRecipesYet")
+              : t("planner.addMeal.noMatch")}
           </div>
         )}
         {visible.map((recipe) => (
@@ -212,7 +221,7 @@ function RecipePicker({
                 )}
                 {recipe.servings ? (
                   <span className="flex items-center gap-1">
-                    <UtensilsCrossedIcon className="size-3.5" /> {formatPortions(recipe.servings)}
+                    <UtensilsCrossedIcon className="size-3.5" /> {formatPortions(recipe.servings, t)}
                   </span>
                 ) : null}
               </span>
@@ -231,6 +240,7 @@ function NoteForm({
   onSubmit: (title: string) => void;
   disabled: boolean;
 }) {
+  const { t } = useLanguage();
   const [title, setTitle] = useState("");
   const trimmed = title.trim();
 
@@ -245,12 +255,12 @@ function NoteForm({
       <Input
         value={title}
         onChange={(e) => setTitle(e.target.value)}
-        placeholder="Np. pizza na mieście"
+        placeholder={t("planner.addMeal.notePlaceholder")}
         maxLength={120}
         className="h-12 bg-secondary/30 text-base"
       />
       <p className="text-xs text-muted-foreground">
-        Własny wpis trafia do planu, ale nie dodaje składników do listy zakupów.
+        {t("planner.addMeal.noteHint")}
       </p>
       <Button
         type="submit"
@@ -258,7 +268,7 @@ function NoteForm({
         className="h-12 w-full text-base font-semibold"
         disabled={!trimmed || disabled}
       >
-        Dodaj do planu
+        {t("planner.addMeal.addToPlan")}
       </Button>
     </form>
   );
@@ -276,12 +286,13 @@ function ServingsStep({
   onBack: () => void;
   onConfirm: (servings: number) => void;
 }) {
+  const { t } = useLanguage();
   const [servings, setServings] = useState(recipe.servings ?? 1);
 
   return (
     <div className="flex flex-col gap-4 py-2">
       <div className="flex flex-col gap-1 text-center">
-        <p className="text-sm text-muted-foreground">Na ile porcji?</p>
+        <p className="text-sm text-muted-foreground">{t("planner.addMeal.howMany")}</p>
         <p className="text-base font-semibold">{recipe.name}</p>
       </div>
 
@@ -289,15 +300,13 @@ function ServingsStep({
       {/* Fixed height whether the hint shows or not, so the buttons below don't jump */}
       <p className="-mt-2 min-h-8 text-center text-xs text-muted-foreground">
         {recipe.servings && servings !== recipe.servings ? (
-          <>
-            Oryginał: {formatPortions(recipe.servings)} - składniki w zakupach się przeliczą.
-          </>
+          t("planner.addMeal.original", { original: formatPortions(recipe.servings, t) })
         ) : null}
       </p>
 
       <div className="flex gap-2 pt-2">
         <Button type="button" variant="secondary" className="h-12 px-4" onClick={onBack}>
-          Wróć
+          {t("planner.person.back")}
         </Button>
         <Button
           type="button"
@@ -306,7 +315,7 @@ function ServingsStep({
           disabled={disabled}
           onClick={() => onConfirm(servings)}
         >
-          Dodaj do planu
+          {t("planner.addMeal.addToPlan")}
         </Button>
       </div>
     </div>

@@ -7,6 +7,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Plus, Trash2 } from "lucide-react";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface Ingredient {
   id: string;
@@ -30,9 +33,11 @@ export function RecipeIngredientsForm({
   updateIngredient,
   removeIngredient,
 }: RecipeIngredientsFormProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="flex flex-col gap-3">
-      <h2 className="font-semibold text-lg">Składniki</h2>
+      <h2 className="font-semibold text-lg">{t("recipes.editor.ingredients.title")}</h2>
       <div className="flex flex-col gap-2">
         {ingredients.map((ing) => (
           <div
@@ -41,7 +46,7 @@ export function RecipeIngredientsForm({
           >
             <input
               type="text"
-              placeholder="Nazwa (np. Mleko)"
+              placeholder={t("recipes.editor.ingredients.namePlaceholder")}
               value={ing.name}
               onChange={(e) => updateIngredient(ing.id, "name", e.target.value)}
               className="w-full min-w-0 bg-background border border-border/50 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -49,7 +54,7 @@ export function RecipeIngredientsForm({
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center">
               <input
                 type="number"
-                placeholder="Ilość"
+                placeholder={t("recipes.editor.ingredients.quantity")}
                 value={ing.quantity}
                 onChange={(e) => updateIngredient(ing.id, "quantity", e.target.value)}
                 className="w-full h-11 min-w-11 bg-background border border-border/50 rounded-lg px-2.5 text-sm text-center focus:outline-none focus:ring-1 focus:ring-primary/50"
@@ -59,12 +64,12 @@ export function RecipeIngredientsForm({
                 onValueChange={(val) => updateIngredient(ing.id, "unit", val)}
               >
                 <SelectTrigger className="w-full h-11 min-h-11 bg-background border-border/50 text-sm">
-                  <SelectValue placeholder="Jednostka" />
+                  <SelectValue placeholder={t("recipes.editor.ingredients.unit")} />
                 </SelectTrigger>
                 <SelectContent>
                   {UNITS.map((unit) => (
                     <SelectItem className="h-11" key={unit} value={unit}>
-                      {unit}
+                      {displayUnit(unit, t)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -87,7 +92,7 @@ export function RecipeIngredientsForm({
         className="w-full gap-2 border-dashed border-2 mt-1"
         onClick={addIngredient}
       >
-        <Plus size={16} /> Dodaj kolejny składnik
+        <Plus size={16} /> {t("recipes.editor.ingredients.addAnother")}
       </Button>
     </div>
   );

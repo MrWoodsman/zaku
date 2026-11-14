@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useRef } from "react";
 import { format, isToday } from "date-fns";
-import { pl } from "date-fns/locale";
+import type { Locale } from "date-fns";
 
 interface PlannerWeekStripProps {
   // Every day that can be scrolled to, consecutive
@@ -13,6 +13,7 @@ interface PlannerWeekStripProps {
   // Colors of the meals planned on a day (yyyy-MM-dd -> colors), shown as dots under the number
   dotsByDay: Record<string, string[]>;
   toKey: (day: Date) => string;
+  dateLocale: Locale;
 }
 
 const MAX_DOTS = 4;
@@ -30,6 +31,7 @@ interface DayCardProps {
   isSelected: boolean;
   dots: string[];
   onSelect: (day: Date) => void;
+  dateLocale: Locale;
 }
 
 // The strip holds ~550 of these, so a card only re-renders when its own props change -
@@ -40,6 +42,7 @@ const DayCard = memo(function DayCard({
   isSelected,
   dots,
   onSelect,
+  dateLocale,
 }: DayCardProps) {
   return (
     <button
@@ -47,7 +50,7 @@ const DayCard = memo(function DayCard({
       data-day={dayKey}
       onClick={() => onSelect(day)}
       aria-pressed={isSelected}
-      aria-label={format(day, "EEEE, d MMMM", { locale: pl })}
+      aria-label={format(day, "EEEE, d MMMM", { locale: dateLocale })}
       style={{
         flex: `0 0 calc((100% - ${(VISIBLE_DAYS - 1) * GAP_PX}px) / ${VISIBLE_DAYS})`,
       }}
@@ -62,7 +65,7 @@ const DayCard = memo(function DayCard({
       }`}
     >
       <span className="text-[10px] font-bold uppercase">
-        {format(day, "EEE", { locale: pl })}
+        {format(day, "EEE", { locale: dateLocale })}
       </span>
       <span
         className={`text-base font-semibold ${
@@ -80,7 +83,7 @@ const DayCard = memo(function DayCard({
           Absolute, so it adds no height to the card. */}
       {day.getDate() === 1 && (
         <span className="absolute top-0.5 right-1/2 translate-x-1/2 text-[8px] leading-none font-bold uppercase opacity-60">
-          {format(day, "LLL", { locale: pl })}
+          {format(day, "LLL", { locale: dateLocale })}
         </span>
       )}
 
@@ -107,6 +110,7 @@ export function PlannerWeekStrip({
   onViewChange,
   dotsByDay,
   toKey,
+  dateLocale,
 }: PlannerWeekStripProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const hasCenteredRef = useRef(false);
@@ -115,7 +119,7 @@ export function PlannerWeekStrip({
   const selectedKey = toKey(selected);
 
   // Bring the selected day to the middle - on first render at once, afterwards smoothly
-  // (a tap, the week arrows, "Dziś"). scrollTo is native, so it doesn't run on our JS thread.
+  // (a tap, the week arrows, "Today"). scrollTo is native, so it doesn't run on our JS thread.
   useEffect(() => {
     const scroller = scrollerRef.current;
     const card = scroller?.querySelector<HTMLElement>(
@@ -176,6 +180,7 @@ export function PlannerWeekStrip({
             isSelected={key === selectedKey}
             dots={dotsByDay[key] ?? NO_DOTS}
             onSelect={onSelect}
+            dateLocale={dateLocale}
           />
         );
       })}

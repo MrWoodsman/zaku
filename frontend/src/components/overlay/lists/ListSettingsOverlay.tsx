@@ -11,6 +11,8 @@ import { EllipsisVertical, Trash2, Pencil, X } from "lucide-react";
 import { useDeleteListMutation, useRenameListMutation } from "@/hooks/useListMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
 import { HoldToConfirmButton } from "@/components/common/HoldToConfirmButton";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ListSettingsProps {
   listId: string;
@@ -18,6 +20,7 @@ interface ListSettingsProps {
 }
 
 export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
+  const { t } = useLanguage();
   // HOOKS
   const deleteListMutation = useDeleteListMutation();
   const renameListMutation = useRenameListMutation();
@@ -55,7 +58,9 @@ export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left pb-6">
           <DrawerTitle className="text-xl">
-            {isEditingName ? "Zmień nazwę listy" : `Opcje: ${listName}`}
+            {isEditingName
+              ? t("shopping.listSettings.renameTitle")
+              : t("shopping.listSettings.options", { name: listName })}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -77,7 +82,7 @@ export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
                   onClick={() => setIsEditingName(false)}
                 >
                   <X className="size-4 mr-2" />
-                  Anuluj
+                  {t("common.cancel")}
                 </Button>
                 <Button
                   variant="raised"
@@ -90,13 +95,13 @@ export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
                         onSuccess: () => {
                           setIsEditingName(false);
                           setIsOpen(false);
-                          showSuccessToast(`Zmieniono nazwe listy na ${newName}`);
+                          showSuccessToast(t("shopping.listSettings.renamed", { name: newName }));
                         },
                       },
                     )
                   }
                 >
-                  {renameListMutation.isPending ? "Zapisywanie..." : "Zapisz"}
+                  {renameListMutation.isPending ? t("deposit.form.saving") : t("common.save")}
                 </Button>
               </div>
             </div>
@@ -109,27 +114,29 @@ export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
                 onClick={() => setIsEditingName(true)}
               >
                 <Pencil className="mr-3 size-5 text-primary" />
-                Edytuj nazwę
+                {t("shopping.listSettings.rename")}
               </Button>
 
               <HoldToConfirmButton
                 variant="destructive"
                 layout="row"
                 duration="delete"
-                hint="Przytrzymaj, aby usunąć listę"
+                hint={t("shopping.listSettings.holdToDelete")}
                 className="justify-start h-14 text-base mt-2"
                 disabled={deleteListMutation.isPending}
                 onConfirm={() =>
                   deleteListMutation.mutate(listId, {
                     onSuccess: () => {
                       setIsOpen(false);
-                      showSuccessToast(`Usunięto listę ${listName}`);
+                      showSuccessToast(t("shopping.listSettings.deleted", { name: listName }));
                     },
                   })
                 }
               >
                 <Trash2 className="mr-3 size-5" />
-                {deleteListMutation.isPending ? "Usuwanie..." : "Usuń listę"}
+                {deleteListMutation.isPending
+                  ? t("shopping.listSettings.deleting")
+                  : t("shopping.listSettings.delete")}
               </HoldToConfirmButton>
             </>
           )}

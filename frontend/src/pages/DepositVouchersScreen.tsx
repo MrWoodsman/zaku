@@ -12,8 +12,11 @@ import { DepositSummary } from "@/components/deposit/DepositSummary";
 import { DepositSortPopover } from "@/components/deposit/DepositSortPopover";
 import { useDepositSummaryQuery, useDepositsInfiniteQuery } from "@/hooks/useDeposits";
 import { useDepositListParams } from "@/hooks/useDepositListParams";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 export function DepositVouchersScreen() {
+  const { t } = useLanguage();
   const { params, setParams, isDefault } = useDepositListParams();
   const { data, isLoading, error, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useDepositsInfiniteQuery(params);
@@ -45,8 +48,8 @@ export function DepositVouchersScreen() {
   if (error || !data)
     return (
       <NotFound
-        title="Nie udało się załadować listy kuponów kaucyjnych!"
-        description="Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem."
+        title={t("deposit.loadFailedTitle")}
+        description={t("deposit.loadFailedDescription")}
       />
     );
 
@@ -63,7 +66,7 @@ export function DepositVouchersScreen() {
 
         {deposits.length === 0 && (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Brak kuponów do wykorzystania. Włącz „Pokaż wykorzystane”, żeby zobaczyć historię.
+            {t("deposit.noneToUse")}
           </p>
         )}
 
@@ -86,19 +89,19 @@ export function DepositVouchersScreen() {
         <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
           <TicketSlash size={18} />
         </div>
-        <h1 className="font-semibold text-lg">Kaucja</h1>
+        <h1 className="font-semibold text-lg">{t("deposit.title")}</h1>
         </div>
 
         <div className="flex gap-2">
           <ShopPreferencesOverlay>
-            <Button size="icon" variant={"secondary"} aria-label="Twoje sklepy">
+            <Button size="icon" variant={"secondary"} aria-label={t("deposit.shopPreferences.title")}>
               <StarIcon />
             </Button>
           </ShopPreferencesOverlay>
           <DepositSortPopover params={params} onChange={setParams} isDefault={isDefault} />
           <DepositAddOverlay>
             <Button variant="accent" onClick={(e) => e.currentTarget.blur()}>
-              Dodaj <Plus className="size-4" />
+              {t("deposit.add")} <Plus className="size-4" />
             </Button>
           </DepositAddOverlay>
         </div>

@@ -14,6 +14,9 @@ import { type ShoppingItem } from "@shared/types";
 import { useDeleteItemMutation, useUpdateItemMutation } from "@/hooks/useItemMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
 import { HoldToConfirmButton } from "@/components/common/HoldToConfirmButton";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface ItemSettingsProps {
   listId: string;
@@ -21,6 +24,7 @@ interface ItemSettingsProps {
 }
 
 export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
+  const { t } = useLanguage();
   const deleteItemMutation = useDeleteItemMutation(listId);
   const updateItemMutation = useUpdateItemMutation(listId);
 
@@ -51,23 +55,29 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
         onOpenAutoFocus={(event) => event.preventDefault()}
       >
         <DrawerHeader className="px-0 text-left pb-6">
-          <DrawerTitle className="text-xl">Opcje: {item.name}</DrawerTitle>
+          <DrawerTitle className="text-xl">
+            {t("shopping.itemSettings.options", { name: item.name })}
+          </DrawerTitle>
         </DrawerHeader>
 
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-medium text-foreground">Nazwa</label>
+            <label className="text-sm font-medium text-foreground">
+              {t("shopping.itemSettings.name")}
+            </label>
             <Input
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Nazwa produktu"
+              placeholder={t("shopping.itemSettings.namePlaceholder")}
               className={fieldClass}
             />
           </div>
 
           <div className="grid grid-cols-[1fr_auto] gap-2 items-end">
             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-foreground">Ilość</label>
+              <label className="text-sm font-medium text-foreground">
+                {t("shopping.itemSettings.quantity")}
+              </label>
               <Input
                 type="number"
                 min="0.1"
@@ -79,18 +89,19 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
             </div>
 
             <div className="flex flex-col gap-2 min-w-24">
-              <label className="text-sm font-medium text-foreground">Jednostka</label>
+              <label className="text-sm font-medium text-foreground">
+                {t("shopping.itemSettings.unit")}
+              </label>
               <select
                 value={unit}
                 onChange={(e) => setUnit(e.target.value)}
                 className={`${fieldClass} appearance-none text-center`}
               >
-                <option value="szt.">szt.</option>
-                <option value="kg">kg</option>
-                <option value="g">g</option>
-                <option value="l">l</option>
-                <option value="ml">ml</option>
-                <option value="opak.">opak.</option>
+                {["szt.", "kg", "g", "l", "ml", "opak."].map((u) => (
+                  <option key={u} value={u}>
+                    {displayUnit(u, t)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
@@ -105,7 +116,7 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
               onCheckedChange={(checked) => setCompleted(checked as boolean)}
               className="size-4.5 border-foreground/25 bg-foreground/2.5"
             />
-            <span className="text-sm">Produkt kupiony</span>
+            <span className="text-sm">{t("shopping.itemSettings.bought")}</span>
           </label>
 
           <Button
@@ -126,7 +137,7 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
                 },
                 {
                   onSuccess: () => {
-                    showSuccessToast(`Zapisano zmiany dla ${trimmedName}`);
+                    showSuccessToast(t("shopping.itemSettings.saved", { name: trimmedName }));
                     setIsOpen(false);
                   },
                 },
@@ -135,7 +146,9 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
             disabled={updateItemMutation.isPending || name.trim() === ""}
           >
             <Check className="mr-3 size-5" />
-            {updateItemMutation.isPending ? "Zapisywanie..." : "Zapisz zmiany"}
+            {updateItemMutation.isPending
+              ? t("deposit.form.saving")
+              : t("shopping.itemSettings.saveChanges")}
           </Button>
 
           {/* Usuwanie - uderza w mutację */}
@@ -143,20 +156,22 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
             variant="destructive"
             layout="row"
             duration="delete"
-            hint="Przytrzymaj, aby usunąć produkt"
+            hint={t("shopping.itemSettings.holdToDelete")}
             className="justify-start h-14 text-base mt-2"
             disabled={deleteItemMutation.isPending}
             onConfirm={() =>
               deleteItemMutation.mutate(item.id, {
                 onSuccess: () => {
-                  showSuccessToast(`Pomyślnie usunięto ${item.name}`);
+                  showSuccessToast(t("shopping.itemSettings.deleted", { name: item.name }));
                   setIsOpen(false);
                 },
               })
             }
           >
             <Trash2 className="mr-3 size-5" />
-            {deleteItemMutation.isPending ? "Usuwanie..." : "Usuń produkt"}
+            {deleteItemMutation.isPending
+              ? t("shopping.listSettings.deleting")
+              : t("shopping.itemSettings.delete")}
           </HoldToConfirmButton>
         </div>
       </DrawerContent>

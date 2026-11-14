@@ -26,6 +26,9 @@ import { showSuccessToast } from "@/utils/toastHandler";
 import { formatAmount, scaleAmount } from "@/utils/scaleIngredients";
 import { ServingsStepper } from "@/components/common/ServingsStepper";
 import { ScaledServingsInfo } from "@/components/common/ScaledServingsInfo";
+import { displayUnit } from "@/utils/displayUnit";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 interface Ingredient {
   id: string;
@@ -54,6 +57,7 @@ export function RecipeToShoppingListOverlay({
   baseServings = null,
   initialServings = null,
 }: RecipeToShoppingListOverlayProps) {
+  const { t, locale } = useLanguage();
   const navigate = useNavigate();
 
   // 1. ZAPYTANIA API
@@ -63,7 +67,7 @@ export function RecipeToShoppingListOverlay({
   // 2. STANY FORMULARZA
   const [mode, setMode] = useState<"existing" | "new">("existing");
   const [selectedListId, setSelectedListId] = useState<string>("");
-  const [newListName, setNewListName] = useState(`Zakupy: ${recipeName}`);
+  const [newListName, setNewListName] = useState(t("recipes.toList.defaultName", { name: recipeName }));
   const [servings, setServings] = useState<number | null>(initialServings ?? baseServings);
   const [selectedIngIds, setSelectedIngIds] = useState<string[]>([]);
 
@@ -72,11 +76,11 @@ export function RecipeToShoppingListOverlay({
     if (isOpen && ingredients) {
       setTimeout(() => {
         setSelectedIngIds(ingredients.map((i) => i.id));
-        setNewListName(`Zakupy: ${recipeName}`);
+        setNewListName(t("recipes.toList.defaultName", { name: recipeName }));
         setServings(initialServings ?? baseServings);
       }, 0);
     }
-  }, [isOpen, ingredients, recipeName, initialServings, baseServings]);
+  }, [isOpen, ingredients, recipeName, initialServings, baseServings, t]);
 
   // The amounts for the servings picked here - what is shown and what lands on the list
   const scaledIngredients = ingredients.map((ing) => ({
@@ -94,17 +98,17 @@ export function RecipeToShoppingListOverlay({
     const finalIngredients = scaledIngredients.filter((ing) => selectedIngIds.includes(ing.id));
 
     if (finalIngredients.length === 0) {
-      alert("Wybierz przynajmniej jeden składnik!");
+      alert(t("recipes.toList.chooseIngredient"));
       return;
     }
 
     if (mode === "existing" && !selectedListId) {
-      alert("Wybierz listę zakupów!");
+      alert(t("recipes.toList.chooseList"));
       return;
     }
 
     if (mode === "new" && !newListName.trim()) {
-      alert("Podaj nazwę dla nowej listy!");
+      alert(t("recipes.toList.enterName"));
       return;
     }
 
@@ -121,7 +125,7 @@ export function RecipeToShoppingListOverlay({
         onSuccess: () => {
           setIsOpen(false);
           navigate(ROUTES.SHOPPING_LISTS);
-          showSuccessToast(`Dodano potrzebne składniki do listy`);
+          showSuccessToast(t("recipes.toList.added"));
         },
       },
     );
@@ -142,10 +146,10 @@ export function RecipeToShoppingListOverlay({
         <DrawerHeader className="text-left px-4">
           <DrawerTitle className="text-xl flex items-center gap-2">
             <ShoppingCart className="w-5 h-5 text-primary" />
-            Dodaj do zakupów
+            {t("recipes.toList.title")}
           </DrawerTitle>
           <DrawerDescription>
-            Wybierz listę i składniki, których brakuje Ci w lodówce.
+            {t("recipes.toList.description")}
           </DrawerDescription>
         </DrawerHeader>
 
@@ -154,7 +158,7 @@ export function RecipeToShoppingListOverlay({
           {/* SEKCJA 0: Ile porcji - only when the recipe says how many it is for */}
           {baseServings && servings ? (
             <div className="space-y-3">
-              <h3 className="font-medium text-sm text-foreground">Na ile porcji?</h3>
+              <h3 className="font-medium text-sm text-foreground">{t("recipes.toList.howMany")}</h3>
               <div className="flex items-center gap-1">
                 <ServingsStepper value={servings} onChange={setServings} />
                 <ScaledServingsInfo
@@ -168,7 +172,7 @@ export function RecipeToShoppingListOverlay({
 
           {/* SEKCJA 1: Wybór listy */}
           <div className="space-y-3">
-            <h3 className="font-medium text-sm text-foreground">Gdzie dodać składniki?</h3>
+            <h3 className="font-medium text-sm text-foreground">{t("recipes.toList.where")}</h3>
             <Select
               value={mode === "existing" ? selectedListId : "new"}
               onValueChange={(val) => {
@@ -182,11 +186,11 @@ export function RecipeToShoppingListOverlay({
               }}
             >
               <SelectTrigger className="w-full h-12 bg-secondary/30">
-                <SelectValue placeholder="Wybierz listę zakupów..." />
+                <SelectValue placeholder={t("recipes.toList.chooseListPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="new" className="font-bold text-primary py-3">
-                  + Utwórz nową listę
+                  {t("recipes.toList.createNew")}
                 </SelectItem>
 
                 {/* DODANE KLAMRY WOKÓŁ lists?.map(...) */}
@@ -203,7 +207,7 @@ export function RecipeToShoppingListOverlay({
                 className="h-12 bg-secondary/30"
                 value={newListName}
                 onChange={(e) => setNewListName(e.target.value)}
-                placeholder="Podaj nazwę nowej listy..."
+                placeholder={t("recipes.toList.newNamePlaceholder")}
               />
             )}
           </div>
@@ -211,9 +215,12 @@ export function RecipeToShoppingListOverlay({
           {/* SEKCJA 2: Wybór składników */}
           <div className="space-y-3 pb-4">
             <div className="flex justify-between items-center">
-              <h3 className="font-medium text-sm text-foreground">Składniki do kupienia</h3>
+              <h3 className="font-medium text-sm text-foreground">{t("recipes.toList.ingredientsToBuy")}</h3>
               <span className="text-xs font-medium text-muted-foreground bg-secondary px-2 py-1 rounded-md">
-                {selectedIngIds.length} z {ingredients.length}
+                {t("recipes.toList.selectedOf", {
+                  selected: selectedIngIds.length,
+                  total: ingredients.length,
+                })}
               </span>
             </div>
 
@@ -243,7 +250,7 @@ export function RecipeToShoppingListOverlay({
                       <span
                         className={`font-semibold ${isSelected ? "text-primary" : "text-muted-foreground/50"}`}
                       >
-                        {formatAmount(ing.quantity)} {ing.unit}
+                        {formatAmount(ing.quantity, locale)} {displayUnit(ing.unit, t)}
                       </span>
                     </div>
                   </label>
@@ -268,7 +275,7 @@ export function RecipeToShoppingListOverlay({
             ) : (
               <ShoppingCart className="w-5 h-5 mr-2" />
             )}
-            Zapisz składniki na listę
+            {t("recipes.toList.save")}
           </Button>
         </div>
       </DrawerContent>

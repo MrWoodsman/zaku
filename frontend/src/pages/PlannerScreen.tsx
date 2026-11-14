@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { addDays, addWeeks, format, isSameDay, startOfWeek } from "date-fns";
-import { pl } from "date-fns/locale";
 import {
   CalendarDaysIcon,
   ChevronDownIcon,
@@ -30,6 +29,8 @@ import { DEFAULT_SLOTS, MEAL_SLOTS, SHARED_COLOR } from "@/config/planner";
 import { usePlannerMealsQuery, usePlannerPeopleQuery } from "@/hooks/usePlanner";
 import { usePlannerPersonId } from "@/hooks/usePlannerPerson";
 import { toDateKey } from "@/utils/plannerDates";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 // How far the day strip reaches from this week
 const WEEKS_BACK = 26;
@@ -38,6 +39,7 @@ const WEEKS_AHEAD = 52;
 const DOTS_WEEKS_AROUND = 3;
 
 export function PlannerScreen() {
+  const { t, dateLocale } = useLanguage();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   // The day in the middle of the strip while it's being scrolled
   const [viewDate, setViewDate] = useState(() => new Date());
@@ -91,7 +93,7 @@ export function PlannerScreen() {
     ({ slot }) => chosenSlots.includes(slot) || dayMeals.some((meal) => meal.slot === slot),
   );
 
-  const dateLabel = format(selectedDate, "d MMMM", { locale: pl });
+  const dateLabel = format(selectedDate, "d MMMM", { locale: dateLocale });
 
   // Stable, so the strip's memoized cards aren't re-rendered by a new function every time
   const selectDate = useCallback((date: Date) => {
@@ -109,8 +111,8 @@ export function PlannerScreen() {
   if (!dayQuery.data)
     return (
       <NotFound
-        title="Nie udało się załadować planera!"
-        description="Wystąpił problem z połączeniem z serwerem."
+        title={t("planner.loadFailedTitle")}
+        description={t("planner.loadFailedDescription")}
       />
     );
 
@@ -120,11 +122,11 @@ export function PlannerScreen() {
       <div
         className={`flex flex-col gap-5 transition-opacity duration-150 ease-out ${dayQuery.isPlaceholderData ? "opacity-50" : ""}`}
       >
-        {visibleSlots.map(({ slot, label }) => (
+        {visibleSlots.map(({ slot, labelKey }) => (
           <PlannerMealSlot
             key={slot}
             slot={slot}
-            label={label}
+            label={t(labelKey)}
             date={selectedKey}
             dateLabel={dateLabel}
             meals={dayMeals.filter((meal) => meal.slot === slot)}
@@ -144,7 +146,7 @@ export function PlannerScreen() {
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
             <CalendarDaysIcon size={18} />
           </div>
-          <h1 className="font-semibold text-lg">Planer</h1>
+          <h1 className="font-semibold text-lg">{t("planner.title")}</h1>
         </div>
 
         <PlannerPersonOverlay people={people} selectedId={person?.id ?? null} onSelect={setPersonId}>
@@ -163,7 +165,11 @@ export function PlannerScreen() {
               <UsersIcon />
             )}
             <span className="truncate">
-              {person ? person.name : people.length === 0 ? "Dodaj osobę" : "Wszyscy"}
+              {person
+                ? person.name
+                : people.length === 0
+                  ? t("planner.addPerson")
+                  : t("planner.everyone")}
             </span>
             <ChevronDownIcon />
           </Button>
@@ -171,7 +177,7 @@ export function PlannerScreen() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon" variant="secondary" aria-label="Więcej">
+            <Button size="icon" variant="secondary" aria-label={t("nav.more")}>
               <EllipsisVerticalIcon />
             </Button>
           </DropdownMenuTrigger>
@@ -195,7 +201,7 @@ export function PlannerScreen() {
                 pendingOverlayRef.current = "shopping";
               }}
             >
-              <ShoppingCartIcon /> Lista zakupów z planu
+              <ShoppingCartIcon /> {t("planner.shoppingFromPlan")}
             </DropdownMenuItem>
             <DropdownMenuItem
               className="gap-2 py-2.5"
@@ -205,7 +211,7 @@ export function PlannerScreen() {
               }}
             >
               <SlidersHorizontalIcon />
-              {person ? "Posiłki w ciągu dnia" : "Posiłki (wybierz osobę)"}
+              {person ? t("planner.mealsOfDay") : t("planner.mealsPickPerson")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -231,6 +237,7 @@ export function PlannerScreen() {
             onViewChange={setViewDate}
             dotsByDay={dotsByDay}
             toKey={toDateKey}
+            dateLocale={dateLocale}
           />
           <div className="pointer-events-none absolute inset-x-0 top-full h-6 bg-linear-to-b from-background to-transparent" />
         </div>
@@ -239,7 +246,7 @@ export function PlannerScreen() {
           <div className="flex items-center justify-between py-3">
             <div className="min-w-0 leading-tight">
               <p className="text-[10px] font-bold text-muted-foreground">
-                {format(selectedDate, "EEEE, yyyy", { locale: pl })}
+                {format(selectedDate, "EEEE, yyyy", { locale: dateLocale })}
               </p>
               <h2 className="truncate text-xl font-semibold tracking-tight">{dateLabel}</h2>
             </div>
@@ -247,13 +254,13 @@ export function PlannerScreen() {
             <div className="flex shrink-0 items-center gap-1">
               {!isSameDay(selectedDate, new Date()) && (
                 <Button size="sm" variant="secondary" onClick={() => selectDate(new Date())}>
-                  Dziś
+                  {t("planner.today")}
                 </Button>
               )}
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label="Poprzedni tydzień"
+                aria-label={t("planner.prevWeek")}
                 onClick={() => selectDate(addWeeks(selectedDate, -1))}
               >
                 <ChevronLeftIcon />
@@ -261,7 +268,7 @@ export function PlannerScreen() {
               <Button
                 size="icon"
                 variant="ghost"
-                aria-label="Następny tydzień"
+                aria-label={t("planner.nextWeek")}
                 onClick={() => selectDate(addWeeks(selectedDate, 1))}
               >
                 <ChevronRightIcon />

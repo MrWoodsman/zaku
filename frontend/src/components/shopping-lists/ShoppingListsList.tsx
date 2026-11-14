@@ -16,6 +16,7 @@ import { ListSettingsOverlay } from "../overlay/lists/ListSettingsOverlay";
 import { ListAddOverlay } from "../overlay/lists/ListAddOverlay";
 import { Plus, ShoppingBag, Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 type ShoppingListsListProps = {
   shoppingLists: ShoppingListData[];
@@ -28,6 +29,7 @@ export function ShoppingListsList({
   searchInput,
   isLoading,
 }: ShoppingListsListProps) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   if (isLoading)
@@ -84,7 +86,7 @@ export function ShoppingListsList({
                       />
                     </div>
                     <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                      {isComplete ? "Gotowe" : `${done}/${total}`}
+                      {isComplete ? t("shopping.list.done") : `${done}/${total}`}
                     </span>
                   </div>
                 </div>
@@ -100,6 +102,8 @@ export function ShoppingListsList({
 }
 
 function EmptyListPrompt({ searchInput }: { searchInput: string }) {
+  const { t } = useLanguage();
+
   return (
     <div className="h-full w-full p-4">
       {searchInput?.length == 0 ? (
@@ -108,13 +112,13 @@ function EmptyListPrompt({ searchInput }: { searchInput: string }) {
             <EmptyMedia className="size-14 rounded-2xl bg-highlight/10 text-highlight">
               <ShoppingBag className="size-6" />
             </EmptyMedia>
-            <EmptyTitle>Jakoś tu pusto...</EmptyTitle>
-            <EmptyDescription>Nie znaleziono żadnej listy zakupowej</EmptyDescription>
+            <EmptyTitle>{t("shopping.list.emptyTitle")}</EmptyTitle>
+            <EmptyDescription>{t("shopping.list.emptyDescription")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <ListAddOverlay>
               <Button variant="accent" onClick={(e) => e.currentTarget.blur()}>
-                Dodaj liste <Plus className="size-4" />
+                {t("shopping.list.addList")} <Plus className="size-4" />
               </Button>
             </ListAddOverlay>
           </EmptyContent>
@@ -125,16 +129,16 @@ function EmptyListPrompt({ searchInput }: { searchInput: string }) {
             <EmptyMedia variant="icon">
               <Search className="size-4" />
             </EmptyMedia>
-            <EmptyTitle>Nic nie znaleziono</EmptyTitle>
+            <EmptyTitle>{t("shopping.list.nothingFound")}</EmptyTitle>
             <EmptyDescription className="text-balance">
-              Nie znaleziono pasującej listy do `
+              {t("shopping.list.noMatchPrefix")}
               <span className="font-mono text-primary/40">{searchInput}</span>`
             </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <ListAddOverlay>
               <Button variant="accent" onClick={(e) => e.currentTarget.blur()}>
-                Dodaj liste <Plus className="size-4" />
+                {t("shopping.list.addList")} <Plus className="size-4" />
               </Button>
             </ListAddOverlay>
           </EmptyContent>

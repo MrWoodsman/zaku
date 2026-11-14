@@ -4,6 +4,8 @@ import { CheckIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { showInfoToast } from "@/utils/toastHandler";
+import { useLanguage } from "@/components/core/LanguageProvider";
+
 
 // How long to hold, by how serious the action is - change the feel of the whole app here
 const HOLD_DURATIONS = {
@@ -78,7 +80,7 @@ export function HoldToConfirmButton({
   hint,
   duration = "delete",
   holdingLabel,
-  doneLabel = "Gotowe",
+  doneLabel,
   variant = "raised",
   size,
   tone = variant === "raised" || variant === "accent" ? "light" : variant === "destructive" ? "destructive" : "neutral",
@@ -87,6 +89,7 @@ export function HoldToConfirmButton({
   disabled = false,
   className,
 }: HoldToConfirmButtonProps) {
+  const { t, locale } = useLanguage();
   const durationMs = HOLD_DURATIONS[duration];
   const [state, setState] = useState<HoldState>("idle");
   const [progress, setProgress] = useState(0); // 0..1
@@ -169,9 +172,9 @@ export function HoldToConfirmButton({
     frameRef.current = requestAnimationFrame(drain);
   };
 
-  // Seconds left, e.g. "0,7 s" - the countdown makes the wait feel intentional (linear time)
+  // Seconds left, e.g. "0,7 s" / "0.7 s" - the countdown makes the wait feel intentional (linear time)
   const secondsLeft = ((1 - progress) * durationMs) / 1000;
-  const countdown = `${secondsLeft.toLocaleString("pl-PL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
+  const countdown = `${secondsLeft.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
   // The fill itself eases in and out: a slow start, a rush through the middle,
   // a settle at the end - feels livelier than a constant-speed bar
   const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2;
@@ -258,7 +261,7 @@ export function HoldToConfirmButton({
         {state === "done" ? (
           <>
             <CheckIcon className="motion-safe:animate-in motion-safe:spin-in-45 motion-safe:zoom-in-50 motion-safe:duration-300" />
-            {doneLabel}
+            {doneLabel ?? t("common.done")}
           </>
         ) : (
           <>
