@@ -1,64 +1,65 @@
 import type { LucideIcon } from "lucide-react";
 import { CalendarDays, ChefHat, ListChecks, LogsIcon, Settings, TicketSlash } from "lucide-react";
 import { ROUTES } from "@/config/routes";
+import type { MessageKey } from "@/i18n";
 
 export type NavTabId = "lists" | "history" | "deposit" | "planner" | "recipes" | "settings";
 
 export interface NavTab {
   id: NavTabId;
-  label: string;
+  labelKey: MessageKey;
   to: string;
   icon: LucideIcon;
   isActive: (path: string) => boolean;
 }
 
-// Every screen reachable from the bottom bar / the "Więcej" sheet, in their natural order
+// Every screen reachable from the bottom bar / the "More" sheet, in their natural order
 export const NAV_TABS: NavTab[] = [
   {
     id: "lists",
-    label: "Listy",
+    labelKey: "nav.lists",
     to: ROUTES.SHOPPING_LISTS,
     icon: ListChecks,
     isActive: (path) => path.startsWith(ROUTES.SHOPPING_LISTS),
   },
   {
     id: "history",
-    label: "Historia",
+    labelKey: "nav.history",
     to: ROUTES.LOGS,
     icon: LogsIcon,
     isActive: (path) => path === ROUTES.LOGS,
   },
   {
     id: "deposit",
-    label: "Kaucja",
+    labelKey: "nav.deposit",
     to: ROUTES.DEPOSIT_SCREEN,
     icon: TicketSlash,
     isActive: (path) => path.startsWith(ROUTES.DEPOSIT_SCREEN),
   },
   {
     id: "planner",
-    label: "Planer",
+    labelKey: "nav.planner",
     to: ROUTES.PLANNER,
     icon: CalendarDays,
     isActive: (path) => path.startsWith(ROUTES.PLANNER),
   },
   {
     id: "recipes",
-    label: "Przepisy",
+    labelKey: "nav.recipes",
     to: ROUTES.RECIPES,
     icon: ChefHat,
     isActive: (path) => path.startsWith(ROUTES.RECIPES),
   },
   {
     id: "settings",
-    label: "Ustawienia",
+    labelKey: "nav.settings",
     to: ROUTES.SETTINGS,
     icon: Settings,
     isActive: (path) => path === ROUTES.SETTINGS,
   },
 ];
 
-// With "Więcej" that makes 5 buttons - the most that fit comfortably on a phone
+// With "More" that makes 5 buttons - the most that fit comfortably on a phone
 export const MAX_PINNED_TABS = 4;
 
 export const DEFAULT_PINNED_TABS: NavTabId[] = ["lists", "deposit", "planner", "recipes"];
