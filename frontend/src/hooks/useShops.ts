@@ -1,5 +1,8 @@
+import { useCallback } from "react";
 import { fetchShopsApi, setShopStatusApi } from "@/api/shops";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { showErrorToast } from "@/utils/toastHandler";
+import { sortShops } from "@/utils/sortShops";
 import type { Shop, ShopStatus } from "@shared/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -9,10 +12,17 @@ const shopsQueryKey = () => ["shops", localStorage.getItem("groupId")];
 // The shop list is static and preferences only change through useSetShopStatusMutation
 // (which updates this cache), so no polling and never stale.
 export const useShopsQuery = () => {
+  const { locale } = useLanguage();
+
+  // Sorted per language on the client (the backend can't do locale-aware ordering), and re-sorted
+  // when the language changes without refetching anything
+  const select = useCallback((shops: Shop[]) => sortShops(shops, locale), [locale]);
+
   return useQuery({
     queryKey: shopsQueryKey(),
     queryFn: fetchShopsApi,
     staleTime: Infinity,
+    select,
   });
 };
 
@@ -41,7 +51,7 @@ export const useSetShopStatusMutation = () => {
       showErrorToast(error);
     },
 
-    // Refetch to get the backend's ordering (favorites first) for the shop picker
+    // Refetch so the cache matches the backend after the optimistic update
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: shopsQueryKey() });
     },
