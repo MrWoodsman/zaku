@@ -1,0 +1,12 @@
+{
+  "name": "zaku-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "playwright install chromium",
+    "record": "node record.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.55.0"
+  }
+}
