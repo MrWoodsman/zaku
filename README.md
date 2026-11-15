@@ -59,7 +59,7 @@ A hobby project I mainly build for my own household — I wanted something login
 - Tailwind CSS 4 + Radix UI / shadcn, Vaul drawers, Framer Motion
 - TanStack Query
 - React Router
-- own lightweight i18n (see [Translations](#translations)), `date-fns`
+- own lightweight i18n (see [Translations](docs/TRANSLATING.md)), `date-fns`
 
 **Backend**
 
@@ -165,48 +165,13 @@ npm run test:coverage  # with coverage
 
 ## API
 
-Every endpoint except `/api/test` and `/api/v1/groups` (create / join) requires an `x-group-id` header (the group code). A code that doesn't belong to an existing group gets `401` — groups are only created through `POST /api/v1/groups`.
+A REST API under `/api/v1`, one `x-group-id` header (the group code) identifies the household:
 
-Errors come back as `{ "code": "LIST_NOT_FOUND", "message": "Nie znaleziono listy" }`: a stable `code` (and `params` for placeholders) plus a Polish `message`. Clients translate by code.
+```bash
+curl -H "x-group-id: DOM-AB12" http://localhost:3000/api/v1/lists
+```
 
-| Method           | Endpoint                                   | Description                                        |
-| ----------------- | ------------------------------------------- | ---------------------------------------------------- |
-| `POST`            | `/api/v1/groups`                           | create a group with the given code                   |
-| `POST`            | `/api/v1/groups/join`                      | check that a group exists (never creates it)         |
-| `GET` / `PUT`     | `/api/v1/groups/settings`                  | settings shared by the group (`currency`)            |
-| `GET`             | `/api/v1/lists`                            | shopping lists in the group                          |
-| `POST`            | `/api/v1/lists`                            | create a list                                        |
-| `GET`             | `/api/v1/lists/:id`                        | list details with its products                       |
-| `PUT` / `DELETE`  | `/api/v1/lists/:id`                        | edit / delete a list                                 |
-| `POST`            | `/api/v1/lists/:id/items`                  | add a product to a list                              |
-| `PUT`             | `/api/v1/lists/:id/items/mark-all`         | mark everything as purchased                         |
-| `PUT`             | `/api/v1/lists/:id/items/reset-all`        | reset the "purchased" state                          |
-| `DELETE`          | `/api/v1/lists/:id/items/delete-completed` | remove purchased items                               |
-| `DELETE`          | `/api/v1/lists/:id/items/delete-all`       | clear a list                                         |
-| `POST`            | `/api/v1/lists/add-from-recipe`            | add a recipe's ingredients to a list                 |
-| `POST`            | `/api/v1/lists/:id/seen`                   | mark a list as seen by this device (`deviceId`)       |
-| `GET`             | `/api/v1/items`                            | products from all lists                              |
-| `GET`             | `/api/v1/items/completed`                  | purchased products, paged                            |
-| `PUT` / `DELETE`  | `/api/v1/items/:id`                        | edit / delete a single product                       |
-| `GET`             | `/api/v1/recipes`                          | recipes in the group                                 |
-| `POST` / `PUT`    | `/api/v1/recipes` `/:id`                   | create / edit a recipe (multipart, `image` field)    |
-| `DELETE`          | `/api/v1/recipes/:id`                      | delete a recipe                                      |
-| `GET` / `POST`    | `/api/v1/planner/people`                   | people in the planner / add one                      |
-| `PUT` / `DELETE`  | `/api/v1/planner/people/:id`               | edit / remove a person                               |
-| `GET` / `POST`    | `/api/v1/planner/meals`                    | meals in a date range (`from`, `to`) / plan a meal   |
-| `DELETE`          | `/api/v1/planner/meals/:id`                | remove a planned meal                                |
-| `GET`             | `/api/v1/planner/ingredients`              | summed ingredients of the planned recipes in a range |
-| `GET`             | `/api/v1/deposits`                         | deposit vouchers (sort, filter, paging)              |
-| `GET`             | `/api/v1/deposits/summary`                 | amount to collect and vouchers expiring soon         |
-| `PUT` / `DELETE`  | `/api/v1/deposits/:id`                     | edit / delete a voucher                              |
-| `PUT`             | `/api/v1/deposits/:id/used`                | mark a voucher as used / not used                    |
-| `POST`            | `/api/v1/scan`                             | read the barcode from a photo (nothing is saved)     |
-| `POST`            | `/api/v1/scan/deposit`                     | save a voucher with its photo                        |
-| `GET`             | `/api/v1/shops`                            | shops with this group's favourite / hidden status    |
-| `PUT`             | `/api/v1/shops/:id/status`                 | set a shop as favourite or hidden (`null` resets it) |
-| `GET`             | `/api/v1/push/vapid-public-key`            | public VAPID key, for `pushManager.subscribe()`       |
-| `POST`            | `/api/v1/push/subscribe`                   | save this device's push subscription                 |
-| `DELETE`          | `/api/v1/push/subscribe`                   | remove this device's push subscription                |
+Endpoints by area: groups and settings, shopping lists and products, recipes, meal planner, deposit vouchers and shops, push notifications. The full list, the error format and examples are in **[docs/API.md](docs/API.md)**.
 
 ## Deploy to Your Server (VPS / Proxmox)
 
@@ -234,44 +199,7 @@ PRs and issues are welcome — this is a hobby project, so there's no rigid proc
 3. If you change the backend, add/update tests in `backend/routes/v1/*.test.js` and make sure `npm test` passes.
 4. Open a Pull Request with a short description of what and why you're changing.
 
-### Translations
-
-The app has its own small i18n layer (no library) in `frontend/src/i18n`. Polish is the source language and English is complete, so every screen, toast and error message is available in both. All UI text goes through `t("module.key")` — never hard-code a string in a component.
-
-- **Texts** live in `frontend/src/i18n/locales/<lang>/<module>.json` (`app`, `common`, `deposit`, `errors`, `nav`, `planner`, `recipes`, `settings`, `shopping`). The file name is the first part of the key, so `t("deposit.details.usedToast")` is `deposit.json` → `details` → `usedToast`.
-- **Placeholders and plurals:** `{count}`-style placeholders are filled from the second argument of `t(...)`. A text that depends on a number is an object with plural forms (`one`, `few`, `many`, `other`; `other` is required), picked by the `count` variable.
-- **Adding or changing a text:** add the key to `pl/<module>.json` first (it defines the keys), then to `en/<module>.json`. English is type-checked against Polish, so a missing or misspelled key fails `cd frontend && npx tsc -b`.
-- **Adding a language:**
-  1. Add its code to `Language` and `LANGUAGES` in `frontend/src/i18n/index.ts` (with a flag code from [flag-icons](https://flagicons.lipis.dev/) and a BCP 47 locale such as `de-DE`).
-  2. Copy `locales/en/` to `locales/<code>/`, translate the JSON files and register the language in `MESSAGES` in `i18n/index.ts`.
-  3. Add its date-fns locale to `DATE_LOCALES` in `i18n/dateLocale.ts`.
-  4. Nothing to do for server errors: they are translated from the `errors.server.*` texts you just copied (see below).
-  
-  A missing key falls back to Polish, then to the key itself, so nothing ever renders empty.
-- **Server errors:** the backend always answers in Polish, but every error also carries a stable `code` (and `params` for placeholders), e.g. `{ "code": "INVALID_CURRENCY", "message": "Nieprawidłowa waluta" }`. The client translates by code, so rewording a message on the server never breaks a translation. When you add an error to the backend, add a `code`, map it in `SERVER_CODES` (`i18n/serverMessages.ts`) and add the text under `server` in `errors.json` for each language. An error without a known code falls back to the generic message of the screen that failed.
-- **Editor tip:** the [i18n Ally](https://marketplace.visualstudio.com/items?itemName=Lokalise.i18n-ally) VS Code extension shows the translation next to each `t("...")` and lets you edit it in place. It needs a small config (`.vscode/settings.json` plus `.vscode/i18n-ally-custom-framework.yml`), which is not committed — see the settings below.
-
-```jsonc
-// .vscode/settings.json
-{
-  "i18n-ally.localesPaths": ["frontend/src/i18n/locales"],
-  "i18n-ally.pathMatcher": "{locale}/{namespace}.json",
-  "i18n-ally.namespace": true,
-  "i18n-ally.enabledParsers": ["json"],
-  "i18n-ally.enabledFrameworks": ["custom"],
-  "i18n-ally.keystyle": "nested",
-  "i18n-ally.sourceLanguage": "pl",
-  "i18n-ally.displayLanguage": "pl"
-}
-```
-
-```yaml
-# .vscode/i18n-ally-custom-framework.yml
-languageIds: [typescript, typescriptreact]
-usageMatchRegex:
-  - "[^\\w\\d]t(?:Now)?\\(\\s*['\"`]({key})['\"`]"
-  - "labelKey:\\s*['\"`]({key})['\"`]"
-```
+Every UI text goes through `t("...")` — adding a text or a whole language is described in **[docs/TRANSLATING.md](docs/TRANSLATING.md)**.
 
 Report bugs and ideas here: [GitHub Issues](https://github.com/MrWoodsman/zaku/issues).
 
