@@ -20,7 +20,7 @@ export const sendRequestToProcesPhoto = async (image: File) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.scan"));
+    throw new Error(apiErrorMessage(errorData, "deposit.errors.scan"));
   }
 
   return response.json();
@@ -45,7 +45,7 @@ export const createDepositApi = async (payload: AddDepositPayload) => {
   // Without this, a 400/500 from the server would still land in onSuccess
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.create"));
+    throw new Error(apiErrorMessage(errorData, "deposit.errors.create"));
   }
 
   return response.json();
@@ -73,7 +73,7 @@ export const fetchDepositsPageApi = async (
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.loadFailed"));
   }
 
   return response.json();
@@ -88,7 +88,7 @@ export const fetchDepositSummaryApi = async (): Promise<DepositSummaryData> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.loadFailed"));
   }
 
   return response.json();
@@ -104,7 +104,7 @@ export const setDepositUsedApi = async (depositId: number, used: boolean) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.setUsed"));
+    throw new Error(apiErrorMessage(errorData, "deposit.errors.setUsed"));
   }
 
   return response.json();
@@ -120,7 +120,7 @@ export const updateDepositApi = async (depositId: number, payload: UpdateDeposit
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.update"));
+    throw new Error(apiErrorMessage(errorData, "deposit.errors.update"));
   }
 
   return response.json();
@@ -132,7 +132,7 @@ export const deleteDepositApi = async (depositId: number) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.remove"));
+    throw new Error(apiErrorMessage(errorData, "deposit.errors.remove"));
   }
 
   return response.json();

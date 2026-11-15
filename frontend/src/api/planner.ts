@@ -16,7 +16,7 @@ const send = async (url: string, options: RequestInit, fallbackKey: MessageKey) 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, fallbackKey));
+    throw new Error(apiErrorMessage(errorData, fallbackKey));
   }
 
   return response.json();

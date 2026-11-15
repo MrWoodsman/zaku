@@ -216,9 +216,10 @@ The app has its own small i18n layer (no library) in `frontend/src/i18n`. Polish
   1. Add its code to `Language` and `LANGUAGES` in `frontend/src/i18n/index.ts` (with a flag code from [flag-icons](https://flagicons.lipis.dev/) and a BCP 47 locale such as `de-DE`).
   2. Copy `locales/en/` to `locales/<code>/`, translate the JSON files and register the language in `MESSAGES` in `i18n/index.ts`.
   3. Add its date-fns locale to `DATE_LOCALES` in `i18n/dateLocale.ts`.
-  4. Optionally translate the server's error messages in `i18n/serverMessages.ts` (the backend answers in Polish, so other languages map the known messages to local ones).
+  4. Nothing to do for server errors: they are translated from the `errors.server.*` texts you just copied (see below).
   
   A missing key falls back to Polish, then to the key itself, so nothing ever renders empty.
+- **Server errors:** the backend always answers in Polish, but every error also carries a stable `code` (and `params` for placeholders), e.g. `{ "code": "INVALID_CURRENCY", "message": "Nieprawidłowa waluta" }`. The client translates by code, so rewording a message on the server never breaks a translation. When you add an error to the backend, add a `code`, map it in `SERVER_CODES` (`i18n/serverMessages.ts`) and add the text under `server` in `errors.json` for each language. An error without a known code falls back to the generic message of the screen that failed.
 - **Editor tip:** the [i18n Ally](https://marketplace.visualstudio.com/items?itemName=Lokalise.i18n-ally) VS Code extension shows the translation next to each `t("...")` and lets you edit it in place. It needs a small config (`.vscode/settings.json` plus `.vscode/i18n-ally-custom-framework.yml`), which is not committed — see the settings below.
 
 ```jsonc

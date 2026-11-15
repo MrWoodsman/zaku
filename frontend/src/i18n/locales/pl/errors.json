@@ -50,6 +50,9 @@
     "missingIngredients": "Brak wymaganych danych lub pusta lista składników",
     "noPhoto": "Nie przesłano zdjecia",
     "codeNotFound": "Nie odnaleziono kodu na zdjęciu.",
+    "invalidServings": "Nieprawidłowa liczba porcji",
+    "invalidMealSlots": "Nieprawidłowe posiłki",
+    "invalidRequest": "Nieprawidłowe żądanie",
     "serverError": "Błąd serwera"
   }
 }

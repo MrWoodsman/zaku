@@ -12,7 +12,7 @@ export const addListApi = async (name: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.createList"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.createList"));
   }
 
   return response.json();
@@ -26,7 +26,7 @@ export const deleteListApi = async (listId: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.deleteList"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.deleteList"));
   }
 
   return response.json();
@@ -42,7 +42,7 @@ export const renameListApi = async (listId: string, updatedName: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.renameList"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.renameList"));
   }
 
   return response.json();

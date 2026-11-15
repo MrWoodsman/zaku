@@ -31,7 +31,7 @@ export const toggleItemApi = async (itemId: string, completed: boolean) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.update"));
   }
 
   return response.json();
@@ -47,7 +47,7 @@ export const universalToggleItemApi = async (itemId: string, completed: boolean)
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.updateStatus"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.updateStatus"));
   }
 
   return response.json();
@@ -69,7 +69,7 @@ export const addItemApi = async (
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.addItem"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.addItem"));
   }
 
   return response.json();
@@ -83,7 +83,7 @@ export const deleteItemApi = async (itemId: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.deleteItem"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.deleteItem"));
   }
 
   return response.json();
@@ -102,7 +102,7 @@ export const updateItemApi = async (
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.saveFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.saveFailed"));
   }
   return response.json();
 };
@@ -124,7 +124,7 @@ export const markAllItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.update"));
   }
 };
 
@@ -135,7 +135,7 @@ export const resetAllItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.update"));
   }
 };
 
@@ -146,7 +146,7 @@ export const deleteCompletedItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.update"));
   }
 };
 
@@ -157,6 +157,6 @@ export const deleteAllItemsApi = async (listID: string) => {
   });
   if (!res.ok) {
     const errorData = await res.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.update"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.update"));
   }
 };

@@ -11,7 +11,7 @@ export const fetchAllRecipesApi = async (): Promise<RecipeItem[]> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.loadFailed"));
   }
 
   return response.json();
@@ -26,7 +26,7 @@ export const fetchRecipeDetailsApi = async (id: string): Promise<RecipeItem> => 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.loadFailed"));
   }
 
   return response.json();
@@ -41,7 +41,7 @@ export const createRecipeApi = async (formData: FormData) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.addRecipe"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.addRecipe"));
   }
 
   return response.json();
@@ -56,7 +56,7 @@ export const updateRecipeApi = async ({ id, formData }: { id: string; formData: 
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.updateRecipe"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.updateRecipe"));
   }
 
   return response.json();
@@ -70,7 +70,7 @@ export const deleteRecipeApi = async (id: string) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.api.deleteRecipe"));
+    throw new Error(apiErrorMessage(errorData, "errors.api.deleteRecipe"));
   }
 
   return response.json();

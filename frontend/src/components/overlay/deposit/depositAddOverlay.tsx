@@ -170,7 +170,7 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
                         } else {
                           clearImage();
                           showErrorToast(
-                            apiErrorMessage(data.message, "errors.server.codeNotFound"),
+                            apiErrorMessage(data, "errors.server.codeNotFound"),
                           );
                         }
                       },

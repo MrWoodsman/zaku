@@ -19,7 +19,7 @@ async function postGroup(path: string, id: string): Promise<string> {
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new GroupApiError(apiErrorMessage(data.message, "errors.api.unknown"), response.status);
+    throw new GroupApiError(apiErrorMessage(data, "errors.api.unknown"), response.status);
   }
   // The backend normalizes the code (single source of truth) and returns it
   return data.id as string;
@@ -37,7 +37,7 @@ export const fetchGroupSettingsApi = async (): Promise<GroupSettings> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.loadFailed"));
   }
 
   return response.json();
@@ -52,7 +52,7 @@ export const setGroupCurrencyApi = async (currency: string): Promise<GroupSettin
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.saveFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.saveFailed"));
   }
 
   return response.json();

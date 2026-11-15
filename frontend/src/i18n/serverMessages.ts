@@ -1,8 +1,47 @@
 import type { MessageKey, TranslateVars } from ".";
 
-// The backend answers with Polish messages. For the ones a user can actually see, this maps the
-// exact Polish text (or a pattern with captured numbers) to a translation key. Anything not
-// listed here falls back to the generic message of the screen that failed.
+// Every error the backend sends carries a `code` (and sometimes `params` for placeholders), next
+// to its Polish `message`. The code picks the translation, so rewording a message on the server
+// never breaks anything. English texts: locales/en/errors.json -> "server".
+export const SERVER_CODES: Record<string, MessageKey> = {
+  NO_GROUP: "errors.server.noGroup",
+  UNKNOWN_GROUP: "errors.server.unknownGroup",
+  ENTER_GROUP_CODE: "errors.server.enterGroupCode",
+  GROUP_CODE_TAKEN: "errors.server.groupCodeTaken",
+  INVALID_GROUP_CODE: "errors.server.groupCodeFormat", // params: min, max
+  LIST_NOT_FOUND: "errors.server.listNotFound",
+  ITEM_NOT_FOUND: "errors.server.itemNotFound",
+  SHOP_NOT_FOUND: "errors.server.shopNotFound",
+  RECIPE_NOT_FOUND: "errors.server.recipeNotFound",
+  PERSON_NOT_FOUND: "errors.server.personNotFound",
+  MEAL_NOT_FOUND: "errors.server.mealNotFound",
+  DEPOSIT_NOT_FOUND: "errors.server.depositNotFound",
+  NOT_FOUND: "errors.server.notFound",
+  NAME_REQUIRED: "errors.server.nameRequired",
+  NAME_TOO_LONG: "errors.server.nameTooLong",
+  INVALID_NAME: "errors.server.invalidName",
+  INVALID_COLOR: "errors.server.invalidColor",
+  INVALID_DATE_RANGE: "errors.server.invalidDateRange",
+  INVALID_DATE: "errors.server.invalidDate",
+  INVALID_EXPIRY_DATE: "errors.server.invalidExpiryDate",
+  INVALID_DEPOSIT_VALUE: "errors.server.invalidDepositValue",
+  INVALID_CURRENCY: "errors.server.invalidCurrency",
+  INVALID_STATUS: "errors.server.invalidStatus",
+  INVALID_MEAL: "errors.server.invalidMeal",
+  INVALID_MEAL_SLOTS: "errors.server.invalidMealSlots",
+  INVALID_SERVINGS: "errors.server.invalidServings",
+  MEAL_NEEDS_NAME: "errors.server.mealNeedsName",
+  INVALID_RECIPE_DATA: "errors.server.invalidRecipeData",
+  MISSING_INGREDIENTS: "errors.server.missingIngredients",
+  NO_PHOTO: "errors.server.noPhoto",
+  CODE_NOT_FOUND: "errors.server.codeNotFound",
+  INVALID_REQUEST: "errors.server.invalidRequest",
+  SERVER_ERROR: "errors.server.serverError",
+};
+
+// Older fallback for a response without a `code`: maps the exact Polish text (or a pattern with
+// captured numbers) to a translation key. Anything not listed falls back to the generic message
+// of the screen that failed.
 export const SERVER_MESSAGES: {
   match: string | RegExp;
   key: MessageKey;

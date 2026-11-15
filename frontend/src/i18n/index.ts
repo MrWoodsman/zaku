@@ -1,6 +1,6 @@
 import { pl } from "./locales/pl";
 import { en } from "./locales/en";
-import { SERVER_MESSAGES } from "./serverMessages";
+import { SERVER_CODES, SERVER_MESSAGES } from "./serverMessages";
 
 // Lightweight i18n, no dependency. How to use it:
 //
@@ -116,17 +116,25 @@ export function getStoredLanguage(): Language {
 // so they re-render when the language changes.
 export const tNow: TranslateFn = (key, vars) => translate(getStoredLanguage(), key, vars);
 
-// Text for an error the backend answered with. The backend speaks Polish only, so in another
-// language its message is swapped for the translation of the known ones, or for `fallbackKey`.
-// Polish keeps showing the server's own wording.
-export function apiErrorMessage(serverMessage: unknown, fallbackKey: MessageKey): string {
+// Text for an error the backend answered with: pass the parsed response body ({ code, message,
+// params }). The backend speaks Polish only, so in another language the `code` picks the
+// translation (the Polish message is matched as a fallback for a body without a code), and
+// `fallbackKey` is used for anything unknown. Polish keeps showing the server's own wording.
+export function apiErrorMessage(body: unknown, fallbackKey: MessageKey): string {
   const language = getStoredLanguage();
+  const { code, message, params } = (
+    typeof body === "string" ? { message: body } : (body ?? {})
+  ) as { code?: unknown; message?: unknown; params?: TranslateVars };
 
-  if (typeof serverMessage === "string" && serverMessage) {
-    if (language === DEFAULT_LANGUAGE) return serverMessage;
+  if (typeof message === "string" && message && language === DEFAULT_LANGUAGE) return message;
 
+  if (language !== DEFAULT_LANGUAGE && typeof code === "string" && code in SERVER_CODES) {
+    return translate(language, SERVER_CODES[code], params);
+  }
+
+  if (typeof message === "string" && message) {
     for (const { match, key, vars } of SERVER_MESSAGES) {
-      const result = typeof match === "string" ? (match === serverMessage ? [] : null) : match.exec(serverMessage);
+      const result = typeof match === "string" ? (match === message ? [] : null) : match.exec(message);
       if (result) return translate(language, key, vars?.(result as string[]));
     }
   }

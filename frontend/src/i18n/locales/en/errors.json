@@ -50,6 +50,9 @@
     "missingIngredients": "Required data is missing or the ingredient list is empty",
     "noPhoto": "No photo was uploaded",
     "codeNotFound": "No code found in the photo.",
+    "invalidServings": "Invalid number of servings",
+    "invalidMealSlots": "Invalid meals",
+    "invalidRequest": "Invalid request",
     "serverError": "Server error"
   }
 }

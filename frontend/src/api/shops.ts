@@ -11,7 +11,7 @@ export const fetchShopsApi = async (): Promise<Shop[]> => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "errors.loadFailed"));
+    throw new Error(apiErrorMessage(errorData, "errors.loadFailed"));
   }
 
   return response.json();
@@ -27,7 +27,7 @@ export const setShopStatusApi = async (shopId: number, status: ShopStatus) => {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
-    throw new Error(apiErrorMessage(errorData.message, "deposit.errors.saveShop"));
+    throw new Error(apiErrorMessage(errorData, "deposit.errors.saveShop"));
   }
 
   return response.json();
