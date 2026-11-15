@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "remotion render src/index.ts Promo ../demo.mp4 --codec=h264 --crf=16",
+    "render": "remotion render src/index.ts Promo ../renders/demo.mp4 --codec=h264 --crf=16",
     "render:hq": "node render-hq.mjs"
   },
   "dependencies": {

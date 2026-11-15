@@ -4,7 +4,7 @@
 // get coarser quantisation + deblocking). Here: lower CRF, slow preset, weaker deblocking,
 // adaptive quantisation tuned for flat UI areas, BT.709 tags.
 //
-// Usage: npm run render:hq      (writes ../demo.mp4, needs ffmpeg on PATH or FFMPEG=...)
+// Usage: npm run render:hq      (writes ../renders/demo.mp4, needs ffmpeg on PATH or FFMPEG=...)
 // Temporary frames go to out/frames (about 3 GB) and are deleted afterwards.
 import { spawnSync } from "node:child_process";
 import { rmSync, mkdirSync } from "node:fs";
@@ -13,7 +13,9 @@ import { fileURLToPath } from "node:url";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const frames = path.join(here, "out", "frames");
-const target = path.resolve(here, "..", "demo.mp4");
+const outDir = path.resolve(here, "..", "renders"); // git-ignored output folder
+mkdirSync(outDir, { recursive: true });
+const target = path.join(outDir, "demo.mp4");
 const ffmpeg = process.env.FFMPEG ?? "ffmpeg";
 const run = (cmd, args) => {
   const r = spawnSync(cmd, args, { cwd: here, stdio: "inherit", shell: cmd === "npx" });

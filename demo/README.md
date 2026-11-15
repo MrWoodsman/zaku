@@ -1,13 +1,14 @@
 # Promo video
 
-Generates `demo.mp4` (30 s, 2560x1440, 60 fps) for the README / releases. Two parts:
+Generates `renders/demo.mp4` (30 s, 2560x1440, 60 fps) for the README / releases. Two parts:
 
 - `demo/` - Playwright records one clip per feature (shopping lists, recipes, planner) from the
   running app, frame by frame, at 1290x2796 (device scale factor 3) and 60 fps.
 - `promo-video/` - a Remotion project that puts the clips into an iPhone frame (status bar,
   Dynamic Island, home indicator), adds captions and zooms, and renders the video.
 
-Outputs (`demo.mp4`, `promo-video/public/clips/`, `demo/out/`) are git-ignored.
+Outputs (`renders/`, `promo-video/public/clips/`, `demo/out/`) are git-ignored; keep finished
+videos (also older versions) in `renders/`, which has its own `.gitignore`.
 
 ## Requirements
 
@@ -20,7 +21,7 @@ Outputs (`demo.mp4`, `promo-video/public/clips/`, `demo/out/`) are git-ignored.
 cd demo && npm install && npm run setup     # once: deps + Chromium for Playwright
 cd ../promo-video && npm install            # once
 cd ../demo && npm run record                # clips -> promo-video/public/clips
-cd ../promo-video && npm run render:hq      # -> ../demo.mp4
+cd ../promo-video && npm run render:hq      # -> ../renders/demo.mp4
 ```
 
 In PowerShell 5.1 run the commands on separate lines (no `&&`).
