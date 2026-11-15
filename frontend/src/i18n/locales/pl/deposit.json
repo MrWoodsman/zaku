@@ -1,0 +1,137 @@
+{
+  "title": "Kaucja",
+  "noShop": "Bez sklepu",
+  "add": "Dodaj",
+  "loadFailedTitle": "Nie udało się załadować listy kuponów kaucyjnych!",
+  "loadFailedDescription": "Ta lista nie istnieje lub wystąpił problem z połączeniem z serwerem.",
+  "noneToUse": "Brak kuponów do wykorzystania. Włącz „Pokaż wykorzystane”, żeby zobaczyć historię.",
+  "empty": {
+    "title": "Miejsce na twoja Kaucje",
+    "description": "Dodawaj swoje bony z kaucja, żeby potem łatwo je odnaleźć"
+  },
+  "summary": {
+    "toCollect": "Do odebrania",
+    "count": "Kupony: {count}",
+    "expiringSoon": "Wygasa wkrótce: {count}"
+  },
+  "sort": {
+    "button": "Sortowanie i filtry",
+    "sortBy": "Sortuj według",
+    "showUsed": "Pokaż wykorzystane",
+    "reset": "Przywróć domyślne",
+    "expiry": "Data ważności",
+    "expiryAsc": "Najbliższe",
+    "expiryDesc": "Najdalsze",
+    "value": "Kwota",
+    "valueAsc": "Od najmniejszej",
+    "valueDesc": "Od największej",
+    "shop": "Sklep",
+    "shopAsc": "A–Z",
+    "shopDesc": "Z–A",
+    "added": "Data dodania",
+    "addedAsc": "Najstarsze",
+    "addedDesc": "Najnowsze"
+  },
+  "shopSelect": {
+    "loading": "Ładowanie...",
+    "choose": "Wybierz sklep",
+    "search": "Szukaj sklepu...",
+    "none": "Brak sklepów"
+  },
+  "shopPreferences": {
+    "title": "Twoje sklepy",
+    "description": "Ulubione pokażą się na górze przy dodawaniu kuponu, ukryte nie będą się pokazywać wcale. Ustawienia są wspólne dla całej grupy.",
+    "favorites": "Ulubione: {count}",
+    "hidden": "Ukryte: {count}",
+    "addFavorite": "Dodaj do ulubionych",
+    "removeFavorite": "Usuń z ulubionych",
+    "hide": "Ukryj sklep",
+    "show": "Pokaż sklep"
+  },
+  "validity": {
+    "received": "Otrzymany",
+    "validUntil": "Ważny do",
+    "daysAria": "Ile dni ważny",
+    "days": "dni",
+    "pickDate": "Wybierz datę",
+    "enterDays": "Podaj, ile dni kupon jest ważny",
+    "validUntilDate": "Ważny do {date}",
+    "alreadyExpired": "Już po terminie - był ważny do {date}",
+    "dateFormat": "d MMMM yyyy (EEEE)"
+  },
+  "expiry": {
+    "usedOn": "wykorzystany {date}",
+    "noDate": "bez daty ważności",
+    "overdue": "po terminie · ważny był do {date}",
+    "today": "wygasa dzisiaj",
+    "tomorrow": "wygasa jutro",
+    "inDays": "wygasa za {count} dni",
+    "untilAndDays": "do {date} · za {count} dni"
+  },
+  "notice": {
+    "usedTitle": "Kupon wykorzystany",
+    "markedAt": "Oznaczony {date}.",
+    "markedAtFormat": "d MMMM 'o' HH:mm",
+    "expiredTitle": "Kupon po terminie",
+    "expiredText": {
+      "one": "Był ważny do {date} ({count} dzień temu). Sklep może go nie przyjąć.",
+      "other": "Był ważny do {date} ({count} dni temu). Sklep może go nie przyjąć."
+    },
+    "lastDayTitle": "Ostatni dzień ważności",
+    "lastDayText": "Kupon jest ważny tylko dzisiaj.",
+    "soonTitle": "Wkrótce wygaśnie",
+    "soonText": {
+      "one": "Ważny jeszcze {count} dzień, do {date}.",
+      "other": "Ważny jeszcze {count} dni, do {date}."
+    }
+  },
+  "ticket": {
+    "label": "Kupon kaucyjny",
+    "stampUsed": "Wykorzystany",
+    "stampExpired": "Po terminie",
+    "barcodeFailed": "Nie udało się wygenerować kodu",
+    "noCode": "Ten kupon nie ma zapisanego kodu"
+  },
+  "details": {
+    "title": "Kupon kaucji",
+    "editTitle": "Edytuj kupon",
+    "editDescription": "Popraw dane kuponu, jeśli coś się źle odczytało.",
+    "wasValidUntil": "Był ważny do {date}",
+    "noExpiry": "Bez daty ważności",
+    "showPhoto": "Pokaż zdjęcie kuponu",
+    "photoAlt": "Zdjęcie kuponu {shop}",
+    "edit": "Edytuj kupon",
+    "undoUse": "Cofnij wykorzystanie",
+    "holdToUse": "Przytrzymaj, aby wykorzystać",
+    "holdToUseHint": "Przytrzymaj, aby oznaczyć kupon jako wykorzystany",
+    "holdToDelete": "Przytrzymaj, aby usunąć kupon",
+    "holding": "Trzymaj…",
+    "deleted": "Usunięto",
+    "used": "Wykorzystany",
+    "usedToast": "Wykorzystano kupon na {value}",
+    "deletedToast": "Usunięto kupon na {value}"
+  },
+  "form": {
+    "code": "Numer kuponu",
+    "saved": "Zapisano zmiany kuponu",
+    "saving": "Zapisywanie..."
+  },
+  "addOverlay": {
+    "title": "Dodaj nowy kupon kaucji",
+    "description": "Wgraj wyraźne zdjęcie kuponu system zczyta kod, możesz dodać sklep ewentualnjie poprawić date ",
+    "choosePhoto": "Wybierz zdjęcie",
+    "noFile": "Brak pliku",
+    "previewAlt": "Podgląd",
+    "adding": "Dodawnie...",
+    "submit": "Dodaj kupon",
+    "created": "Utworzono kupon depozytu na {value}"
+  },
+  "errors": {
+    "scan": "Wystąpił błąd podczas analizy zdjęcia",
+    "create": "Wystąpił błąd podczas dodawania kuponu",
+    "setUsed": "Nie udało się zapisać zmiany kuponu",
+    "update": "Nie udało się zapisać zmian kuponu",
+    "remove": "Nie udało się usunąć kuponu",
+    "saveShop": "Nie udało się zapisać ustawień sklepu"
+  }
+}

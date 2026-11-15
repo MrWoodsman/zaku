@@ -1,12 +1,13 @@
-// Polish is the source language: its shape defines every key (see i18n/index.ts)
-import { app } from "./app";
-import { common } from "./common";
-import { deposit } from "./deposit";
-import { errors } from "./errors";
-import { nav } from "./nav";
-import { planner } from "./planner";
-import { recipes } from "./recipes";
-import { settings } from "./settings";
-import { shopping } from "./shopping";
+// Polish is the source language: its shape defines every key (see i18n/index.ts).
+// The texts live in <module>.json so the i18n Ally editor extension can show and edit them.
+import app from "./app.json";
+import common from "./common.json";
+import deposit from "./deposit.json";
+import errors from "./errors.json";
+import nav from "./nav.json";
+import planner from "./planner.json";
+import recipes from "./recipes.json";
+import settings from "./settings.json";
+import shopping from "./shopping.json";
 
 export const pl = { app, common, deposit, errors, nav, planner, recipes, settings, shopping };

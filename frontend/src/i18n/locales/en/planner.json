@@ -1,0 +1,97 @@
+{
+  "title": "Planner",
+  "loadFailedTitle": "Couldn't load the planner!",
+  "loadFailedDescription": "There is a problem connecting to the server.",
+  "everyone": "Everyone",
+  "addPerson": "Add person",
+  "shoppingFromPlan": "Shopping list from the plan",
+  "mealsOfDay": "Meals of the day",
+  "mealsPickPerson": "Meals (choose a person)",
+  "today": "Today",
+  "prevWeek": "Previous week",
+  "nextWeek": "Next week",
+  "shared": "Shared",
+  "noIngredients": "no ingredients",
+  "ownEntry": "Own entry",
+  "removeFromPlan": "Remove from the plan: {title}",
+  "addToSlot": "Add: {slot}",
+  "slots": {
+    "breakfast": "Breakfast",
+    "second_breakfast": "Second breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner"
+  },
+  "range": {
+    "pick": "Choose a range",
+    "hint": "Tap the first and the last day"
+  },
+  "person": {
+    "whose": "Whose plan?",
+    "whoseDescription": "Choose the person whose meals you want to see and plan. Entries without a person are shared and everyone sees them.",
+    "edit": "Edit: {name}",
+    "add": "Add person",
+    "editTitle": "Edit person",
+    "newTitle": "New person",
+    "editDescription": "The change is visible to the whole group.",
+    "newDescription": "A name and a color help tell each person's meals apart.",
+    "name": "Name",
+    "color": "Color",
+    "customColor": "Custom color",
+    "mealsOfDay": "Meals of the day",
+    "back": "Back",
+    "holdToDelete": "Hold to delete the person",
+    "delete": "Delete person (their meals become shared)"
+  },
+  "slotsOverlay": {
+    "title": "Meals of the day",
+    "forPerson": "Which meals {name} should see. A meal that already has something in it is always visible.",
+    "pickPerson": "Choose a person to set their meals."
+  },
+  "shopping": {
+    "title": "Shopping from the plan",
+    "description": "Ingredients from the planned recipes{person}. Choose a period and untick what you already have.",
+    "personSuffix": " ({name} and shared)",
+    "period": "Which period?",
+    "week": "Week",
+    "next": "Next week",
+    "days7": "7 days",
+    "month": "Month",
+    "custom": "Custom",
+    "skipped": {
+      "one": "{count} meal has no ingredients and won't go on the list",
+      "other": "{count} meals have no ingredients and won't go on the list",
+      "many": "{count} meals do not contain any ingredients and will not be included on the list",
+      "few": "{count} meals do not contain any ingredients and will not be added to the list"
+    },
+    "skippedWithNames": "{summary}: {names}. These are own entries or recipes without ingredients.",
+    "andMore": " and {count} more",
+    "defaultName": "Shopping {range}",
+    "added": "Ingredients added to the list",
+    "noIngredients": "There are no planned recipes with ingredients in this period. Own entries don't go on the shopping list."
+  },
+  "addMeal": {
+    "forWho": "{date} · for: {who}",
+    "everyone": "everyone",
+    "recipe": "Recipe",
+    "note": "Own entry",
+    "searchRecipe": "Search recipes...",
+    "noRecipesYet": "You don't have any recipes yet - add them in the Recipes tab or type the meal in by hand.",
+    "noMatch": "No matching recipes",
+    "notePlaceholder": "E.g. pizza in town",
+    "noteHint": "An own entry goes into the plan but doesn't add ingredients to the shopping list.",
+    "addToPlan": "Add to plan",
+    "howMany": "For how many servings?",
+    "original": "Original: {original} - the ingredients in the shopping list will be recalculated."
+  },
+  "errors": {
+    "people": "Couldn't load the people",
+    "addPerson": "Couldn't add the person",
+    "savePerson": "Couldn't save the person",
+    "deletePerson": "Couldn't delete the person",
+    "meals": "Couldn't load the meal plan",
+    "addMeal": "Couldn't add the meal",
+    "deleteMeal": "Couldn't delete the meal",
+    "ingredients": "Couldn't load the ingredients"
+  }
+}

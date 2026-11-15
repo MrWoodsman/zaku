@@ -10,8 +10,8 @@ import { SERVER_MESSAGES } from "./serverMessages";
 //   t("lists.itemCount", { count: 5 })      -> plural forms (see PluralForms) picked by `count`
 //
 // Adding a language: add its code to LANGUAGES, create locales/<code>/ with the same shape as
-// locales/pl, and register it in MESSAGES below. Adding a module: add a locales/<lang>/<module>.ts
-// file per language and spread it into that language's index.ts. A missing key falls back to
+// locales/pl, and register it in MESSAGES below. Adding a module: add a locales/<lang>/<module>.json
+// file per language and add it to that language's index.ts. A missing key falls back to
 // Polish (the source language), then to the key itself, so nothing ever renders empty.
 
 export type Language = "pl" | "en";
