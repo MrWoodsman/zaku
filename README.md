@@ -5,8 +5,8 @@
 <h1 align="center">Zaku</h1>
 
 <p align="center">
-  <strong>Free household shopping assistant</strong><br>
-  A home shopping list as a Progressive Web App — no login, no accounts, just a shared code
+  <strong>Free household assistant</strong><br>
+  Shopping lists, recipes, a meal planner and deposit vouchers as a Progressive Web App — no login, no accounts, just a shared code
 </p>
 
 <p align="center">
@@ -28,20 +28,24 @@
 
 ## What is Zaku?
 
-Zaku is a lightweight PWA for managing shopping lists and recipes together as a household. There's no account system — every "household" is a group identified by a random code. Enter it once on a device and everyone with the same code sees the same lists and recipes. Simplicity over everything.
+Zaku is a lightweight PWA for running a household together: shopping lists, recipes, a weekly meal planner and bottle-deposit vouchers. There's no account system — every "household" is a group identified by a code. Create a group once, enter its code on any other device and everyone sees the same data. Simplicity over everything.
 
 ## Why did I build this?
 
-A hobby project I mainly build for my own household — I wanted something login-free that my whole family could open on their phones without registering, and that could turn a recipe straight into a shopping list. I'm keeping it open: if you want to add something, fix something, or just take inspiration from it, feel free to fork it or open a PR.
+A hobby project I mainly build for my own household — I wanted something login-free that my whole family could open on their phones without registering, and that could turn a recipe or a weekly meal plan straight into a shopping list. I'm keeping it open: if you want to add something, fix something, or just take inspiration from it, feel free to fork it or open a PR.
 
 ## Features
 
-- **Shopping lists** — create as many lists as you want, add products with quantity and unit, check off purchased items, bulk-clear or reset a list
-- **Login-free groups** — join a "household" with a code stored in `localStorage`, no password, no registration
-- **Recipes** — a recipe library with ingredients, preparation steps and a photo, split into drafts and published recipes
-- **Recipe to shopping list** — add a recipe's missing ingredients to a chosen shopping list with one button
+- **Shopping lists** — as many lists as you want, products with quantity and unit, check off purchased items, bulk-clear or reset a list
+- **Login-free groups** — create a group or join one with its code (stored in `localStorage`), no password, no registration
+- **Recipes** — a recipe library with ingredients, steps, a photo and a number of servings (drafts and published); change the servings on the recipe screen and the amounts rescale
+- **Meal planner** — plan breakfast, lunch, dinner and more for each day, per person (each with their own colour), from a recipe or a free-text meal; build a shopping list from any date range in one tap
+- **Recipe / plan to shopping list** — add a recipe's ingredients (rescaled to the servings you choose) or everything planned for a week to a list
+- **Deposit vouchers** — photograph a bottle-deposit voucher, the app reads its barcode, tracks the amount, shop and expiry date, and shows the code as a scannable barcode at the till; mark vouchers as used, sort and filter them
+- **Languages and currency** — Polish and English UI (dates, plurals, amounts and error messages included); the group picks one currency for its amounts
 - **PWA / offline** — installable on your phone (standalone mode), auto-updating service worker, feels like a native app
 - **Push notifications** — get notified when someone else adds products to a shared list (requires HTTPS, see [Environment Variables](#environment-variables))
+- **Personal navigation** — pick and reorder the bottom-bar tabs; the rest live under "More"
 - **Light / dark theme** — theme switcher (`next-themes`)
 - **Mobile-first UI** — interface built for the phone (Tailwind, Radix UI, `safe-area` support)
 
@@ -52,35 +56,40 @@ A hobby project I mainly build for my own household — I wanted something login
 - React 19 + TypeScript
 - Vite
 - `vite-plugin-pwa` — manifest, service worker, offline support
-- Tailwind CSS 4 + Radix UI / shadcn
+- Tailwind CSS 4 + Radix UI / shadcn, Vaul drawers, Framer Motion
 - TanStack Query
 - React Router
+- own lightweight i18n (see [Translations](#translations)), `date-fns`
 
 **Backend**
 
 - Node.js + Express 5
 - SQLite (`sqlite` + `sqlite3`)
-- Multer — recipe photo uploads
+- Multer + Sharp — photo uploads and processing; `zxing-wasm` — reads deposit voucher barcodes
+- `web-push` — push notifications; Pino — structured logs
 - Vitest + Supertest — API tests and coverage
 
 ## Repo Structure
 
 ```
 zaku/
-├── backend/          # Express API + SQLite
-│   ├── routes/v1/    # lists, items, recipes
-│   ├── db.js         # DB init and table schema
-│   └── index.js      # starts the server (also serves the frontend build)
-├── frontend/          # React + Vite PWA
+├── backend/            # Express API + SQLite
+│   ├── routes/v1/      # groups, lists, items, recipes, planner, deposits, shops, scan, push
+│   ├── services/       # image processing, push, servings
+│   ├── db.js           # DB init and table schema
+│   └── index.js        # starts the server (also serves the frontend build)
+├── frontend/           # React + Vite PWA
 │   └── src/
-│       ├── pages/     # app screens
+│       ├── pages/      # app screens
 │       ├── components/
-│       └── api/       # HTTP client (attaches the group header)
-├── shared/            # TS types shared between frontend/backend
+│       ├── hooks/
+│       ├── i18n/       # translations (pl, en) and the t() helper
+│       └── api/        # HTTP client (attaches the group header)
+├── shared/             # TS types shared between frontend/backend
 ├── Dockerfile
 ├── docker-compose.yml
 ├── install.sh          # first-time server install (VPS/Proxmox, systemd)
-└── update.sh            # updates a running installation
+└── update.sh           # updates a running installation
 ```
 
 ## Quick Start (Docker)
@@ -156,10 +165,15 @@ npm run test:coverage  # with coverage
 
 ## API
 
-Every endpoint except `/api/test` requires an `x-group-id` header (the group code) — if the group doesn't exist yet, it's created automatically on the first request.
+Every endpoint except `/api/test` and `/api/v1/groups` (create / join) requires an `x-group-id` header (the group code). A code that doesn't belong to an existing group gets `401` — groups are only created through `POST /api/v1/groups`.
+
+Errors come back as `{ "code": "LIST_NOT_FOUND", "message": "Nie znaleziono listy" }`: a stable `code` (and `params` for placeholders) plus a Polish `message`. Clients translate by code.
 
 | Method           | Endpoint                                   | Description                                        |
 | ----------------- | ------------------------------------------- | ---------------------------------------------------- |
+| `POST`            | `/api/v1/groups`                           | create a group with the given code                   |
+| `POST`            | `/api/v1/groups/join`                      | check that a group exists (never creates it)         |
+| `GET` / `PUT`     | `/api/v1/groups/settings`                  | settings shared by the group (`currency`)            |
 | `GET`             | `/api/v1/lists`                            | shopping lists in the group                          |
 | `POST`            | `/api/v1/lists`                            | create a list                                        |
 | `GET`             | `/api/v1/lists/:id`                        | list details with its products                       |
@@ -171,10 +185,25 @@ Every endpoint except `/api/test` requires an `x-group-id` header (the group cod
 | `DELETE`          | `/api/v1/lists/:id/items/delete-all`       | clear a list                                         |
 | `POST`            | `/api/v1/lists/add-from-recipe`            | add a recipe's ingredients to a list                 |
 | `POST`            | `/api/v1/lists/:id/seen`                   | mark a list as seen by this device (`deviceId`)       |
+| `GET`             | `/api/v1/items`                            | products from all lists                              |
+| `GET`             | `/api/v1/items/completed`                  | purchased products, paged                            |
 | `PUT` / `DELETE`  | `/api/v1/items/:id`                        | edit / delete a single product                       |
 | `GET`             | `/api/v1/recipes`                          | recipes in the group                                 |
 | `POST` / `PUT`    | `/api/v1/recipes` `/:id`                   | create / edit a recipe (multipart, `image` field)    |
 | `DELETE`          | `/api/v1/recipes/:id`                      | delete a recipe                                      |
+| `GET` / `POST`    | `/api/v1/planner/people`                   | people in the planner / add one                      |
+| `PUT` / `DELETE`  | `/api/v1/planner/people/:id`               | edit / remove a person                               |
+| `GET` / `POST`    | `/api/v1/planner/meals`                    | meals in a date range (`from`, `to`) / plan a meal   |
+| `DELETE`          | `/api/v1/planner/meals/:id`                | remove a planned meal                                |
+| `GET`             | `/api/v1/planner/ingredients`              | summed ingredients of the planned recipes in a range |
+| `GET`             | `/api/v1/deposits`                         | deposit vouchers (sort, filter, paging)              |
+| `GET`             | `/api/v1/deposits/summary`                 | amount to collect and vouchers expiring soon         |
+| `PUT` / `DELETE`  | `/api/v1/deposits/:id`                     | edit / delete a voucher                              |
+| `PUT`             | `/api/v1/deposits/:id/used`                | mark a voucher as used / not used                    |
+| `POST`            | `/api/v1/scan`                             | read the barcode from a photo (nothing is saved)     |
+| `POST`            | `/api/v1/scan/deposit`                     | save a voucher with its photo                        |
+| `GET`             | `/api/v1/shops`                            | shops with this group's favourite / hidden status    |
+| `PUT`             | `/api/v1/shops/:id/status`                 | set a shop as favourite or hidden (`null` resets it) |
 | `GET`             | `/api/v1/push/vapid-public-key`            | public VAPID key, for `pushManager.subscribe()`       |
 | `POST`            | `/api/v1/push/subscribe`                   | save this device's push subscription                 |
 | `DELETE`          | `/api/v1/push/subscribe`                   | remove this device's push subscription                |
@@ -249,7 +278,9 @@ Report bugs and ideas here: [GitHub Issues](https://github.com/MrWoodsman/zaku/i
 ## Roadmap
 
 - **Smart list** — product suggestions based on shopping habits (the screen already exists, the logic is "coming soon")
+- **Deposit reminders** — a daily push notification about vouchers that are about to expire
 - Real-time sync across devices in the same group (Socket.IO is already a dependency, waiting to be wired up)
+- More languages and currencies
 
 ## License
 
