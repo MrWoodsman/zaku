@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 const API = process.env.API_URL ?? "http://localhost:3000/api/v1";
 const uploads =
   process.env.RECIPE_PHOTOS_DIR ??
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../backend/uploads/recipes");
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../backend/uploads/recipes");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // [name, quantity, unit, alreadyBought]

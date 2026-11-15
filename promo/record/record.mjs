@@ -6,7 +6,7 @@
 // and grab a lossless PNG screenshot per frame at device scale factor 3 (1290x2796).
 // FFmpeg then stitches the frames into an mp4.
 //
-// Output: promo-video/public/clips/<name>.mp4 + clips.json
+// Output: promo/video/public/clips/<name>.mp4 + clips.json
 //   clips.json: { name: { file, start: 0, end, clicks: [{ t, x, y }] } }
 //   clicks: seconds from clip start, x/y normalised 0..1 (used by Remotion for zooms)
 //
@@ -20,8 +20,8 @@ import { fileURLToPath } from "node:url";
 import { seedDemoGroup } from "./seed.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(here, "..");
-const outDir = path.join(root, "promo-video", "public", "clips");
+const root = path.resolve(here, "..", ".."); // repo root (backend/, frontend/)
+const outDir = path.join(here, "..", "video", "public", "clips");
 const tmpDir = path.join(here, "out", "tmp");
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:5173";
 const GROUP_ID = process.env.GROUP_ID ?? "ZAKU-SHOWCASE"; // the backend uppercases group ids
