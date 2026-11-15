@@ -71,11 +71,11 @@ function createApp(db) {
     if (req.path === "/api/test" || req.path.startsWith("/api/v1/groups")) return next();
     try {
       const existing = await req.db.get(`SELECT id FROM groups WHERE id = ?`, [groupId]);
-      if (!existing) return res.status(401).json({ message: "Nieznana grupa" });
+      if (!existing) return res.status(401).json({ code: "UNKNOWN_GROUP", message: "Nieznana grupa" });
       return next();
     } catch (err) {
       req.log.error({ err }, "Failed to check group");
-      return res.status(500).json({ message: "Błąd serwera" });
+      return res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera" });
     }
   });
 
@@ -102,7 +102,11 @@ function createApp(db) {
     if (status >= 500) req.log.error({ err }, "Unhandled error");
     else req.log.warn({ reason: err.message }, "Rejected request");
     if (res.headersSent) return next(err);
-    res.status(status).json({ message: status >= 500 ? "Błąd serwera" : "Nieprawidłowe żądanie" });
+    res.status(status).json(
+      status >= 500
+        ? { code: "SERVER_ERROR", message: "Błąd serwera" }
+        : { code: "INVALID_REQUEST", message: "Nieprawidłowe żądanie" },
+    );
   });
 
   return app;

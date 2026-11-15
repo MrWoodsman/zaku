@@ -4,7 +4,7 @@ const router = express.Router();
 // GET /api/v1/items -> Pobranie wszystkich produktów ze wszystkich list
 router.get("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     let items = await req.db.all(
@@ -21,14 +21,14 @@ router.get("/", async (req, res) => {
     res.json(items);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/items");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // GET /api/v1/items/completed -> Pobiera zakupione przedmioty stronami (kursor po completed_at + id)
 router.get("/completed", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const limit = Math.min(Number(req.query.limit) || 50, 100);
   const cursor = req.query.cursor;
@@ -66,14 +66,14 @@ router.get("/completed", async (req, res) => {
     res.json({ items: page, nextCursor });
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/items/completed");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // PUT /api/v1/items/:id -> Zmiana statusu i edycja pojedynczego produktu
 router.put("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const itemId = req.params.id;
   const { completed, quantity, unit, name } = req.body;
@@ -84,7 +84,7 @@ router.put("/:id", async (req, res) => {
       `SELECT i.id, i.list_id FROM items i JOIN lists l ON i.list_id = l.id WHERE i.id = ? AND l.group_id = ? AND i.deleted_at IS NULL`,
       [itemId, groupId],
     );
-    if (!item) return res.status(404).json({ message: "Nie znaleziono produktu" });
+    if (!item) return res.status(404).json({ code: "ITEM_NOT_FOUND", message: "Nie znaleziono produktu" });
 
     const updates = [];
     const params = [];
@@ -115,14 +115,14 @@ router.put("/:id", async (req, res) => {
     res.json({ message: "Zaktualizowano produkt" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/items/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // DELETE /api/v1/items/:id -> Usunięcie konkretnego produktu
 router.delete("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
   const itemId = req.params.id;
 
   try {
@@ -130,13 +130,13 @@ router.delete("/:id", async (req, res) => {
       `SELECT i.id FROM items i JOIN lists l ON i.list_id = l.id WHERE i.id = ? AND l.group_id = ? AND i.deleted_at IS NULL`,
       [itemId, groupId],
     );
-    if (!item) return res.status(404).json({ message: "Nie znaleziono produktu" });
+    if (!item) return res.status(404).json({ code: "ITEM_NOT_FOUND", message: "Nie znaleziono produktu" });
 
     await req.db.run(`UPDATE items SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?`, [itemId]);
     res.json({ message: "Produkt usunięty" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/items/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 

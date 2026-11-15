@@ -27,7 +27,7 @@ const uploadDisk = multer({ storage: diskStorage });
 // POST /api/v1/scan -> Tylko skanowanie (zdjęcie w RAM)
 router.post("/", uploadMemory.single("barcodeImage"), async (req, res) => {
   if (!req.file) {
-    return res.status(400).json({ message: "Nie przesłano zdjecia" });
+    return res.status(400).json({ code: "NO_PHOTO", message: "Nie przesłano zdjecia" });
   }
 
   try {
@@ -52,18 +52,18 @@ router.post("/", uploadMemory.single("barcodeImage"), async (req, res) => {
       const codeFormat = results[0].symbologyIdentifier === "]C1" ? "gs1" : null;
       res.json({ success: true, code, codeFormat });
     } else {
-      res.json({ success: false, message: "Nie odnaleziono kodu na zdjęciu." });
+      res.json({ success: false, code: "CODE_NOT_FOUND", message: "Nie odnaleziono kodu na zdjęciu." });
     }
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/scan");
-    res.status(500).json({ message: "Błąd serwera: " + error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera: " + error.message });
   }
 });
 
 // POST /api/v1/scan/deposit -> Finalny zapis z wrzuceniem pliku na dysk
 router.post("/deposit", uploadDisk.single("image"), async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   // Uploaded file is already on disk at this point, so remove it whenever we bail out
   const removeUploadedFile = () => {
@@ -77,7 +77,7 @@ router.post("/deposit", uploadDisk.single("image"), async (req, res) => {
     const value = Number(depositValue);
     if (!Number.isFinite(value) || value <= 0) {
       removeUploadedFile();
-      return res.status(400).json({ message: "Nieprawidłowa wartość kaucji" });
+      return res.status(400).json({ code: "INVALID_DEPOSIT_VALUE", message: "Nieprawidłowa wartość kaucji" });
     }
 
     // depositShop can be a shop id or (for now) a shop name sent by the frontend
@@ -88,7 +88,7 @@ router.post("/deposit", uploadDisk.single("image"), async (req, res) => {
         : await req.db.get(`SELECT id FROM shops WHERE name = ?`, [depositShop]);
       if (!shop) {
         removeUploadedFile();
-        return res.status(400).json({ message: "Nie znaleziono sklepu" });
+        return res.status(400).json({ code: "SHOP_NOT_FOUND", message: "Nie znaleziono sklepu" });
       }
       shopId = shop.id;
     }
@@ -127,7 +127,7 @@ router.post("/deposit", uploadDisk.single("image"), async (req, res) => {
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/scan/deposit");
     removeUploadedFile();
-    res.status(500).json({ message: "Błąd podczas zapisu: " + error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd podczas zapisu: " + error.message });
   }
 });
 

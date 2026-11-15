@@ -7,7 +7,7 @@ const STATUSES = ["favorite", "hidden"];
 // then normal ones, hidden at the end (frontend decides whether to show them)
 router.get("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const shops = await req.db.all(
@@ -24,7 +24,7 @@ router.get("/", async (req, res) => {
     res.json(shops);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/shops");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -32,18 +32,18 @@ router.get("/", async (req, res) => {
 // Body: { status: "favorite" | "hidden" | null } (null = back to normal)
 router.put("/:id/status", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const shopId = Number(req.params.id);
   const { status } = req.body;
 
   if (status !== null && !STATUSES.includes(status)) {
-    return res.status(400).json({ message: "Nieprawidłowy status" });
+    return res.status(400).json({ code: "INVALID_STATUS", message: "Nieprawidłowy status" });
   }
 
   try {
     const shop = await req.db.get(`SELECT id FROM shops WHERE id = ?`, [shopId]);
-    if (!shop) return res.status(404).json({ message: "Nie znaleziono sklepu" });
+    if (!shop) return res.status(404).json({ code: "SHOP_NOT_FOUND", message: "Nie znaleziono sklepu" });
 
     if (status === null) {
       await req.db.run(`DELETE FROM group_shop_preferences WHERE group_id = ? AND shop_id = ?`, [
@@ -61,7 +61,7 @@ router.put("/:id/status", async (req, res) => {
     res.json({ id: shopId, status });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/shops/:id/status");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 

@@ -39,6 +39,23 @@ describe("nieznana grupa w x-group-id", () => {
   });
 });
 
+describe("kody błędów (do tłumaczenia po stronie klienta)", () => {
+  it("błąd ma kod obok polskiego komunikatu", async () => {
+    const res = await request(app).get("/api/v1/lists").set("x-group-id", "DOM");
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ code: "UNKNOWN_GROUP", message: "Nieznana grupa" });
+  });
+
+  it("zły format kodu grupy -> kod i parametry do komunikatu", async () => {
+    const res = await request(app).post("/api/v1/groups").send({ id: "x" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.code).toBe("INVALID_GROUP_CODE");
+    expect(res.body.params).toEqual({ min: expect.any(Number), max: expect.any(Number) });
+  });
+});
+
 describe("ustawienia grupy (waluta)", () => {
   beforeEach(async () => {
     await db.run(`INSERT INTO groups (id, name) VALUES ('DOM-AB12', 'DOM-AB12')`);

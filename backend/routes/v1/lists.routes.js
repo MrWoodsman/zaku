@@ -11,7 +11,7 @@ const { scheduleListChangedNotification } = require("../../services/pushService"
 // TEST ✅
 router.get("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const lists = await req.db.all(
@@ -32,7 +32,7 @@ router.get("/", async (req, res) => {
     res.json(lists);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/lists");
-    res.status(500).json({ message: "Błąd serwera", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera", error: error.message });
   }
 });
 
@@ -40,7 +40,7 @@ router.get("/", async (req, res) => {
 // TEST ✅
 router.get("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
   const listId = req.params.id;
 
   try {
@@ -48,7 +48,7 @@ router.get("/:id", async (req, res) => {
       `SELECT id, group_id as groupId, name, created_at as createdAt FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [listId, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     const items = await req.db.all(
       `SELECT id, name, quantity, unit, completed_at FROM items WHERE list_id = ? AND deleted_at IS NULL`,
@@ -61,7 +61,7 @@ router.get("/:id", async (req, res) => {
     res.json(list);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/lists/:id");
-    res.status(500).json({ message: "Błąd serwera", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera", error: error.message });
   }
 });
 
@@ -69,7 +69,7 @@ router.get("/:id", async (req, res) => {
 // TEST ✅
 router.post("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const id = randomUUID();
@@ -86,7 +86,7 @@ router.post("/", async (req, res) => {
     });
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/lists");
-    res.status(500).json({ message: "Błąd tworzenia", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd tworzenia", error: error.message });
   }
 });
 
@@ -94,21 +94,21 @@ router.post("/", async (req, res) => {
 // TEST ✅
 router.put("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const list = await req.db.get(
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [req.params.id, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     if (req.body.name)
       await req.db.run(`UPDATE lists SET name = ? WHERE id = ?`, [req.body.name, req.params.id]);
     res.status(200).json({ message: "Zaktualizowano listę" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/lists/:id");
-    res.status(500).json({ message: "Błąd aktualizacji", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd aktualizacji", error: error.message });
   }
 });
 
@@ -116,14 +116,14 @@ router.put("/:id", async (req, res) => {
 // TEST ✅
 router.delete("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const list = await req.db.get(
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [req.params.id, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     await req.db.run(`UPDATE lists SET deleted_at = CURRENT_TIMESTAMP WHERE id = ?`, [
       req.params.id,
@@ -134,14 +134,14 @@ router.delete("/:id", async (req, res) => {
     res.status(200).json({ message: "Lista usunięta" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/lists/:id");
-    res.status(500).json({ message: "Błąd usuwania", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd usuwania", error: error.message });
   }
 });
 
 // POST /api/v1/lists/:id/seen -> Marks the list as seen by this device (for unread-count tracking)
 router.post("/:id/seen", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
   const listId = req.params.id;
   const deviceId = req.body.deviceId;
 
@@ -152,7 +152,7 @@ router.post("/:id/seen", async (req, res) => {
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [listId, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     await req.db.run(
       `INSERT INTO list_views (device_id, list_id, last_seen_at)
@@ -165,7 +165,7 @@ router.post("/:id/seen", async (req, res) => {
     res.status(200).json({ message: "Marked as seen" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/lists/:id/seen");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -177,19 +177,19 @@ router.post("/:id/seen", async (req, res) => {
 // TEST ✅
 router.post("/:id/items", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
   const listId = req.params.id;
   const name = (req.body.name || "").trim();
   const { quantity = 1, unit = "szt.", deviceId } = req.body;
 
-  if (!name) return res.status(400).json({ message: "Nazwa pusta" });
+  if (!name) return res.status(400).json({ code: "NAME_REQUIRED", message: "Nazwa pusta" });
 
   try {
     const list = await req.db.get(
       `SELECT id, name FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [listId, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     const id = randomUUID();
     await req.db.run(
@@ -207,21 +207,21 @@ router.post("/:id/items", async (req, res) => {
     });
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/lists/:id/items");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // PUT /api/v1/lists/:id/items/mark-all
 router.put("/:id/items/mark-all", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const list = await req.db.get(
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [req.params.id, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono" });
+    if (!list) return res.status(404).json({ code: "NOT_FOUND", message: "Nie znaleziono" });
 
     await req.db.run(
       `UPDATE items SET completed_at = datetime('now','localtime') WHERE list_id = ? AND completed_at IS NULL AND deleted_at IS NULL`,
@@ -230,21 +230,21 @@ router.put("/:id/items/mark-all", async (req, res) => {
     res.json({ message: "Wszystko kupione" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/lists/:id/items/mark-all");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // PUT /api/v1/lists/:id/items/reset-all
 router.put("/:id/items/reset-all", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const list = await req.db.get(
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [req.params.id, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     await req.db.run(
       `UPDATE items SET completed_at = NULL WHERE list_id = ? AND deleted_at IS NULL`,
@@ -253,21 +253,21 @@ router.put("/:id/items/reset-all", async (req, res) => {
     res.json({ message: "Reset" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/lists/:id/items/reset-all");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // DELETE /api/v1/lists/:id/items/delete-completed
 router.delete("/:id/items/delete-completed", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const list = await req.db.get(
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [req.params.id, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     await req.db.run(
       `UPDATE items SET deleted_at = CURRENT_TIMESTAMP WHERE list_id = ? AND completed_at IS NOT NULL AND deleted_at IS NULL`,
@@ -276,21 +276,21 @@ router.delete("/:id/items/delete-completed", async (req, res) => {
     res.json({ message: "Usunięto kupione" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/lists/:id/items/delete-completed");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // DELETE /api/v1/lists/:id/items/delete-all
 router.delete("/:id/items/delete-all", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const list = await req.db.get(
       `SELECT id FROM lists WHERE id = ? AND group_id = ? AND deleted_at IS NULL`,
       [req.params.id, groupId],
     );
-    if (!list) return res.status(404).json({ message: "Nie znaleziono listy" });
+    if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     await req.db.run(
       `UPDATE items SET deleted_at = CURRENT_TIMESTAMP WHERE list_id = ? AND deleted_at IS NULL`,
@@ -299,14 +299,14 @@ router.delete("/:id/items/delete-all", async (req, res) => {
     res.json({ message: "Wyczyszczono" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/lists/:id/items/delete-all");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // POST /api/v1/lists/add-from-recipe
 router.post("/add-from-recipe", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   let { target, ingredients } = req.body || {};
 
@@ -315,12 +315,12 @@ router.post("/add-from-recipe", async (req, res) => {
     if (typeof ingredients === "string") ingredients = JSON.parse(ingredients);
     if (typeof target === "string") target = JSON.parse(target);
   } catch (error) {
-    return res.status(400).json({ message: "Błędny format składników lub celu" });
+    return res.status(400).json({ code: "INVALID_RECIPE_DATA", message: "Błędny format składników lub celu" });
   }
 
   // Prosta walidacja danych wejściowych
   if (!target || !Array.isArray(ingredients) || ingredients.length === 0) {
-    return res.status(400).json({ message: "Brak wymaganych danych lub pusta lista składników" });
+    return res.status(400).json({ code: "MISSING_INGREDIENTS", message: "Brak wymaganych danych lub pusta lista składników" });
   }
 
   // OPERACJE NA BAZIE DANYCH
@@ -360,7 +360,7 @@ router.post("/add-from-recipe", async (req, res) => {
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/lists/add-from-recipe");
     await req.db.run("ROLLBACK");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 

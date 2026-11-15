@@ -11,7 +11,7 @@ router.get("/vapid-public-key", async (req, res) => {
 // POST /api/v1/push/subscribe -> Save (or update) this device's push subscription
 router.post("/subscribe", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const { deviceId, subscription } = req.body || {};
   if (!deviceId || !subscription?.endpoint || !subscription?.keys) {
@@ -31,7 +31,7 @@ router.post("/subscribe", async (req, res) => {
     res.status(201).json({ message: "Subscribed" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/push/subscribe");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -45,7 +45,7 @@ router.delete("/subscribe", async (req, res) => {
     res.status(200).json({ message: "Unsubscribed" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/push/subscribe");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 

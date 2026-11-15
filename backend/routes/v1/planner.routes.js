@@ -28,19 +28,19 @@ const parseSlots = (stored) => {
 };
 
 // Body "slots": undefined = not sent; otherwise a non-empty array of known slots.
-// Returns { slots: string | undefined } (stored form) or { error }.
+// Returns { slots: string | undefined } (stored form) or { error } (a ready { code, message } body).
 const readSlots = (value) => {
   if (value === undefined) return { slots: undefined };
   const valid =
     Array.isArray(value) && value.length > 0 && value.every((slot) => SLOTS.includes(slot));
-  if (!valid) return { error: "Nieprawidłowe posiłki" };
+  if (!valid) return { error: { code: "INVALID_MEAL_SLOTS", message: "Nieprawidłowe posiłki" } };
   return { slots: SLOTS.filter((slot) => value.includes(slot)).join(",") };
 };
 
 // GET /api/v1/planner/people -> people of this group, oldest first
 router.get("/people", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const rows = await req.db.all(
@@ -50,26 +50,26 @@ router.get("/people", async (req, res) => {
     res.json(rows.map((row) => ({ ...row, slots: parseSlots(row.slots) })));
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/planner/people");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // POST /api/v1/planner/people -> Body: { name, color, slots? }
 router.post("/people", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
   const color = req.body?.color;
   const { slots, error: slotsError } = readSlots(req.body?.slots);
 
   if (!name || name.length > MAX_NAME) {
-    return res.status(400).json({ message: "Nieprawidłowe imię" });
+    return res.status(400).json({ code: "INVALID_NAME", message: "Nieprawidłowe imię" });
   }
   if (!COLOR_RE.test(color || "")) {
-    return res.status(400).json({ message: "Nieprawidłowy kolor" });
+    return res.status(400).json({ code: "INVALID_COLOR", message: "Nieprawidłowy kolor" });
   }
-  if (slotsError) return res.status(400).json({ message: slotsError });
+  if (slotsError) return res.status(400).json(slotsError);
 
   try {
     const id = randomUUID();
@@ -80,58 +80,58 @@ router.post("/people", async (req, res) => {
     res.status(201).json({ id, name, color, slots: parseSlots(slots) });
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/planner/people");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // PUT /api/v1/planner/people/:id -> Body: { name, color, slots? } (slots not sent = unchanged)
 router.put("/people/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const name = typeof req.body?.name === "string" ? req.body.name.trim() : "";
   const color = req.body?.color;
   const { slots, error: slotsError } = readSlots(req.body?.slots);
 
   if (!name || name.length > MAX_NAME) {
-    return res.status(400).json({ message: "Nieprawidłowe imię" });
+    return res.status(400).json({ code: "INVALID_NAME", message: "Nieprawidłowe imię" });
   }
   if (!COLOR_RE.test(color || "")) {
-    return res.status(400).json({ message: "Nieprawidłowy kolor" });
+    return res.status(400).json({ code: "INVALID_COLOR", message: "Nieprawidłowy kolor" });
   }
-  if (slotsError) return res.status(400).json({ message: slotsError });
+  if (slotsError) return res.status(400).json(slotsError);
 
   try {
     const result = await req.db.run(
       `UPDATE planner_people SET name = ?, color = ?, slots = COALESCE(?, slots) WHERE id = ? AND group_id = ?`,
       [name, color, slots ?? null, req.params.id, groupId],
     );
-    if (result.changes === 0) return res.status(404).json({ message: "Nie znaleziono osoby" });
+    if (result.changes === 0) return res.status(404).json({ code: "PERSON_NOT_FOUND", message: "Nie znaleziono osoby" });
 
     const saved = await req.db.get(`SELECT slots FROM planner_people WHERE id = ?`, [req.params.id]);
     res.json({ id: req.params.id, name, color, slots: parseSlots(saved.slots) });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/planner/people/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // DELETE /api/v1/planner/people/:id -> Their meals stay and become shared (person_id = NULL)
 router.delete("/people/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const result = await req.db.run(`DELETE FROM planner_people WHERE id = ? AND group_id = ?`, [
       req.params.id,
       groupId,
     ]);
-    if (result.changes === 0) return res.status(404).json({ message: "Nie znaleziono osoby" });
+    if (result.changes === 0) return res.status(404).json({ code: "PERSON_NOT_FOUND", message: "Nie znaleziono osoby" });
 
     res.json({ message: "Usunięto osobę" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/planner/people/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -140,10 +140,10 @@ router.delete("/people/:id", async (req, res) => {
 // GET /api/v1/planner/meals?from=yyyy-MM-dd&to=yyyy-MM-dd -> meals in the range (inclusive)
 router.get("/meals", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const range = readRange(req.query);
-  if (!range) return res.status(400).json({ message: "Nieprawidłowy zakres dat" });
+  if (!range) return res.status(400).json({ code: "INVALID_DATE_RANGE", message: "Nieprawidłowy zakres dat" });
 
   try {
     // has_ingredients: false for a plain note and for a recipe with no ingredients - neither
@@ -160,7 +160,7 @@ router.get("/meals", async (req, res) => {
     res.json(meals.map((meal) => ({ ...meal, has_ingredients: Boolean(meal.has_ingredients) })));
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/planner/meals");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -168,16 +168,16 @@ router.get("/meals", async (req, res) => {
 // Body: { date, slot, person_id?, recipe_id?, title? } - needs a recipe_id or a title
 router.post("/meals", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const { date, slot, recipe_id: recipeId, person_id: personId } = req.body || {};
   const { value: servings, error: servingsError } = readServings(req.body?.servings);
   let title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
 
-  if (!DATE_RE.test(date || "")) return res.status(400).json({ message: "Nieprawidłowa data" });
-  if (!SLOTS.includes(slot)) return res.status(400).json({ message: "Nieprawidłowy posiłek" });
-  if (title.length > MAX_TITLE) return res.status(400).json({ message: "Zbyt długa nazwa" });
-  if (servingsError) return res.status(400).json({ message: servingsError });
+  if (!DATE_RE.test(date || "")) return res.status(400).json({ code: "INVALID_DATE", message: "Nieprawidłowa data" });
+  if (!SLOTS.includes(slot)) return res.status(400).json({ code: "INVALID_MEAL", message: "Nieprawidłowy posiłek" });
+  if (title.length > MAX_TITLE) return res.status(400).json({ code: "NAME_TOO_LONG", message: "Zbyt długa nazwa" });
+  if (servingsError) return res.status(400).json(servingsError);
 
   try {
     if (personId) {
@@ -185,7 +185,7 @@ router.post("/meals", async (req, res) => {
         personId,
         groupId,
       ]);
-      if (!person) return res.status(404).json({ message: "Nie znaleziono osoby" });
+      if (!person) return res.status(404).json({ code: "PERSON_NOT_FOUND", message: "Nie znaleziono osoby" });
     }
 
     if (recipeId) {
@@ -193,11 +193,11 @@ router.post("/meals", async (req, res) => {
         `SELECT id, name FROM recipes WHERE id = ? AND (group_id = ? OR is_global = 1) AND deleted_at IS NULL`,
         [recipeId, groupId],
       );
-      if (!recipe) return res.status(404).json({ message: "Nie znaleziono przepisu" });
+      if (!recipe) return res.status(404).json({ code: "RECIPE_NOT_FOUND", message: "Nie znaleziono przepisu" });
       if (!title) title = recipe.name;
     }
 
-    if (!title) return res.status(400).json({ message: "Podaj nazwę posiłku lub wybierz przepis" });
+    if (!title) return res.status(400).json({ code: "MEAL_NEEDS_NAME", message: "Podaj nazwę posiłku lub wybierz przepis" });
 
     const id = randomUUID();
     await req.db.run(
@@ -209,26 +209,26 @@ router.post("/meals", async (req, res) => {
     res.status(201).json({ id });
   } catch (error) {
     req.log.error({ err: error }, "Failed: POST /api/v1/planner/meals");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // DELETE /api/v1/planner/meals/:id
 router.delete("/meals/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const result = await req.db.run(`DELETE FROM planner_meals WHERE id = ? AND group_id = ?`, [
       req.params.id,
       groupId,
     ]);
-    if (result.changes === 0) return res.status(404).json({ message: "Nie znaleziono posiłku" });
+    if (result.changes === 0) return res.status(404).json({ code: "MEAL_NOT_FOUND", message: "Nie znaleziono posiłku" });
 
     res.json({ message: "Usunięto posiłek" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/planner/meals/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -239,10 +239,10 @@ router.delete("/meals/:id", async (req, res) => {
 // person_id narrows it to that person's meals plus the shared ones.
 router.get("/ingredients", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const range = readRange(req.query);
-  if (!range) return res.status(400).json({ message: "Nieprawidłowy zakres dat" });
+  if (!range) return res.status(400).json({ code: "INVALID_DATE_RANGE", message: "Nieprawidłowy zakres dat" });
 
   const personId = req.query.person_id;
 
@@ -273,7 +273,7 @@ router.get("/ingredients", async (req, res) => {
     res.json(ingredients);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/planner/ingredients");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 

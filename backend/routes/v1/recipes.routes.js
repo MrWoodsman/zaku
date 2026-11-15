@@ -23,7 +23,7 @@ const upload = multer({ storage: storage });
 // GET /api/v1/recipes -> Pobieranie wszystkich przepisów
 router.get("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const recipes = await req.db.all(
@@ -39,7 +39,7 @@ router.get("/", async (req, res) => {
     res.json(recipes);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/recipes");
-    res.status(500).json({ message: "Błąd serwera", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera", error: error.message });
   }
 });
 
@@ -47,7 +47,7 @@ router.get("/", async (req, res) => {
 router.get("/:id", async (req, res) => {
   const { id } = req.params;
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     // 1. Pobieramy główne dane przepisu - tylko własny (grupy) lub globalny, nieusunięty
@@ -57,7 +57,7 @@ router.get("/:id", async (req, res) => {
     );
 
     if (!recipe) {
-      return res.status(404).json({ message: "Nie znaleziono przepisu" });
+      return res.status(404).json({ code: "RECIPE_NOT_FOUND", message: "Nie znaleziono przepisu" });
     }
 
     // 2. Pobieramy listę składników powiązanych z tym przepisem
@@ -83,32 +83,32 @@ router.get("/:id", async (req, res) => {
     req.log.error({ err: error }, "Błąd pobierania detali przepisu");
     res
       .status(500)
-      .json({ message: "Błąd serwera podczas pobierania przepisu", error: error.message });
+      .json({ code: "SERVER_ERROR", message: "Błąd serwera podczas pobierania przepisu", error: error.message });
   }
 });
 
 // POST /api/v1/recipes -> Dodawanie przepisów
 router.post("/", upload.single("image"), async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   // Wyciągamy WSZYSTKO, co przesyła frontend.
   // Zwróć uwagę, że dodaliśmy 'status', 'ingredients' i 'steps'
   let { name, description, time_to_make, is_global, status, ingredients, steps, servings } = req.body || {};
 
   if (!name || !name.trim()) {
-    return res.status(400).json({ message: "Nazwa jest wymagana" });
+    return res.status(400).json({ code: "NAME_REQUIRED", message: "Nazwa jest wymagana" });
   }
 
   const { value: servingsValue, error: servingsError } = readServings(servings);
-  if (servingsError) return res.status(400).json({ message: servingsError });
+  if (servingsError) return res.status(400).json(servingsError);
 
   // Odpakowujemy składniki i kroki z formatu tekstowego (bo idą przez FormData)
   try {
     if (typeof ingredients === "string") ingredients = JSON.parse(ingredients);
     if (typeof steps === "string") steps = JSON.parse(steps);
   } catch (error) {
-    return res.status(400).json({ message: "Błędny format składników lub kroków" });
+    return res.status(400).json({ code: "INVALID_RECIPE_DATA", message: "Błędny format składników lub kroków" });
   }
 
   // Budujemy ścieżkę do zdjęcia
@@ -181,7 +181,7 @@ router.post("/", upload.single("image"), async (req, res) => {
       });
     }
 
-    res.status(500).json({ message: "Błąd serwera przy zapisie przepisu", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera przy zapisie przepisu", error: error.message });
   }
 });
 
@@ -189,23 +189,23 @@ router.post("/", upload.single("image"), async (req, res) => {
 router.put("/:id", upload.single("image"), async (req, res) => {
   const { id } = req.params;
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   let { name, description, time_to_make, is_global, status, ingredients, steps, servings } = req.body || {};
 
   if (!name || !name.trim()) {
-    return res.status(400).json({ message: "Nazwa jest wymagana" });
+    return res.status(400).json({ code: "NAME_REQUIRED", message: "Nazwa jest wymagana" });
   }
 
   const { value: servingsValue, error: servingsError } = readServings(servings);
-  if (servingsError) return res.status(400).json({ message: servingsError });
+  if (servingsError) return res.status(400).json(servingsError);
 
   // Odpakowujemy składniki i kroki z formatu tekstowego (FormData)
   try {
     if (typeof ingredients === "string") ingredients = JSON.parse(ingredients);
     if (typeof steps === "string") steps = JSON.parse(steps);
   } catch (error) {
-    return res.status(400).json({ message: "Błędny format składników lub kroków" });
+    return res.status(400).json({ code: "INVALID_RECIPE_DATA", message: "Błędny format składników lub kroków" });
   }
 
   try {
@@ -220,7 +220,7 @@ router.put("/:id", upload.single("image"), async (req, res) => {
     if (!existingRecipe) {
       await req.db.run("ROLLBACK");
       if (req.file) fs.unlink(req.file.path, () => { });
-      return res.status(404).json({ message: "Nie znaleziono przepisu" });
+      return res.status(404).json({ code: "RECIPE_NOT_FOUND", message: "Nie znaleziono przepisu" });
     }
 
     // Obsługa zdjęcia: jeśli przesłano nowe, bierzemy jego ścieżkę. Jeśli nie, zostawiamy stare.
@@ -297,7 +297,7 @@ router.put("/:id", upload.single("image"), async (req, res) => {
 
     res
       .status(500)
-      .json({ message: "Błąd serwera przy aktualizacji przepisu", error: error.message });
+      .json({ code: "SERVER_ERROR", message: "Błąd serwera przy aktualizacji przepisu", error: error.message });
   }
 });
 
@@ -305,7 +305,7 @@ router.put("/:id", upload.single("image"), async (req, res) => {
 router.delete("/:id", async (req, res) => {
   const { id } = req.params;
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const recipe = await req.db.get("SELECT * FROM recipes WHERE id = ? AND group_id = ?", [
@@ -313,7 +313,7 @@ router.delete("/:id", async (req, res) => {
       groupId,
     ]);
     if (!recipe) {
-      return res.status(404).json({ message: "Nie znaleziono przepisu lub brak uprawnień" });
+      return res.status(404).json({ code: "RECIPE_NOT_FOUND", message: "Nie znaleziono przepisu lub brak uprawnień" });
     }
 
     // Opcjonalnie: usuwamy plik zdjęcia z dysku, jeśli istniał
@@ -334,7 +334,7 @@ router.delete("/:id", async (req, res) => {
   } catch (error) {
     await req.db.run("ROLLBACK");
     req.log.error({ err: error }, "Błąd przy usuwaniu przepisu");
-    res.status(500).json({ message: "Błąd serwera przy usuwaniu przepisu", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd serwera przy usuwaniu przepisu", error: error.message });
   }
 });
 

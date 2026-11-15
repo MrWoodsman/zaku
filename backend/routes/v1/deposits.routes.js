@@ -20,7 +20,7 @@ const SORTS = {
 // Paged with limit/offset for progressive loading: { items, nextOffset }.
 router.get("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const sort = SORTS[req.query.sort] ? req.query.sort : "expiry";
   const dir = req.query.order === "desc" ? "DESC" : "ASC";
@@ -55,7 +55,7 @@ router.get("/", async (req, res) => {
     res.json({ items: rows.slice(0, limit), nextOffset: hasMore ? offset + limit : null });
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/deposits");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -63,7 +63,7 @@ router.get("/", async (req, res) => {
 // (not used, not expired) - the list is paged, so the frontend can't sum it itself.
 router.get("/summary", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const summary = await req.db.get(
@@ -81,14 +81,14 @@ router.get("/summary", async (req, res) => {
     res.json(summary);
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/deposits/summary");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // PUT /api/v1/deposits/:id/used -> Mark as used / not used. Body: { used: boolean }
 router.put("/:id/used", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const { used } = req.body;
   if (typeof used !== "boolean") {
@@ -103,13 +103,13 @@ router.put("/:id/used", async (req, res) => {
       [req.params.id, groupId],
     );
 
-    if (result.changes === 0) return res.status(404).json({ message: "Nie znaleziono kuponu" });
+    if (result.changes === 0) return res.status(404).json({ code: "DEPOSIT_NOT_FOUND", message: "Nie znaleziono kuponu" });
 
     const deposit = await req.db.get(`SELECT id, used_at FROM deposits WHERE id = ?`, [req.params.id]);
     res.json(deposit);
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/deposits/:id/used");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
@@ -117,22 +117,22 @@ router.put("/:id/used", async (req, res) => {
 // Body: { value: number, expiring_date: "yyyy-MM-dd" | null, shop_id: number | null, code: string | null }
 router.put("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const { value, expiring_date, shop_id, code } = req.body;
 
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue) || numericValue <= 0) {
-    return res.status(400).json({ message: "Nieprawidłowa wartość kaucji" });
+    return res.status(400).json({ code: "INVALID_DEPOSIT_VALUE", message: "Nieprawidłowa wartość kaucji" });
   }
   if (expiring_date != null && !/^\d{4}-\d{2}-\d{2}$/.test(expiring_date)) {
-    return res.status(400).json({ message: "Nieprawidłowa data ważności" });
+    return res.status(400).json({ code: "INVALID_EXPIRY_DATE", message: "Nieprawidłowa data ważności" });
   }
 
   try {
     if (shop_id != null) {
       const shop = await req.db.get(`SELECT id FROM shops WHERE id = ?`, [shop_id]);
-      if (!shop) return res.status(400).json({ message: "Nie znaleziono sklepu" });
+      if (!shop) return res.status(400).json({ code: "SHOP_NOT_FOUND", message: "Nie znaleziono sklepu" });
     }
 
     const result = await req.db.run(
@@ -141,19 +141,19 @@ router.put("/:id", async (req, res) => {
       [numericValue, expiring_date ?? null, shop_id ?? null, code?.trim() || null, req.params.id, groupId],
     );
 
-    if (result.changes === 0) return res.status(404).json({ message: "Nie znaleziono kuponu" });
+    if (result.changes === 0) return res.status(404).json({ code: "DEPOSIT_NOT_FOUND", message: "Nie znaleziono kuponu" });
 
     res.json({ success: true });
   } catch (error) {
     req.log.error({ err: error }, "Failed: PUT /api/v1/deposits/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
 // DELETE /api/v1/deposits/:id -> Soft delete (deleted_at), like lists and items
 router.delete("/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
-  if (!groupId) return res.status(401).json({ message: "Brak ID grupy" });
+  if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
     const result = await req.db.run(
@@ -162,12 +162,12 @@ router.delete("/:id", async (req, res) => {
       [req.params.id, groupId],
     );
 
-    if (result.changes === 0) return res.status(404).json({ message: "Nie znaleziono kuponu" });
+    if (result.changes === 0) return res.status(404).json({ code: "DEPOSIT_NOT_FOUND", message: "Nie znaleziono kuponu" });
 
     res.json({ success: true });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/deposits/:id");
-    res.status(500).json({ message: "Błąd", error: error.message });
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });
 
