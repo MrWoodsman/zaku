@@ -25,9 +25,9 @@ import { PlannerMealSlot } from "@/components/planner/PlannerMealSlot";
 import { PlannerPersonOverlay } from "@/components/overlay/planner/PlannerPersonOverlay";
 import { PlannerShoppingOverlay } from "@/components/overlay/planner/PlannerShoppingOverlay";
 import { PlannerSlotsOverlay } from "@/components/overlay/planner/PlannerSlotsOverlay";
-import { DEFAULT_SLOTS, MEAL_SLOTS, SHARED_COLOR } from "@/config/planner";
-import { usePlannerMealsQuery, usePlannerPeopleQuery } from "@/hooks/usePlanner";
-import { usePlannerPersonId } from "@/hooks/usePlannerPerson";
+import { SHARED_COLOR } from "@/config/planner";
+import { usePlannerMealsQuery } from "@/hooks/usePlanner";
+import { usePlannerDay } from "@/hooks/usePlannerDay";
 import { toDateKey } from "@/utils/plannerDates";
 import { useLanguage } from "@/components/core/LanguageProvider";
 
@@ -47,7 +47,6 @@ export function PlannerScreen() {
   const [isSlotsOpen, setIsSlotsOpen] = useState(false);
   // Which drawer the "more" menu asked for; opened when the menu has finished closing
   const pendingOverlayRef = useRef<"shopping" | "slots" | null>(null);
-  const { personId, setPersonId } = usePlannerPersonId();
 
   const days = useMemo(() => {
     const start = addWeeks(startOfWeek(new Date(), { weekStartsOn: 1 }), -WEEKS_BACK);
@@ -58,16 +57,9 @@ export function PlannerScreen() {
   const dotsFrom = toDateKey(addDays(viewDate, -DOTS_WEEKS_AROUND * 7));
   const dotsTo = toDateKey(addDays(viewDate, DOTS_WEEKS_AROUND * 7));
 
-  const { data: people = [] } = usePlannerPeopleQuery();
-  const dayQuery = usePlannerMealsQuery(selectedKey, selectedKey);
+  const { people, person, setPersonId, dayQuery, dayMeals, visibleSlots } =
+    usePlannerDay(selectedKey);
   const { data: windowMeals } = usePlannerMealsQuery(dotsFrom, dotsTo);
-
-  // A stored person can be gone (deleted on another phone) -> fall back to everyone
-  const person = people.find((p) => p.id === personId) ?? null;
-
-  // One person selected: their meals plus the shared ones. Everyone: all of it.
-  const isVisible = (meal: { person_id: string | null }) =>
-    !person || meal.person_id === null || meal.person_id === person.id;
 
   // Memoized, so the strip's cards keep the same dots between renders and don't re-render
   const dotsByDay = useMemo(() => {
@@ -79,19 +71,6 @@ export function PlannerScreen() {
     }
     return byDay;
   }, [windowMeals, people, person]);
-
-  const dayMeals = (dayQuery.data ?? []).filter((meal) => meal.date === selectedKey && isVisible(meal));
-
-  // Meals the person turned on; everyone sees what anybody turned on. A meal that holds
-  // something is shown even if it's turned off, so nothing planned ever disappears.
-  const chosenSlots = person
-    ? person.slots
-    : people.length > 0
-      ? people.flatMap((p) => p.slots)
-      : DEFAULT_SLOTS;
-  const visibleSlots = MEAL_SLOTS.filter(
-    ({ slot }) => chosenSlots.includes(slot) || dayMeals.some((meal) => meal.slot === slot),
-  );
 
   const dateLabel = format(selectedDate, "d MMMM", { locale: dateLocale });
 
