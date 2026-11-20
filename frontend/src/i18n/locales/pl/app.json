@@ -22,6 +22,9 @@
     "helpSharingText": "Aby robić zakupy wspólnie z drugą osobą, musisz podyktować jej dokładnie to samo ID. Kiedy wybierze \"Dołącz do grupy\" i wpisze je na swoim telefonie, połączycie się w czasie rzeczywistym.",
     "helpClose": "Rozumiem, zamknij"
   },
+  "dashboard": {
+    "welcomeTitle": "Dzień dobry"
+  },
   "onboarding": {
     "welcomeTitle": "Witaj!",
     "welcomeDesc": "To Twoja nowa lista zakupów.",
