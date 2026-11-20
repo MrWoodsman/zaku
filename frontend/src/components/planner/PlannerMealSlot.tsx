@@ -1,4 +1,10 @@
-import { ChefHatIcon, PencilLineIcon, PlusIcon, XIcon } from "lucide-react";
+import {
+  ChefHatIcon,
+  PencilLineIcon,
+  PlusIcon,
+  UsersIcon,
+  XIcon,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import type { MealSlot, PlannerMeal, PlannerPerson } from "@shared/types";
 import { MealAddOverlay } from "@/components/overlay/planner/MealAddOverlay";
@@ -8,7 +14,9 @@ import { SHARED_COLOR } from "@/config/planner";
 import { useDeletePlannerMealMutation } from "@/hooks/usePlanner";
 import { formatPortions } from "@/utils/plural";
 import { useLanguage } from "@/components/core/LanguageProvider";
-
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { avatarColors } from "@/utils/avatarColors";
 
 interface PlannerMealSlotProps {
   slot: MealSlot;
@@ -19,6 +27,9 @@ interface PlannerMealSlotProps {
   people: PlannerPerson[];
   // Who new meals are added for; null = shared. Also decides whether names are shown on the rows.
   person: PlannerPerson | null;
+  // Display only (dashboard): no remove / add buttons, and an empty slot isn't shown at all
+  readOnly?: boolean;
+  personsStyle?: "simple" | "avatars";
 }
 
 // One meal of the day (breakfast / lunch / dinner): its planned meals and a "+" to add another
@@ -30,10 +41,15 @@ export function PlannerMealSlot({
   meals,
   people,
   person,
+  readOnly = false,
+  personsStyle = "simple",
 }: PlannerMealSlotProps) {
   const { t } = useLanguage();
   const navigate = useNavigate();
-  const { mutate: deleteMeal, isPending: isDeleting } = useDeletePlannerMealMutation();
+  const { mutate: deleteMeal, isPending: isDeleting } =
+    useDeletePlannerMealMutation();
+
+  if (readOnly && meals.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-2">
@@ -55,12 +71,17 @@ export function PlannerMealSlot({
           .join(" · ");
 
         return (
-          <div key={meal.id} className="flex items-stretch gap-1 rounded-xl border border-border bg-card">
+          <div
+            key={meal.id}
+            className="flex items-stretch gap-1 rounded-xl border border-border bg-card"
+          >
             {/* Person's color; grey = shared */}
-            <span
-              className="w-1.5 shrink-0 rounded-l-xl"
-              style={{ backgroundColor: owner?.color ?? SHARED_COLOR }}
-            />
+            {personsStyle === "simple" && (
+              <span
+                className="w-1.5 shrink-0 rounded-l-xl"
+                style={{ backgroundColor: owner?.color ?? SHARED_COLOR }}
+              />
+            )}
 
             <button
               type="button"
@@ -73,9 +94,14 @@ export function PlannerMealSlot({
                 )
               }
               className="flex min-w-0 flex-1 items-center gap-3 py-2 pl-1 text-left"
+              style={{ paddingLeft: personsStyle && "0.5rem" }}
             >
               {meal.image_url ? (
-                <img src={meal.image_url} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
+                <img
+                  src={meal.image_url}
+                  alt=""
+                  className="size-10 shrink-0 rounded-lg object-cover"
+                />
               ) : isRecipe ? (
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
                   <ChefHatIcon className="size-5" />
@@ -91,38 +117,133 @@ export function PlannerMealSlot({
                 </span>
               )}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium">{meal.title}</span>
+                <span className="block truncate text-sm font-medium">
+                  {meal.title}
+                </span>
                 {/* With one person selected every row is theirs or shared - a name would be noise */}
                 {subtitle && (
-                  <span className="block truncate text-xs text-muted-foreground">{subtitle}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {subtitle}
+                  </span>
                 )}
               </span>
             </button>
 
-            <Button
-              size="icon"
-              variant="ghost"
-              className="self-center"
-              aria-label={t("planner.removeFromPlan", { title: meal.title })}
-              disabled={isDeleting}
-              onClick={() => deleteMeal(meal.id)}
-            >
-              <XIcon className="text-muted-foreground" />
-            </Button>
+            {!readOnly && (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="self-center"
+                aria-label={t("planner.removeFromPlan", { title: meal.title })}
+                disabled={isDeleting}
+                onClick={() => deleteMeal(meal.id)}
+              >
+                <XIcon className="text-muted-foreground" />
+              </Button>
+            )}
+
+            {/* PERSON AVATARS === STYLE */}
+            {/* With one person selected, their own meals need no avatar - every row is theirs.
+                Only shared ones are marked (a single grey avatar, below). */}
+            {personsStyle == "avatars" && !(person && owner) && (
+              <div className="flex items-center justify-center pr-1.5">
+                {owner ? (
+                  // The person this meal is for
+                  <Avatar>
+                    {/* FOR FUTURE MABY ADD PROFILE PICTURE */}
+                    {/* <AvatarImage src="" /> */}
+                    <AvatarFallback
+                      style={avatarColors(owner.color)}
+                      aria-label={owner.name}
+                    >
+                      {owner.name[0]}
+                    </AvatarFallback>
+                  </Avatar>
+                ) : !person && people.length > 0 ? (
+                  // Shared, viewing everyone: all people, overlapping. Solid mix + a ring in the row's color, so
+                  // where they overlap they don't show through each other. With more than 3
+                  // people the 3rd slot becomes "+N"; a tap lists everyone by name.
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={t("planner.shared")}
+                        className="flex min-h-11 items-center rounded-full px-1 transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+                      >
+                        <span className="flex -space-x-2.5">
+                          {(people.length > 3 ? people.slice(0, 2) : people).map((p) => (
+                            <Avatar key={p.id} className="ring-2 ring-card">
+                              <AvatarFallback style={avatarColors(p.color, "var(--card)")}>
+                                {p.name[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                          ))}
+                          {people.length > 3 && (
+                            <Avatar className="ring-2 ring-card">
+                              <AvatarFallback className="bg-secondary text-xs font-medium tabular-nums text-muted-foreground">
+                                +{people.length - 2}
+                              </AvatarFallback>
+                            </Avatar>
+                          )}
+                        </span>
+                      </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-56 gap-1 p-2">
+                      <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">
+                        {t("planner.shared")}
+                      </p>
+                      <ul className="flex max-h-64 flex-col overflow-y-auto">
+                        {people.map((p) => (
+                          <li key={p.id} className="flex min-h-11 items-center gap-3 px-2">
+                            <Avatar size="sm">
+                              <AvatarFallback style={avatarColors(p.color)}>
+                                {p.name[0]}
+                              </AvatarFallback>
+                            </Avatar>
+                            <span className="truncate text-sm font-medium">{p.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </PopoverContent>
+                  </Popover>
+                ) : (
+                  // Shared while one person is selected (or nobody added yet): a single grey
+                  // "people" avatar - listing everyone here would be noise
+                  <Avatar>
+                    <AvatarFallback
+                      style={avatarColors(SHARED_COLOR)}
+                      aria-label={t("planner.shared")}
+                    >
+                      <UsersIcon className="size-4" />
+                    </AvatarFallback>
+                  </Avatar>
+                )}
+              </div>
+            )}
           </div>
         );
       })}
 
-      <MealAddOverlay date={date} dateLabel={dateLabel} slot={slot} slotLabel={label} person={person}>
-        <Button
-          variant="secondary"
-          className="h-11 w-full"
-          aria-label={t("planner.addToSlot", { slot: label })}
-          onClick={(e) => e.currentTarget.blur()}
+      {!readOnly ? (
+        <MealAddOverlay
+          date={date}
+          dateLabel={dateLabel}
+          slot={slot}
+          slotLabel={label}
+          person={person}
         >
-          <PlusIcon className="size-5 text-muted-foreground" />
-        </Button>
-      </MealAddOverlay>
+          <Button
+            variant="secondary"
+            className="h-11 w-full"
+            aria-label={t("planner.addToSlot", { slot: label })}
+            onClick={(e) => e.currentTarget.blur()}
+          >
+            <PlusIcon className="size-5 text-muted-foreground" />
+          </Button>
+        </MealAddOverlay>
+      ) : (
+        <div className="w-full pb-1"></div>
+      )}
     </section>
   );
 }
