@@ -30,6 +30,7 @@ import { RecipesAllScreen } from "./pages/RecipesAllScreen";
 import { LogsScreen } from "./pages/LogsScreen";
 import { DepositVouchersScreen } from "./pages/DepositVouchersScreen";
 import { PlannerScreen } from "./pages/PlannerScreen";
+import { DashboardScreen } from "./pages/DashboardScreen";
 
 function App() {
   const { groupId, joinGroup, leaveGroup } = useGroup();
@@ -75,7 +76,9 @@ function App() {
   if (showNotificationPrompt && isPushSupported) {
     return (
       <div className="fixed inset-0 z-50 bg-background w-full h-full">
-        <NotificationPromptOverlay onComplete={handleCompleteNotificationPrompt} />
+        <NotificationPromptOverlay
+          onComplete={handleCompleteNotificationPrompt}
+        />
       </div>
     );
   }
@@ -85,23 +88,43 @@ function App() {
     <>
       <Routes>
         {/* Przekierowanie */}
-        <Route path="/" element={<Navigate to={ROUTES.SHOPPING_LISTS} replace />} />
+        <Route
+          path="/"
+          element={<Navigate to={ROUTES.SHOPPING_LISTS} replace />}
+        />
 
         {/* Sciezki aplikacji */}
         <Route path={ROUTES.RECIPES_EDITOR} element={<RecipeEditorScreen />} />
 
         <Route element={<AppLayout />}>
+          {/* === DASHBOARD === */}
+          <Route path={ROUTES.DASHBOARD} element={<DashboardScreen />} />
           {/* === LISTY ZAKUPÓW === */}
-          <Route path={ROUTES.SHOPPING_LISTS} element={<ShoppingListsScreen />} />
+          <Route
+            path={ROUTES.SHOPPING_LISTS}
+            element={<ShoppingListsScreen />}
+          />
           <Route path={ROUTES.SHOPPING_ALL} element={<ShoppingAllScreen />} />
-          <Route path={ROUTES.LIST_DETAIL(":id")} element={<ShoppingScreen />} />
+          <Route
+            path={ROUTES.LIST_DETAIL(":id")}
+            element={<ShoppingScreen />}
+          />
           {/* === PRZEPISY === */}
           <Route path={ROUTES.RECIPES} element={<RecipesScreen />} />
           <Route path={ROUTES.RECIPES_ALL_MY} element={<RecipesAllScreen />} />
-          <Route path={ROUTES.RECIPES_DRAFTS} element={<RecipesDraftsScreen />} />
-          <Route path={ROUTES.RECIPES_VIEW(":id")} element={<RecipeViewScreen />} />
+          <Route
+            path={ROUTES.RECIPES_DRAFTS}
+            element={<RecipesDraftsScreen />}
+          />
+          <Route
+            path={ROUTES.RECIPES_VIEW(":id")}
+            element={<RecipeViewScreen />}
+          />
           {/* DEPOSIT */}
-          <Route path={ROUTES.DEPOSIT_SCREEN} element={<DepositVouchersScreen />} />
+          <Route
+            path={ROUTES.DEPOSIT_SCREEN}
+            element={<DepositVouchersScreen />}
+          />
           {/* PLANNER */}
           <Route path={ROUTES.PLANNER} element={<PlannerScreen />} />
           {/* LOGS */}
@@ -116,7 +139,10 @@ function App() {
         </Route>
       </Routes>
       {/* Once after an update - only here, so it never stacks on onboarding / group / push prompt */}
-      <WhatsNewOverlay releases={whatsNew.releases} onClose={whatsNew.markSeen} />
+      <WhatsNewOverlay
+        releases={whatsNew.releases}
+        onClose={whatsNew.markSeen}
+      />
       {/* <--- GLOBALNY TOASTER ---> */}
       <Toaster
         position="top-center"

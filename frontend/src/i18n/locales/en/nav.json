@@ -13,5 +13,6 @@
   "customizeDescription": "Choose what goes on the bottom bar (up to {max}) and drag the handle to set the order. The rest stays under More. This only applies to this phone.",
   "onBar": "On the bar",
   "inMore": "Under More",
-  "dragHandle": "Reorder {label}"
+  "dragHandle": "Reorder {label}",
+  "dashboard": "Dashboard"
 }

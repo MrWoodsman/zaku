@@ -1,5 +1,6 @@
 export const ROUTES = {
   HOME: "/",
+  DASHBOARD: "/dashboard",
   SHOPPING_LISTS: "/shopping",
   SHOPPING_ALL: "/shopping/all",
   AUTO_LIST: "/auto-list",
