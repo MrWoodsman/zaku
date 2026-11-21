@@ -1,4 +1,5 @@
-import type { LocaleMessages } from "../..";
+// Polish is the source language: its shape defines every key (see i18n/index.ts).
+// The texts live in <module>.json so the i18n Ally editor extension can show and edit them.
 import app from "./app.json";
 import common from "./common.json";
 import deposit from "./deposit.json";
@@ -9,5 +10,4 @@ import recipes from "./recipes.json";
 import settings from "./settings.json";
 import shopping from "./shopping.json";
 
-// The compiler flags any key that is missing here or does not exist in Polish
-export const en: LocaleMessages = { app, common, deposit, errors, nav, planner, recipes, settings, shopping };
+export const en = { app, common, deposit, errors, nav, planner, recipes, settings, shopping };
