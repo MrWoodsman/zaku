@@ -28,7 +28,8 @@ export function DashboardScreen() {
   const todayKey = toDateKey(today);
 
   // The same data and rules as the planner screen
-  const { people, person, setPersonId, dayQuery, dayMeals } = usePlannerDay(todayKey);
+  const { people, person, setPersonId, dayQuery, dayMeals } =
+    usePlannerDay(todayKey);
 
   const listsQuery = useAllShoppingListsQuery();
   const lists = listsQuery.data ?? [];
@@ -61,8 +62,10 @@ export function DashboardScreen() {
           >
             <ShoppingCartIcon className="size-4" />
             <span>
-              <span className="font-medium text-foreground tabular-nums">{toBuy}</span> do
-              kupienia
+              <span className="font-medium text-foreground tabular-nums">
+                {toBuy}
+              </span>{" "}
+              {t("app.dashboard.toBuy")}
             </span>
             <ChevronRightIcon className="size-4 opacity-60" />
           </button>
@@ -77,11 +80,15 @@ export function DashboardScreen() {
         <section>
           <DashboardCardHeader
             icon={CalendarDaysIcon}
-            title="Posiłki na dziś"
-            actionLabel="Plan"
+            title={t("app.dashboard.mealsCardTitle")}
+            actionLabel={t("app.dashboard.mealsCardActionLabel")}
             onAction={() => navigate(ROUTES.PLANNER)}
           >
-            <DashboardPersonPicker people={people} person={person} onSelect={setPersonId} />
+            <DashboardPersonPicker
+              people={people}
+              person={person}
+              onSelect={setPersonId}
+            />
           </DashboardCardHeader>
 
           {dayMeals.length > 0 ? (
@@ -91,12 +98,12 @@ export function DashboardScreen() {
             !dayQuery.isLoading &&
             (mealsFailed ? (
               <EmptyInvite
-                label="Nie udało się wczytać planu - dotknij, aby spróbować ponownie"
+                label={t("app.dashboard.mealsNotLoaded")}
                 onClick={() => dayQuery.refetch()}
               />
             ) : (
               <EmptyInvite
-                label="Nic nie zaplanowano na dziś"
+                label={t("app.dashboard.mealsEmpty")}
                 onClick={() => navigate(ROUTES.PLANNER)}
               />
             ))
@@ -109,52 +116,57 @@ export function DashboardScreen() {
           <section>
             <DashboardCardHeader
               icon={ListChecksIcon}
-              title="Listy zakupów"
-              actionLabel="Wszystkie"
+              title={t("app.dashboard.shopingCardTitle")}
+              actionLabel={t("app.dashboard.shopingCardActionLabel")}
               onAction={() => navigate(ROUTES.SHOPPING_LISTS)}
             />
             {listsFailed ? (
               <EmptyInvite
-                label="Nie udało się wczytać list - dotknij, aby spróbować ponownie"
+                label={t("app.dashboard.shopingCardNotLoaded")}
                 onClick={() => listsQuery.refetch()}
               />
             ) : lists.length === 0 ? (
               <EmptyInvite
-                label="Nie masz jeszcze list zakupów"
+                label={t("app.dashboard.shopingCardEmpty")}
                 onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
               />
             ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-              {lists.slice(0, DASHBOARD_MAX_LISTS).map((list) => (
-                <li key={list.id}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(ROUTES.LIST_DETAIL(list.id))}
-                    className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors active:bg-muted motion-reduce:transition-none"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{list.name}</span>
-                      <span className="block text-xs text-muted-foreground tabular-nums">
-                        {list.itemsIn === 0
-                          ? "Pusta lista"
-                          : `${list.completedCount} z ${list.itemsIn} kupione`}
-                      </span>
-                      {list.itemsIn > 0 && (
-                        <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-secondary">
-                          <span
-                            className="block h-full rounded-full bg-highlight"
-                            style={{
-                              width: `${Math.round((list.completedCount / list.itemsIn) * 100)}%`,
-                            }}
-                          />
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+                {lists.slice(0, DASHBOARD_MAX_LISTS).map((list) => (
+                  <li key={list.id}>
+                    <button
+                      type="button"
+                      onClick={() => navigate(ROUTES.LIST_DETAIL(list.id))}
+                      className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors active:bg-muted motion-reduce:transition-none"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-medium">
+                          {list.name}
                         </span>
-                      )}
-                    </span>
-                    <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground opacity-60" />
-                  </button>
-                </li>
-              ))}
-            </ul>
+                        <span className="block text-xs text-muted-foreground tabular-nums">
+                          {list.itemsIn === 0
+                            ? t("app.dashboard.shopingListEmpty")
+                            : t("app.dashboard.shopingListProgress", {
+                                done: list.completedCount,
+                                total: list.itemsIn,
+                              })}
+                        </span>
+                        {list.itemsIn > 0 && (
+                          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-secondary">
+                            <span
+                              className="block h-full rounded-full bg-highlight"
+                              style={{
+                                width: `${Math.round((list.completedCount / list.itemsIn) * 100)}%`,
+                              }}
+                            />
+                          </span>
+                        )}
+                      </span>
+                      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground opacity-60" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
         )}

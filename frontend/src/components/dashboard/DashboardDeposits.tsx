@@ -43,12 +43,12 @@ export function DashboardDeposits() {
       <section>
         <DashboardCardHeader
           icon={TicketSlashIcon}
-          title="Kupony kaucyjne"
-          actionLabel="Kaucje"
+          title={t("app.dashboard.depositCardEmptyTitle")}
+          actionLabel={t("app.dashboard.depositCardActionLabel")}
           onAction={() => navigate(ROUTES.DEPOSIT_SCREEN)}
         />
         <EmptyInvite
-          label="Nie masz kuponów do wykorzystania"
+          label={t("app.dashboard.depositCardEmpty")}
           onClick={() => navigate(ROUTES.DEPOSIT_SCREEN)}
         />
       </section>
@@ -79,7 +79,7 @@ export function DashboardDeposits() {
         className="-mt-1 flex min-h-11 w-full items-center gap-2 text-left text-sm font-medium text-highlight transition-opacity active:opacity-60 motion-reduce:transition-none"
       >
         <TicketSlashIcon className="size-4" />
-        <span className="flex-1">Kupony do wykorzystania</span>
+        <span className="flex-1">{t("app.dashboard.depositCardTitle")}</span>
         <ChevronRightIcon className="size-4 opacity-70" />
       </button>
 
@@ -128,7 +128,7 @@ export function DashboardDeposits() {
           onClick={() => navigate(ROUTES.DEPOSIT_SCREEN)}
           className="flex min-h-10 w-full items-center gap-1 border-t border-highlight/20 text-sm font-medium text-highlight transition-opacity active:opacity-60 motion-reduce:transition-none"
         >
-          +{more} więcej
+          {t("app.dashboard.depositCardMore", { count: more })}
           <ChevronRightIcon className="size-4 opacity-70" />
         </button>
       )}

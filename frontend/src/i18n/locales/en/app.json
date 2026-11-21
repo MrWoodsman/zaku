@@ -22,6 +22,25 @@
     "helpSharingText": "To shop together with someone, give them exactly the same ID. When they choose \"Join a group\" and enter it on their phone, you will be connected in real time.",
     "helpClose": "Got it, close"
   },
+  "dashboard": {
+    "welcomeTitle": "Good Morning",
+    "toBuy": "to buy",
+    "mealsCardTitle": "Today's Meals",
+    "mealsCardActionLabel": "Planner",
+    "mealsNotLoaded": "Couldn't load the plan - tap to try again",
+    "mealsEmpty": "Nothing planned for today",
+    "shopingCardTitle": "Shopping lists",
+    "shopingCardActionLabel": "All",
+    "shopingCardNotLoaded": "Couldn't load the lists - tap to try again",
+    "shopingCardEmpty": "You don't have any shopping lists yet",
+    "shopingListEmpty": "Empty list",
+    "shopingListProgress": "{done} of {total} bought",
+    "depositCardTitle": "Vouchers to use",
+    "depositCardEmptyTitle": "Deposit vouchers",
+    "depositCardActionLabel": "Deposit",
+    "depositCardEmpty": "You have no vouchers to use",
+    "depositCardMore": "+{count} more"
+  },
   "onboarding": {
     "welcomeTitle": "Welcome!",
     "welcomeDesc": "This is your new shopping list.",

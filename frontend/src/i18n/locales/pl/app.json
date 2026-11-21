@@ -23,7 +23,23 @@
     "helpClose": "Rozumiem, zamknij"
   },
   "dashboard": {
-    "welcomeTitle": "Dzień dobry"
+    "welcomeTitle": "Dzień dobry",
+    "toBuy": "do kupienia",
+    "mealsCardTitle": "Posiłki na dziś",
+    "mealsNotLoaded": "Nie udało się wczytać planu - dotknij, aby spróbować ponownie",
+    "mealsEmpty": "Nic nie zaplanowano na dziś",
+    "shopingCardTitle": "Listy zakupów",
+    "shopingCardActionLabel": "Wszystkie",
+    "shopingCardNotLoaded": "Nie udało się wczytać list - dotknij, aby spróbować ponownie",
+    "shopingCardEmpty": "Nie masz jeszcze list zakupów",
+    "shopingListEmpty": "Pusta lista",
+    "shopingListProgress": "{done} z {total} kupione",
+    "mealsCardActionLabel": "Plan",
+    "depositCardTitle": "Kupony do wykorzystania",
+    "depositCardEmptyTitle": "Kupony kaucyjne",
+    "depositCardActionLabel": "Kaucje",
+    "depositCardEmpty": "Nie masz kuponów do wykorzystania",
+    "depositCardMore": "+{count} więcej"
   },
   "onboarding": {
     "welcomeTitle": "Witaj!",
