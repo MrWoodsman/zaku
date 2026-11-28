@@ -110,15 +110,19 @@
   "underConstruction": "W Trakcie budowy",
   "create": {
     "title": "Utwórz",
-    "more": "Albo utwórz",
+    "product": "Produkt",
     "list": "Lista",
     "deposit": "Kupon",
-    "meal": "Posiłek",
-    "recipe": "Przepis",
-    "productPlaceholder": "Dodaj produkt, np. mleko",
+    "productTitle": "Dodaj produkty",
+    "listTitle": "Nowa lista",
+    "createList": "Utwórz",
+    "productPlaceholder": "Np. mleko",
     "quantity": "Ilość",
     "unit": "Jednostka",
     "justAdded": "Dodane przed chwilą",
-    "noLists": "Żeby dodawać produkty, najpierw utwórz listę"
+    "noLists": "Żeby dodawać produkty, najpierw utwórz listę",
+    "tasksTitle": "Zadania",
+    "soon": "Wkrótce",
+    "tasksDescription": "Dodasz tu też zadania dla domowników, np. „wynieś śmieci” - z przypomnieniem, kto i kiedy."
   }
 }

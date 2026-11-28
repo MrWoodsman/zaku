@@ -1,28 +1,22 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { format } from "date-fns";
 import {
-  CalendarDaysIcon,
-  ChefHatIcon,
+  ChevronLeftIcon,
   ListChecksIcon,
+  ListTodoIcon,
   PlusIcon,
+  ShoppingCartIcon,
   TicketSlashIcon,
   type LucideIcon,
 } from "lucide-react";
-import type { MealSlot, PlannerPerson } from "@shared/types";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { ListAddOverlay } from "@/components/overlay/lists/ListAddOverlay";
 import { DepositAddOverlay } from "@/components/overlay/deposit/depositAddOverlay";
-import { MealAddOverlay } from "@/components/overlay/planner/MealAddOverlay";
 import { UNITS } from "@/components/overlay/items/ItemAddOverlay";
 import { useLanguage } from "@/components/core/LanguageProvider";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
 import { useAddItemMutation } from "@/hooks/useItemMutations";
-import { DASHBOARD_MEAL_ENDS_AT } from "@/config/dashboard";
-import { DEFAULT_SLOTS, MEAL_SLOTS } from "@/config/planner";
-import { ROUTES } from "@/config/routes";
+import { useAddListMutation } from "@/hooks/useListMutations";
 import { displayUnit } from "@/utils/displayUnit";
-import { toDateKey } from "@/utils/plannerDates";
+import { showSuccessToast } from "@/utils/toastHandler";
 import { cn } from "@/lib/utils";
 import type { MessageKey } from "@/i18n";
 
@@ -32,31 +26,26 @@ const LAST_LIST_KEY = "quick-create-list";
 // from screen readers while focus is still inside (same reason as the planner's menu)
 const HANDOFF_MS = 350;
 
-type Target = "list" | "deposit" | "meal";
+// What the sheet is showing: the choice, or the form for one kind
+type Step = "choose" | "product" | "list";
+type Choice = "product" | "list" | "deposit";
 
-const TILES: { id: Target | "recipe"; labelKey: MessageKey; icon: LucideIcon }[] = [
+const CHOICES: { id: Choice; labelKey: MessageKey; icon: LucideIcon }[] = [
+  { id: "product", labelKey: "app.create.product", icon: ShoppingCartIcon },
   { id: "list", labelKey: "app.create.list", icon: ListChecksIcon },
   { id: "deposit", labelKey: "app.create.deposit", icon: TicketSlashIcon },
-  { id: "meal", labelKey: "app.create.meal", icon: CalendarDaysIcon },
-  { id: "recipe", labelKey: "app.create.recipe", icon: ChefHatIcon },
 ];
 
-// The first meal of the day that isn't over yet, for the person's own meals (same rule as the
-// "next meal" tile); after dinner time it's still dinner
-function nextSlot(person: PlannerPerson | null): MealSlot {
-  const hour = new Date().getHours();
-  const slots = person?.slots ?? DEFAULT_SLOTS;
-  return slots.find((slot) => hour < DASHBOARD_MEAL_ENDS_AT[slot]) ?? slots[slots.length - 1];
-}
-
-// "Create" on the dashboard: a "+" in the thumb's reach opens one sheet to add anything. On top,
-// products go straight onto a list, many in a row without closing; below, tiles for the rest,
-// each opening the drawer that already exists for it.
-export function QuickCreate({ person }: { person: PlannerPerson | null }) {
-  const { t, dateLocale } = useLanguage();
-  const navigate = useNavigate();
+// "Create" on the dashboard: a "+" in the thumb's reach opens one sheet. First you pick what to
+// create, then the same sheet asks only for what that needs - a product's name and amount (many
+// in a row, the sheet stays open), a list's name. A voucher has its own scanner, so it opens that.
+export function QuickCreate() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [target, setTarget] = useState<Target | null>(null);
+  const [step, setStep] = useState<Step>("choose");
+  // A list just created here: products go onto it next
+  const [freshListId, setFreshListId] = useState<string | null>(null);
+  const [depositOpen, setDepositOpen] = useState(false);
   const handoff = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
@@ -65,17 +54,30 @@ export function QuickCreate({ person }: { person: PlannerPerson | null }) {
     [],
   );
 
-  const openTile = (id: Target | "recipe") => {
-    setOpen(false);
-    handoff.current = setTimeout(() => {
-      if (id === "recipe") navigate(ROUTES.RECIPES_EDITOR);
-      else setTarget(id);
-    }, HANDOFF_MS);
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    // Every time it opens it starts at the choice
+    if (!next) {
+      setStep("choose");
+      setFreshListId(null);
+    }
   };
 
-  const today = new Date();
-  const slot = nextSlot(person);
-  const slotLabelKey = MEAL_SLOTS.find((s) => s.slot === slot)?.labelKey;
+  const choose = (id: Choice) => {
+    if (id !== "deposit") {
+      setStep(id);
+      return;
+    }
+    changeOpen(false);
+    handoff.current = setTimeout(() => setDepositOpen(true), HANDOFF_MS);
+  };
+
+  const title =
+    step === "product"
+      ? t("app.create.productTitle")
+      : step === "list"
+        ? t("app.create.listTitle")
+        : t("app.create.title");
 
   return (
     <>
@@ -90,63 +92,134 @@ export function QuickCreate({ person }: { person: PlannerPerson | null }) {
         <PlusIcon className="size-6" strokeWidth={2.5} />
       </button>
 
-      <Drawer open={open} onOpenChange={setOpen}>
+      <Drawer open={open} onOpenChange={changeOpen}>
         <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
-          <DrawerHeader className="px-0 text-left">
-            <DrawerTitle className="text-xl">{t("app.create.title")}</DrawerTitle>
+          <DrawerHeader className="relative px-0 text-left">
+            {/* Back on the left of the centred title, like a sheet's nav bar on iOS */}
+            {step !== "choose" && (
+              <button
+                type="button"
+                onClick={() => setStep("choose")}
+                className="absolute top-1/2 left-0 flex h-11 -translate-y-1/2 items-center gap-0.5 rounded-lg pr-2 text-sm text-muted-foreground transition-opacity active:opacity-60 motion-reduce:transition-none"
+              >
+                <ChevronLeftIcon className="size-4" /> {t("app.create.title")}
+              </button>
+            )}
+            <DrawerTitle className="text-xl">{title}</DrawerTitle>
           </DrawerHeader>
 
-          <QuickAddProducts onNewList={() => openTile("list")} />
+          {step === "choose" && (
+            <>
+              <div className="grid grid-cols-3 gap-2">
+                {CHOICES.map(({ id, labelKey, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => choose(id)}
+                    className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl bg-card px-1 text-sm font-medium transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+                  >
+                    <Icon className="size-6 text-muted-foreground" />
+                    {t(labelKey)}
+                  </button>
+                ))}
+              </div>
 
-          <h3 className="px-1 pt-5 pb-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            {t("app.create.more")}
-          </h3>
-          <div className="grid grid-cols-4 gap-2">
-            {TILES.map(({ id, labelKey, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => openTile(id)}
-                className="flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl bg-card px-1 text-xs font-medium transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
-              >
-                <Icon className="size-5 text-muted-foreground" />
-                {t(labelKey)}
-              </button>
-            ))}
-          </div>
+              {/* Coming soon: says what's next, and isn't a button that does nothing */}
+              <div className="mt-3 flex items-center gap-3 rounded-xl bg-card px-4 py-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-highlight/15 text-highlight">
+                  <ListTodoIcon className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 text-sm font-medium">
+                    {t("app.create.tasksTitle")}
+                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                      {t("app.create.soon")}
+                    </span>
+                  </span>
+                  <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+                    {t("app.create.tasksDescription")}
+                  </span>
+                </span>
+              </div>
+            </>
+          )}
+
+          {step === "product" && (
+            <QuickAddProducts preferListId={freshListId} onNewList={() => setStep("list")} />
+          )}
+
+          {step === "list" && (
+            <QuickAddList
+              onCreated={(id) => {
+                setFreshListId(id);
+                setStep("product");
+              }}
+            />
+          )}
         </DrawerContent>
       </Drawer>
 
-      <ListAddOverlay open={target === "list"} onOpenChange={(next) => !next && setTarget(null)} />
-      <DepositAddOverlay
-        open={target === "deposit"}
-        onOpenChange={(next) => !next && setTarget(null)}
-      />
-      {slotLabelKey && (
-        <MealAddOverlay
-          open={target === "meal"}
-          onOpenChange={(next) => !next && setTarget(null)}
-          date={toDateKey(today)}
-          dateLabel={format(today, "EEEE, d MMMM", { locale: dateLocale })}
-          slot={slot}
-          slotLabel={t(slotLabelKey)}
-          person={person}
-        />
-      )}
+      <DepositAddOverlay open={depositOpen} onOpenChange={setDepositOpen} />
     </>
+  );
+}
+
+// A new list by its name. Then straight on to adding products to it - that's what lists are for.
+function QuickAddList({ onCreated }: { onCreated: (listId: string) => void }) {
+  const { t } = useLanguage();
+  const [name, setName] = useState("");
+  const { mutate: addList, isPending } = useAddListMutation();
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = name.trim();
+    if (!trimmed || isPending) return;
+    addList(trimmed, {
+      onSuccess: (data: { list?: { id: string } }) => {
+        showSuccessToast(t("shopping.addList.created", { name: trimmed }));
+        if (data?.list?.id) onCreated(data.list.id);
+      },
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className="flex h-12 items-center gap-2 rounded-xl bg-card pr-1.5 pl-4">
+      <input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder={t("shopping.addList.placeholder")}
+        enterKeyHint="done"
+        className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+      />
+      <button
+        type="submit"
+        disabled={!name.trim() || isPending}
+        className="h-9 shrink-0 rounded-lg bg-highlight px-3 text-sm font-semibold text-highlight-foreground transition-[transform,opacity] duration-160 ease-snappy active:scale-95 disabled:opacity-40 motion-reduce:transition-none motion-reduce:active:scale-100"
+      >
+        {t("app.create.createList")}
+      </button>
+    </form>
   );
 }
 
 // Products onto a list, one after another: type, Enter (or "Add"), the field clears and keeps
 // the keyboard, the sheet stays. What went in shows underneath, so there's no need for a toast
 // per product.
-function QuickAddProducts({ onNewList }: { onNewList: () => void }) {
+function QuickAddProducts({
+  preferListId,
+  onNewList,
+}: {
+  // A list just created in this sheet wins over the remembered one
+  preferListId: string | null;
+  onNewList: () => void;
+}) {
   const { t } = useLanguage();
   const inputRef = useRef<HTMLInputElement>(null);
   const { data: lists = [] } = useAllShoppingListsQuery();
 
-  const [chosenListId, setChosenListId] = useState<string | null>(() =>
-    localStorage.getItem(LAST_LIST_KEY),
+  const [chosenListId, setChosenListId] = useState<string | null>(
+    () => preferListId ?? localStorage.getItem(LAST_LIST_KEY),
   );
   // The remembered list may have been deleted since - then the first one
   const listId = lists.some((list) => list.id === chosenListId)
@@ -215,6 +288,7 @@ function QuickAddProducts({ onNewList }: { onNewList: () => void }) {
             ref={inputRef}
             value={name}
             onChange={(e) => setName(e.target.value)}
+            autoFocus
             placeholder={t("app.create.productPlaceholder")}
             enterKeyHint="send"
             className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"

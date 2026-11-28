@@ -98,8 +98,10 @@ sekcja z etykietą na każdy stan. Stan pokazuje tekst w wierszu (pomarańczowy 
 nie ramka.
 
 **Przycisk „Utwórz”** (`components/dashboard/QuickCreate.tsx`): jedyny pływający przycisk, tylko
-na ekranie głównym, prawy dolny róg nad paskiem. Arkusz: na górze dodawanie produktów seriami
-(nie zamyka się), pod spodem kafelki otwierające istniejące drawery z domyślnymi ustawieniami.
+na ekranie głównym, prawy dolny róg nad paskiem. Arkusz: najpierw wybór (Produkt, Lista,
+Kupon + karta „Zadania - wkrótce”), potem w tym samym arkuszu pole tylko na to, czego wybór
+potrzebuje. Produkty seriami (arkusz się nie zamyka), nowa lista przechodzi od razu do produktów,
+kupon otwiera swój drawer ze skanerem. Wstecz po lewej w linii wyśrodkowanego tytułu.
 
 **Wybór osoby** (planer, ekran główny): szara pigułka (`bg-card`), w kolorze osoby tylko gdy
 jest wybrana. Nigdy pełny pomarańczowy przycisk.
