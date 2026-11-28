@@ -8,6 +8,8 @@ services:
     environment:
       PORT: 3000
       DB_PATH: ./data/database.sqlite
+      # "Today", expired vouchers and the reminder hour use this zone (default Europe/Warsaw)
+      TZ: Europe/Warsaw
     volumes:
       - shopping-data:/app/backend/data
       - shopping-uploads:/app/backend/uploads

@@ -1,6 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const { getVapidKeys } = require("../../services/pushService");
+const { SUPPORTED_LANGUAGES } = require("../../services/notificationText");
 
 // GET /api/v1/push/vapid-public-key -> Frontend needs this to call pushManager.subscribe()
 router.get("/vapid-public-key", async (req, res) => {
@@ -45,6 +46,69 @@ router.delete("/subscribe", async (req, res) => {
     res.status(200).json({ message: "Unsubscribed" });
   } catch (error) {
     req.log.error({ err: error }, "Failed: DELETE /api/v1/push/subscribe");
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
+  }
+});
+
+const DEFAULT_SETTINGS = { listChanges: true, depositReminders: false, locale: "pl" };
+
+const toSettings = (row) =>
+  row
+    ? { listChanges: !!row.list_changes, depositReminders: !!row.deposit_reminders, locale: row.locale }
+    : DEFAULT_SETTINGS;
+
+// GET /api/v1/push/settings -> Which notifications this device (x-device-id) wants
+router.get("/settings", async (req, res) => {
+  const deviceId = req.headers["x-device-id"];
+  if (!deviceId) return res.status(400).json({ message: "Missing deviceId" });
+
+  try {
+    const row = await req.db.get(`SELECT * FROM notification_settings WHERE device_id = ?`, [deviceId]);
+    res.json(toSettings(row));
+  } catch (error) {
+    req.log.error({ err: error }, "Failed: GET /api/v1/push/settings");
+    res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
+  }
+});
+
+// PUT /api/v1/push/settings -> Body: any of { listChanges, depositReminders, locale }.
+// Fields left out keep their current value.
+router.put("/settings", async (req, res) => {
+  const deviceId = req.headers["x-device-id"];
+  if (!deviceId) return res.status(400).json({ message: "Missing deviceId" });
+
+  const { listChanges, depositReminders, locale } = req.body || {};
+  const isOptionalBoolean = (value) => value === undefined || typeof value === "boolean";
+  if (!isOptionalBoolean(listChanges) || !isOptionalBoolean(depositReminders)) {
+    return res.status(400).json({ message: "listChanges i depositReminders muszą być true lub false" });
+  }
+  if (locale !== undefined && !SUPPORTED_LANGUAGES.includes(locale)) {
+    return res.status(400).json({ message: "Nieobsługiwany język" });
+  }
+
+  try {
+    const current = toSettings(
+      await req.db.get(`SELECT * FROM notification_settings WHERE device_id = ?`, [deviceId]),
+    );
+    const next = {
+      listChanges: listChanges ?? current.listChanges,
+      depositReminders: depositReminders ?? current.depositReminders,
+      locale: locale ?? current.locale,
+    };
+
+    await req.db.run(
+      `INSERT INTO notification_settings (device_id, list_changes, deposit_reminders, locale)
+       VALUES (?, ?, ?, ?)
+       ON CONFLICT (device_id)
+       DO UPDATE SET list_changes = excluded.list_changes,
+                     deposit_reminders = excluded.deposit_reminders,
+                     locale = excluded.locale`,
+      [deviceId, next.listChanges ? 1 : 0, next.depositReminders ? 1 : 0, next.locale],
+    );
+
+    res.json(next);
+  } catch (error) {
+    req.log.error({ err: error }, "Failed: PUT /api/v1/push/settings");
     res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
   }
 });

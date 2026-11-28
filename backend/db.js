@@ -90,6 +90,17 @@ async function initDB() {
     )
   `);
 
+  // Which notifications a device wants, and in which language. Kept apart from
+  // push_subscriptions, so the choices survive turning push off and on again.
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS notification_settings (
+      device_id TEXT PRIMARY KEY,
+      list_changes INTEGER NOT NULL DEFAULT 1,
+      deposit_reminders INTEGER NOT NULL DEFAULT 0,
+      locale TEXT NOT NULL DEFAULT 'pl'
+    )
+  `);
+
   // Tracks, per device, when a list was last opened/seen (no user accounts, so
   // "who saw what" is keyed by the client-generated deviceId, not a user id)
   await db.exec(`
@@ -200,6 +211,18 @@ async function initDB() {
   `);
 
   await db.exec(`CREATE INDEX IF NOT EXISTS idx_deposits_group ON deposits (group_id)`);
+
+  // Expiry reminders already sent, one row per voucher and stage (7, 3, 1, 0 days before),
+  // so a server restart or a second run on the same day never sends the same one twice
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS deposit_reminders (
+      deposit_id INTEGER NOT NULL,
+      days_before INTEGER NOT NULL,
+      sent_at DATETIME DEFAULT (datetime('now','localtime')),
+      PRIMARY KEY (deposit_id, days_before),
+      FOREIGN KEY (deposit_id) REFERENCES deposits(id) ON DELETE CASCADE
+    )
+  `);
 
   // Full-quality original of the photo (image_url is the light display version).
   // Added after the table existed, and SQLite has no "ADD COLUMN IF NOT EXISTS".

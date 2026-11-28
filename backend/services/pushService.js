@@ -1,5 +1,6 @@
 const webpush = require("web-push");
 const { logger } = require("../logger");
+const { listChangedText } = require("./notificationText");
 
 // Resolves the VAPID key pair: env vars win (for pinning a known pair across
 // deploys), otherwise a pair generated on first run and persisted in the DB
@@ -44,18 +45,36 @@ async function ensureVapidConfigured(db) {
   vapidConfigured = true;
 }
 
+// Sends one notification to one subscription. A dead subscription (404/410 = permission
+// revoked, app uninstalled...) is removed, so it's not tried again.
+async function sendToSubscription(db, sub, payload) {
+  await ensureVapidConfigured(db);
+  try {
+    await webpush.sendNotification(
+      { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+      JSON.stringify(payload),
+    );
+  } catch (error) {
+    if (error.statusCode === 404 || error.statusCode === 410) {
+      await db.run(`DELETE FROM push_subscriptions WHERE device_id = ?`, [sub.device_id]);
+    } else {
+      logger.error({ err: error, deviceId: sub.device_id, statusCode: error.statusCode }, "Błąd wysyłki push");
+    }
+  }
+}
+
 // Notifies every device subscribed to a group (except the one that triggered
-// the change) that a list has new, unseen items - with a running total so
-// re-notifications ("added 5", then "added 10") show the real count.
+// the change, and those that turned list notifications off) that a list has
+// new, unseen items - with a running total so re-notifications ("added 5",
+// then "added 10") show the real count.
 async function notifyListChanged(db, { groupId, listId, listName, excludeDeviceId }) {
   const subscriptions = await db.all(
-    `SELECT device_id, endpoint, p256dh, auth FROM push_subscriptions
-     WHERE group_id = ? AND device_id != ?`,
+    `SELECT ps.device_id, ps.endpoint, ps.p256dh, ps.auth, ns.locale
+     FROM push_subscriptions ps
+     LEFT JOIN notification_settings ns ON ns.device_id = ps.device_id
+     WHERE ps.group_id = ? AND ps.device_id != ? AND COALESCE(ns.list_changes, 1) = 1`,
     [groupId, excludeDeviceId || ""],
   );
-
-  if (subscriptions.length === 0) return;
-  await ensureVapidConfigured(db);
 
   for (const sub of subscriptions) {
     const { pending } = await db.get(
@@ -68,26 +87,12 @@ async function notifyListChanged(db, { groupId, listId, listName, excludeDeviceI
       [listId, sub.device_id, listId],
     );
 
-    const payload = JSON.stringify({
-      title: `Lista "${listName}"`,
-      body: `Dodano ${pending} nowych produktów`,
+    await sendToSubscription(db, sub, {
+      ...listChangedText(sub.locale, { listName, pending }),
       tag: "list-" + listId,
       renotify: true,
+      url: `/shopping/${listId}`,
     });
-
-    try {
-      await webpush.sendNotification(
-        { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-        payload,
-      );
-    } catch (error) {
-      // 404/410 = subscription is dead (user revoked permission, uninstalled the app, etc.)
-      if (error.statusCode === 404 || error.statusCode === 410) {
-        await db.run(`DELETE FROM push_subscriptions WHERE device_id = ?`, [sub.device_id]);
-      } else {
-        logger.error({ err: error, deviceId: sub.device_id, statusCode: error.statusCode }, "Błąd wysyłki push");
-      }
-    }
   }
 }
 
@@ -114,4 +119,4 @@ function scheduleListChangedNotification(db, params) {
   pendingSends.set(params.listId, { timer, params });
 }
 
-module.exports = { notifyListChanged, scheduleListChangedNotification, getVapidKeys };
+module.exports = { notifyListChanged, scheduleListChangedNotification, getVapidKeys, sendToSubscription };

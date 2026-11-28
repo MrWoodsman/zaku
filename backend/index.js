@@ -1,9 +1,12 @@
+// First, so every date below is in the app's time zone
+const { timeZone } = require("./timezone");
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
 const { initDB } = require("./db");
 const { createApp } = require("./app");
 const { logger } = require("./logger");
+const { startDepositReminders } = require("./services/depositReminderService");
 
 // Crashes still crash (docker/systemd restarts the app), but now leave the stack in the logs
 process.on("uncaughtException", (err) => {
@@ -41,7 +44,9 @@ async function startServer() {
     });
 
     const PORT = process.env.PORT || 3000;
-    app.listen(PORT, () => logger.info(`Serwer działa na http://localhost:${PORT}`));
+    app.listen(PORT, () => logger.info(`Serwer działa na http://localhost:${PORT} (strefa czasowa: ${timeZone})`));
+
+    startDepositReminders(db);
   } catch (error) {
     logger.fatal({ err: error }, "Błąd podczas startu serwera/bazy");
   }

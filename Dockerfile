@@ -28,6 +28,12 @@ WORKDIR /app/backend
 
 ENV NODE_ENV=production
 
+# Time zone database - slim Debian images don't ship it, and without it TZ=Europe/Warsaw
+# silently falls back to UTC for SQLite's date('now','localtime')
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends tzdata \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY --from=backend-deps /app/backend/node_modules ./node_modules
 COPY backend ./
 COPY --from=frontend-build /app/frontend/dist ../frontend/dist
