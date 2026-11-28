@@ -187,3 +187,10 @@ export interface PlannerIngredient {
 export interface GroupSettings {
   currency: string;
 }
+
+// Per device (not per group): which push notifications this phone wants, and their language
+export interface NotificationSettings {
+  listChanges: boolean;
+  depositReminders: boolean;
+  locale: "pl" | "en";
+}

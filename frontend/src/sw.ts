@@ -29,11 +29,27 @@ self.addEventListener("push", (event) => {
       badge: "/192x192.png",
       tag: data.tag,
       renotify: data.renotify ?? false,
+      // Where a tap leads, e.g. /deposit or /shopping/<listId>
+      data: { url: data.url ?? "/" },
     } as NotificationOptions),
   );
 });
 
+// Reuse an open app window if there is one (navigate + focus), otherwise open a new one
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  event.waitUntil(self.clients.openWindow("/"));
+  const url: string = event.notification.data?.url ?? "/";
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const existing = windows[0];
+      if (existing) {
+        await existing.navigate(url).catch(() => undefined);
+        await existing.focus();
+        return;
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
 });

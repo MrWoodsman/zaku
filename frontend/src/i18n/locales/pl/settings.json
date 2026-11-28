@@ -28,12 +28,18 @@
   },
   "notifications": {
     "title": "Powiadomienia",
-    "description": "Dostawaj powiadomienie, gdy ktoś inny doda produkty do wspólnej listy.",
-    "push": "Powiadomienia push",
+    "description": "Działają osobno na każdym urządzeniu - włącz je na telefonie, na którym chcesz je dostawać.",
+    "push": "Powiadomienia na tym urządzeniu",
+    "listChanges": "Nowe produkty na listach",
+    "listChangesHint": "Gdy ktoś inny doda coś do wspólnej listy",
+    "depositReminders": "Kończące się kupony",
+    "depositRemindersHint": "Raz dziennie: tydzień, 3 dni i dzień przed końcem ważności oraz w ostatnim dniu",
+    "turnOnFirst": "Włącz powiadomienia na tym urządzeniu, żeby wybrać, o czym chcesz wiedzieć.",
     "enabled": "Powiadomienia włączone",
     "disabled": "Powiadomienia wyłączone",
     "noPermission": "Brak zgody na powiadomienia w przeglądarce",
-    "blocked": "Zablokowano powiadomienia dla tej strony - żeby je włączyć, zmień to w ustawieniach witryny w przeglądarce."
+    "blocked": "Zablokowano powiadomienia dla tej strony - żeby je włączyć, zmień to w ustawieniach witryny w przeglądarce.",
+    "noServiceWorker": "Ta wersja aplikacji nie ma service workera, więc powiadomienia nie działają. W trybie deweloperskim (npm run dev) to normalne - przetestuj je na zbudowanej wersji."
   },
   "app": {
     "title": "Aplikacja",

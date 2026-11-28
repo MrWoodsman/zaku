@@ -16,6 +16,8 @@
     "vapid": "Nie udało się pobrać klucza VAPID",
     "subscribe": "Nie udało się zapisać subskrypcji powiadomień",
     "unsubscribe": "Nie udało się wyłączyć powiadomień",
+    "notificationSettings": "Nie udało się pobrać ustawień powiadomień",
+    "saveNotificationSettings": "Nie udało się zapisać ustawień powiadomień",
     "addRecipe": "Wystąpił błąd podczas dodawania przepisu",
     "updateRecipe": "Wystąpił błąd podczas aktualizowania przepisu",
     "deleteRecipe": "Wystąpił błąd podczas usuwania przepisu"

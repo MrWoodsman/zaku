@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 interface SettingsRowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: React.ReactNode;
   label: string;
+  // Optional second line under the label, for what the setting actually does
+  description?: string;
   trailing?: React.ReactNode;
   destructive?: boolean;
 }
@@ -20,7 +22,7 @@ interface SettingsRowProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
 // aren't mutually assignable) - a real tsc -b build fails on it even though
 // this repo's `tsc --noEmit` pass didn't catch it.
 export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, SettingsRowProps>(
-  ({ icon, label, trailing, destructive, className, onClick, ...rest }, ref) => {
+  ({ icon, label, description, trailing, destructive, className, onClick, ...rest }, ref) => {
     const content = (
       <>
         {icon && (
@@ -28,13 +30,20 @@ export const SettingsRow = forwardRef<HTMLButtonElement | HTMLDivElement, Settin
             {icon}
           </span>
         )}
-        <span
-          className={cn(
-            "flex-1 text-sm",
-            destructive ? "font-medium text-destructive" : "text-foreground",
+        <span className="min-w-0 flex-1">
+          <span
+            className={cn(
+              "block text-sm",
+              destructive ? "font-medium text-destructive" : "text-foreground",
+            )}
+          >
+            {label}
+          </span>
+          {description && (
+            <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
+              {description}
+            </span>
           )}
-        >
-          {label}
         </span>
         {trailing}
       </>

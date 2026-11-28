@@ -1,5 +1,6 @@
 import { fetchWithGroup } from "./api";
 import { tNow } from "@/i18n";
+import type { NotificationSettings } from "@shared/types";
 
 export const fetchVapidPublicKeyApi = async (): Promise<string> => {
   const response = await fetchWithGroup("/api/v1/push/vapid-public-key");
@@ -29,6 +30,27 @@ export const unsubscribeFromPushApi = async (deviceId: string) => {
   });
 
   if (!response.ok) throw new Error(tNow("errors.api.unsubscribe"));
+
+  return response.json();
+};
+
+export const fetchNotificationSettingsApi = async (): Promise<NotificationSettings> => {
+  const response = await fetchWithGroup("/api/v1/push/settings");
+  if (!response.ok) throw new Error(tNow("errors.api.notificationSettings"));
+
+  return response.json();
+};
+
+export const updateNotificationSettingsApi = async (
+  changes: Partial<NotificationSettings>,
+): Promise<NotificationSettings> => {
+  const response = await fetchWithGroup("/api/v1/push/settings", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(changes),
+  });
+
+  if (!response.ok) throw new Error(tNow("errors.api.saveNotificationSettings"));
 
   return response.json();
 };

@@ -16,6 +16,8 @@
     "vapid": "Couldn't get the notification key",
     "subscribe": "Couldn't save the notification subscription",
     "unsubscribe": "Couldn't turn notifications off",
+    "notificationSettings": "Couldn't load notification settings",
+    "saveNotificationSettings": "Couldn't save notification settings",
     "addRecipe": "Couldn't add the recipe",
     "updateRecipe": "Couldn't update the recipe",
     "deleteRecipe": "Couldn't delete the recipe"

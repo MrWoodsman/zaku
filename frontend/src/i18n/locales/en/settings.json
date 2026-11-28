@@ -28,12 +28,18 @@
   },
   "notifications": {
     "title": "Notifications",
-    "description": "Get a notification when someone else adds items to a shared list.",
-    "push": "Push notifications",
+    "description": "They work separately on each device - turn them on on the phone you want to get them on.",
+    "push": "Notifications on this device",
+    "listChanges": "New items on lists",
+    "listChangesHint": "When someone else adds something to a shared list",
+    "depositReminders": "Expiring vouchers",
+    "depositRemindersHint": "Once a day: a week, 3 days and 1 day before they expire, and on the last day",
+    "turnOnFirst": "Turn on notifications on this device to choose what you want to hear about.",
     "enabled": "Notifications turned on",
     "disabled": "Notifications turned off",
     "noPermission": "Notifications are not allowed in the browser",
-    "blocked": "Notifications are blocked for this site - to turn them on, change it in the site settings of your browser."
+    "blocked": "Notifications are blocked for this site - to turn them on, change it in the site settings of your browser.",
+    "noServiceWorker": "This version of the app has no service worker, so notifications can't work. That's normal in development mode (npm run dev) - test them on a built version."
   },
   "app": {
     "title": "App",
