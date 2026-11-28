@@ -1,34 +1,70 @@
 {
   "title": "Ustawienia",
   "madeBy": "Zaku — stworzone przez MrWoodsman",
+  "me": {
+    "inGroup": "Grupa {group} · ten telefon",
+    "pickHint": "Wybierz siebie z domowników - planer i historia będą wiedzieć, że to ty."
+  },
+  "device": {
+    "title": "Ten telefon",
+    "description": "Widzisz tylko ty - na innych telefonach może być inaczej."
+  },
   "group": {
     "title": "Grupa",
-    "description": "Podaj ten kod osobie, z którą chcesz współdzielić listy zakupów.",
-    "id": "ID Grupy",
-    "copied": "Skopiowano kod do schowka!",
+    "description": "Zmiany widzą wszyscy w grupie.",
+    "code": "Kod grupy",
+    "codeHint": "Podaj go osobie, z którą chcesz współdzielić listy.",
+    "copied": "Skopiowano kod grupy",
     "leave": "Opuść grupę"
   },
+  "members": {
+    "title": "Domownicy",
+    "description": "Wszyscy w grupie - z aplikacją i bez niej, np. dzieci czy goście. To te same osoby co w planerze.",
+    "whoAreYou": "Kim jesteś?",
+    "whoAreYouDescription": "Wybierz siebie, żeby planer od razu pokazywał twoje posiłki. Zmienisz to w każdej chwili w Ustawieniach.",
+    "newMeDescription": "Wpisz swoje imię i wybierz kolor - tak będą cię widzieć inni w grupie.",
+    "addMe": "To ktoś nowy - dodaj mnie",
+    "skip": "Pomiń",
+    "notMe": "Nie jestem nikim z listy",
+    "youAre": "Ten telefon to teraz {name}",
+    "thisPhone": "Ten telefon",
+    "noPhone": "Bez telefonu",
+    "phones": {
+      "one": "{count} telefon",
+      "few": "{count} telefony",
+      "many": "{count} telefonów",
+      "other": "{count} telefonu"
+    },
+    "you": "to ty",
+    "add": "Dodaj domownika",
+    "newTitle": "Nowy domownik",
+    "newDescription": "Też ktoś bez telefonu, np. dziecko - będzie widoczny w planerze.",
+    "editTitle": "Edytuj domownika",
+    "editDescription": "Zmiana jest widoczna dla całej grupy.",
+    "loadFailedTitle": "Nie udało się wczytać domowników",
+    "loadFailedDescription": "Sprawdź połączenie i spróbuj ponownie.",
+    "errors": {
+      "load": "Nie udało się pobrać domowników",
+      "setMe": "Nie udało się zapisać, kim jesteś"
+    }
+  },
   "currency": {
-    "title": "Waluta",
-    "description": "Waluta kuponów i innych kwot. Dotyczy całej grupy. Zmiana nie przelicza kwot, zmienia tylko ich oznaczenie.",
-    "label": "Waluta grupy",
+    "label": "Waluta",
+    "hint": "Zmienia tylko oznaczenie, kwoty się nie przeliczają",
     "changed": "Zmieniono walutę grupy na {currency}"
   },
   "appearance": {
-    "title": "Wygląd",
-    "description": "Wybierz preferowany motyw interfejsu.",
+    "label": "Wygląd",
     "light": "Jasny",
     "dark": "Ciemny",
-    "system": "System"
+    "system": "Systemowy"
   },
   "language": {
-    "title": "Język",
-    "description": "Wybierz język interfejsu aplikacji.",
-    "label": "Język interfejsu"
+    "label": "Język"
   },
   "notifications": {
     "title": "Powiadomienia",
-    "description": "Działają osobno na każdym urządzeniu - włącz je na telefonie, na którym chcesz je dostawać.",
+    "description": "Tylko na tym telefonie - na każdym włączasz je osobno.",
     "push": "Powiadomienia na tym urządzeniu",
     "listChanges": "Nowe produkty na listach",
     "listChangesHint": "Gdy ktoś inny doda coś do wspólnej listy",

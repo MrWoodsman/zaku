@@ -10,6 +10,7 @@ import {
 } from "@/api/planner";
 import { showErrorToast } from "@/utils/toastHandler";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { membersKey } from "@/hooks/useMembers";
 
 // groupId is part of every key, so switching groups doesn't show the old group's plan
 const groupKey = () => localStorage.getItem("groupId");
@@ -30,7 +31,10 @@ export const useAddPlannerPersonMutation = () => {
 
   return useMutation({
     mutationFn: addPlannerPersonApi,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: peopleKey() }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: peopleKey() });
+      queryClient.invalidateQueries({ queryKey: membersKey() });
+    },
     onError: showErrorToast,
   });
 };
@@ -40,7 +44,10 @@ export const useUpdatePlannerPersonMutation = () => {
 
   return useMutation({
     mutationFn: updatePlannerPersonApi,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: peopleKey() }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: peopleKey() });
+      queryClient.invalidateQueries({ queryKey: membersKey() });
+    },
     onError: showErrorToast,
   });
 };
@@ -54,6 +61,7 @@ export const useDeletePlannerPersonMutation = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: peopleKey() });
       queryClient.invalidateQueries({ queryKey: mealsKey() });
+      queryClient.invalidateQueries({ queryKey: membersKey() });
     },
     onError: showErrorToast,
   });

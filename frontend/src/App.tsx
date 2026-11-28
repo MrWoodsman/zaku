@@ -13,6 +13,7 @@ import { useWhatsNew } from "./hooks/useWhatsNew";
 import { OnBoardingOverlay } from "./components/overlay/OnBoardingOverlay";
 import { NotificationPromptOverlay } from "./components/overlay/NotificationPromptOverlay";
 import { WhatsNewOverlay } from "./components/overlay/WhatsNewOverlay";
+import { WhoAreYouPrompt } from "./components/members/WhoAreYouPrompt";
 import { AppLayout } from "./components/layout/AppLayout";
 
 // SCREENS
@@ -20,6 +21,7 @@ import { ShoppingListsScreen } from "./pages/ShoppingListsScreen";
 import { HomeScreen } from "./pages/HomeScreen";
 import { ShoppingScreen } from "./pages/ShoppingScreen";
 import { SettingsScreen } from "./pages/SettingsScreen";
+import { MembersScreen } from "./pages/MembersScreen";
 import { RecipesScreen } from "./pages/RecipesScreen";
 import { AutoListScreen } from "./pages/AutoListScreen";
 import { ShoppingAllScreen } from "./pages/ShoppingAllScreen";
@@ -136,8 +138,15 @@ function App() {
             path={ROUTES.SETTINGS}
             element={<SettingsScreen groupId={groupId} onLeave={leaveGroup} />}
           />
+          <Route path={ROUTES.SETTINGS_MEMBERS} element={<MembersScreen />} />
         </Route>
       </Routes>
+      {/* "Who are you?" once per group - after "what's new", never on top of it */}
+      <WhoAreYouPrompt
+        key={groupId}
+        groupId={groupId}
+        blocked={whatsNew.releases.length > 0}
+      />
       {/* Once after an update - only here, so it never stacks on onboarding / group / push prompt */}
       <WhatsNewOverlay
         releases={whatsNew.releases}

@@ -161,9 +161,24 @@ interface PersonFormProps {
   onBack: () => void;
   onSaved: (person: PlannerPerson) => void;
   onDeleted: (id: string) => void;
+  // Settings reuses the form for group members: its own heading, and the planner's
+  // "meals of the day" can stay out of the way
+  title?: string;
+  description?: string;
+  showSlots?: boolean;
 }
 
-function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFormProps) {
+// Add a person (editing === null) or change / delete `editing`. Also used for group members.
+export function PersonForm({
+  editing,
+  canGoBack,
+  onBack,
+  onSaved,
+  onDeleted,
+  title,
+  description,
+  showSlots = true,
+}: PersonFormProps) {
   const { t } = useLanguage();
   const [name, setName] = useState(editing?.name ?? "");
   const [color, setColor] = useState<string>(editing?.color ?? PERSON_COLORS[0]);
@@ -190,11 +205,12 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
   return (
     <>
       <DrawerHeader className="px-0 text-left">
-        <DrawerTitle>{editing ? t("planner.person.editTitle") : t("planner.person.newTitle")}</DrawerTitle>
+        <DrawerTitle>
+          {title ?? (editing ? t("planner.person.editTitle") : t("planner.person.newTitle"))}
+        </DrawerTitle>
         <DrawerDescription>
-          {editing
-            ? t("planner.person.editDescription")
-            : t("planner.person.newDescription")}
+          {description ??
+            (editing ? t("planner.person.editDescription") : t("planner.person.newDescription"))}
         </DrawerDescription>
       </DrawerHeader>
 
@@ -255,10 +271,12 @@ function PersonForm({ editing, canGoBack, onBack, onSaved, onDeleted }: PersonFo
           </label>
         </div>
 
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-muted-foreground">{t("planner.person.mealsOfDay")}</p>
-          <SlotToggles value={slots} onChange={setSlots} />
-        </div>
+        {showSlots && (
+          <div className="space-y-2">
+            <p className="text-xs font-medium text-muted-foreground">{t("planner.person.mealsOfDay")}</p>
+            <SlotToggles value={slots} onChange={setSlots} />
+          </div>
+        )}
 
         <div className="flex gap-2 pt-2">
           {canGoBack && (

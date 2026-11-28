@@ -62,7 +62,7 @@ export const NAV_TABS: NavTab[] = [
     labelKey: "nav.settings",
     to: ROUTES.SETTINGS,
     icon: Settings,
-    isActive: (path) => path === ROUTES.SETTINGS,
+    isActive: (path) => path.startsWith(ROUTES.SETTINGS),
   },
 ];
 

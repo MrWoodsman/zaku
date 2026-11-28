@@ -1,34 +1,68 @@
 {
   "title": "Settings",
   "madeBy": "Zaku — made by MrWoodsman",
+  "me": {
+    "inGroup": "Group {group} · this phone",
+    "pickHint": "Pick yourself from the members - the planner and history will know it's you."
+  },
+  "device": {
+    "title": "This phone",
+    "description": "Only you see these - other phones can be set differently."
+  },
   "group": {
     "title": "Group",
-    "description": "Share this code with the people you want to share your shopping lists with.",
-    "id": "Group ID",
-    "copied": "Code copied to clipboard!",
+    "description": "Everyone in the group sees these changes.",
+    "code": "Group code",
+    "codeHint": "Give it to someone you want to share lists with.",
+    "copied": "Group code copied",
     "leave": "Leave group"
   },
+  "members": {
+    "title": "Members",
+    "description": "Everyone in the group - with the app or without it, like kids or guests. The same people as in the planner.",
+    "whoAreYou": "Who are you?",
+    "whoAreYouDescription": "Pick yourself so the planner shows your meals right away. You can change it any time in Settings.",
+    "newMeDescription": "Enter your name and pick a color - that's how others in the group will see you.",
+    "addMe": "I'm someone new - add me",
+    "skip": "Skip",
+    "notMe": "I'm not anyone on the list",
+    "youAre": "This phone is now {name}",
+    "thisPhone": "This phone",
+    "noPhone": "No phone",
+    "phones": {
+      "one": "{count} phone",
+      "other": "{count} phones"
+    },
+    "you": "you",
+    "add": "Add member",
+    "newTitle": "New member",
+    "newDescription": "Can be someone without a phone, like a child - they'll show up in the planner.",
+    "editTitle": "Edit member",
+    "editDescription": "Everyone in the group sees this change.",
+    "loadFailedTitle": "Couldn't load members",
+    "loadFailedDescription": "Check your connection and try again.",
+    "errors": {
+      "load": "Couldn't load members",
+      "setMe": "Couldn't save who you are"
+    }
+  },
   "currency": {
-    "title": "Currency",
-    "description": "The currency of vouchers and other amounts. Applies to the whole group. Changing it does not convert amounts, it only changes their label.",
-    "label": "Group currency",
+    "label": "Currency",
+    "hint": "Only changes the label, amounts aren't converted",
     "changed": "Group currency changed to {currency}"
   },
   "appearance": {
-    "title": "Appearance",
-    "description": "Choose your preferred interface theme.",
+    "label": "Appearance",
     "light": "Light",
     "dark": "Dark",
     "system": "System"
   },
   "language": {
-    "title": "Language",
-    "description": "Choose the language of the app.",
-    "label": "Interface language"
+    "label": "Language"
   },
   "notifications": {
     "title": "Notifications",
-    "description": "They work separately on each device - turn them on on the phone you want to get them on.",
+    "description": "Only on this phone - turn them on separately on each one.",
     "push": "Notifications on this device",
     "listChanges": "New items on lists",
     "listChangesHint": "When someone else adds something to a shared list",

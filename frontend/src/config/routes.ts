@@ -13,6 +13,7 @@ export const ROUTES = {
   DEPOSIT_SCREEN: "/deposit",
   PLANNER: "/planner",
   SETTINGS: "/settings",
+  SETTINGS_MEMBERS: "/settings/members",
 
   // SCIEZKI DYNAMICZNE
   LIST_DETAIL: (id: string) => `/shopping/${id}`,

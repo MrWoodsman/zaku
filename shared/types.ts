@@ -146,6 +146,12 @@ export interface PlannerPerson {
   slots: MealSlot[]; // the meals of the day this person wants to see, in day order
 }
 
+// A group member is a planner person, plus which devices say "this is me"
+export interface Member extends PlannerPerson {
+  deviceCount: number;
+  isMe: boolean; // this device is linked to this member
+}
+
 // slots not sent on update = unchanged; on create = the default three
 export interface PlannerPersonPayload {
   name: string;

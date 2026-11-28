@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Bell, BellOff, ListChecks, Loader2Icon, TicketSlash } from "lucide-react";
+import { Bell, BellOff, ListChecks, Loader2Icon, Smartphone, TicketSlash } from "lucide-react";
 import { SettingsSection } from "./SettingsSection";
 import { SettingsRow } from "./SettingsRow";
 import { Switch } from "@/components/ui/switch";
@@ -77,6 +77,7 @@ export function NotificationsSection() {
 
   return (
     <SettingsSection
+      icon={Smartphone}
       title={t("settings.notifications.title")}
       description={t("settings.notifications.description")}
     >
