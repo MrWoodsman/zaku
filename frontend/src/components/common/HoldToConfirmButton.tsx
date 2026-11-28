@@ -267,7 +267,7 @@ export function HoldToConfirmButton({
           <>
             {state === "holding" && holdingLabel ? holdingLabel : children}
             {state === "holding" && showCountdown && (
-              <span className={cn("min-w-10 font-mono tabular-nums opacity-80", isRow ? "ml-auto text-right" : "text-left")}>
+              <span className={cn("min-w-10 tabular-nums opacity-80", isRow ? "ml-auto text-right" : "text-left")}>
                 {countdown}
               </span>
             )}

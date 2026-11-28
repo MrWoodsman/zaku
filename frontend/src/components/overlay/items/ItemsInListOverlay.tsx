@@ -82,8 +82,9 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
       try {
         document.execCommand("copy");
         onSuccessAction(t("shopping.listOptions.copied"));
-      } catch (error) {
-        showErrorToast(error instanceof Error ? error : t("shopping.listOptions.copyFailed"));
+      } catch {
+        // The browser's own message isn't for people - say it in the app's words
+        showErrorToast(t("shopping.listOptions.copyFailed"));
       } finally {
         textArea.remove();
         setIsOpen(false);
@@ -142,7 +143,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               }
               disabled={resetAllMutation.isPending || isNothingBought}
             >
-              <RotateCcw className="mr-3 size-5 text-primary" />
+              <RotateCcw className="mr-3 size-5 text-muted-foreground" />
               {t("shopping.listOptions.unmarkAll")}
             </HoldToConfirmButton>
 
@@ -152,17 +153,19 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               onClick={handleCopyList}
               disabled={isListEmpty}
             >
-              <Copy className="mr-3 size-5 text-foreground/70" />
+              <Copy className="mr-3 size-5 text-muted-foreground" />
               {t("shopping.listOptions.copy")}
             </Button>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <h3 className="text-[11px] font-bold tracking-widest text-destructive uppercase px-2">
+          {/* Deleting: the same card as above, red only in the words and icons. Each row says how
+              many products it removes, so it's clear before the hold starts. */}
+          <div className="flex flex-col">
+            <h3 className="px-1 pb-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
               {t("shopping.listOptions.deletingData")}
             </h3>
 
-            <div className="bg-destructive/10 rounded-xl overflow-hidden flex flex-col border border-destructive/20">
+            <div className="flex flex-col overflow-hidden rounded-xl bg-card">
               {/* Can't be undone in the app -> long, red hold */}
               <HoldToConfirmButton
                 variant="ghost"
@@ -170,7 +173,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
                 layout="row"
                 duration="delete"
                 hint={t("shopping.listOptions.holdDeleteBought")}
-                className="justify-start h-13 rounded-none border-b border-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive font-medium"
+                className="justify-start h-13 rounded-none border-b border-border/60 font-medium text-destructive hover:bg-destructive/10 hover:text-destructive"
                 onConfirm={() =>
                   deleteCompletedMutation.mutate(undefined, {
                     onSuccess: () => onSuccessAction(t("shopping.listOptions.deletedBought")),
@@ -180,6 +183,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               >
                 <Trash2 className="mr-3 size-5" />
                 {t("shopping.listOptions.deleteBought")}
+                <span className="ml-1.5 font-normal text-destructive/70 tabular-nums">· {completedItems}</span>
               </HoldToConfirmButton>
 
               <HoldToConfirmButton
@@ -188,7 +192,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
                 layout="row"
                 duration="delete"
                 hint={t("shopping.listOptions.holdDeleteAll")}
-                className="justify-start h-13 rounded-none text-destructive hover:bg-destructive/20 hover:text-destructive font-medium"
+                className="justify-start h-13 rounded-none font-medium text-destructive hover:bg-destructive/10 hover:text-destructive"
                 onConfirm={() =>
                   deleteAllMutation.mutate(undefined, {
                     onSuccess: () => onSuccessAction(t("shopping.listOptions.deletedAll")),
@@ -198,6 +202,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               >
                 <Trash className="mr-3 size-5" />
                 {t("shopping.listOptions.deleteAll")}
+                <span className="ml-1.5 font-normal text-destructive/70 tabular-nums">· {totalItems}</span>
               </HoldToConfirmButton>
             </div>
           </div>
