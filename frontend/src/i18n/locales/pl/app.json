@@ -107,5 +107,18 @@
     "description": "Wszystko, co zmieniło się w aplikacji",
     "latest": "Najnowsza"
   },
-  "underConstruction": "W Trakcie budowy"
+  "underConstruction": "W Trakcie budowy",
+  "create": {
+    "title": "Utwórz",
+    "more": "Albo utwórz",
+    "list": "Lista",
+    "deposit": "Kupon",
+    "meal": "Posiłek",
+    "recipe": "Przepis",
+    "productPlaceholder": "Dodaj produkt, np. mleko",
+    "quantity": "Ilość",
+    "unit": "Jednostka",
+    "justAdded": "Dodane przed chwilą",
+    "noLists": "Żeby dodawać produkty, najpierw utwórz listę"
+  }
 }

@@ -14,14 +14,19 @@ import { useLanguage } from "@/components/core/LanguageProvider";
 
 
 interface ListAddOverlayProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  // Optional: open it from elsewhere (the dashboard's "Create" sheet) instead of a trigger
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function ListAddOverlay({ children }: ListAddOverlayProps) {
+export function ListAddOverlay({ children, open, onOpenChange }: ListAddOverlayProps) {
   const { t } = useLanguage();
   const addListMutation = useAddListMutation();
   const [newListName, setNewListName] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const isOpen = open ?? internalOpen;
+  const setIsOpen = onOpenChange ?? setInternalOpen;
 
   const handleCreate = () => {
     const trimmedName = newListName.trim();
@@ -38,7 +43,7 @@ export function ListAddOverlay({ children }: ListAddOverlayProps) {
 
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
+      {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">

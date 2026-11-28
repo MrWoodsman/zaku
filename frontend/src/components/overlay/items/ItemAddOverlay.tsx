@@ -19,7 +19,7 @@ interface ItemAddOverlayProps {
   listId: string;
 }
 
-const UNITS = ["szt.", "kg", "g", "l", "ml", "opak."];
+export const UNITS = ["szt.", "kg", "g", "l", "ml", "opak."];
 
 export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
   const { t } = useLanguage();

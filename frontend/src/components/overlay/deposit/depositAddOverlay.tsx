@@ -32,15 +32,20 @@ import { useCurrency } from "@/hooks/useGroupSettings";
 
 
 
-interface ListAddOverlayProps {
-  children: React.ReactNode;
+interface DepositAddOverlayProps {
+  children?: React.ReactNode;
+  // Optional: open it from elsewhere (the dashboard's "Create" sheet) instead of a trigger
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function DepositAddOverlay({ children }: ListAddOverlayProps) {
+export function DepositAddOverlay({ children, open, onOpenChange }: DepositAddOverlayProps) {
   const { t, locale } = useLanguage();
   const currency = useCurrency();
   // OTWARCIE / ZAMKNIECIE
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [internalOpen, setInternalOpen] = useState<boolean>(false);
+  const isOpen = open ?? internalOpen;
+  const setIsOpen = onOpenChange ?? setInternalOpen;
   // DANE DEPOZYTU
   const [depositImage, setDepositImage] = useState<File | null>(null);
   const [depositNumber, setDepositNumber] = useState<string>("");
@@ -125,7 +130,7 @@ export function DepositAddOverlay({ children }: ListAddOverlayProps) {
 
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
+      {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
