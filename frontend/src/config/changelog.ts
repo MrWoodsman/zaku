@@ -16,6 +16,11 @@ export const CHANGELOG: Release[] = [
       "Waluta grupy - wybierasz ją w Ustawieniach (np. złoty, euro, funt) i dotyczy wszystkich w grupie, np. kuponów kaucji. Zmiana nie przelicza kwot, zmienia tylko ich oznaczenie",
       "W „Dostosuj pasek” ustawisz kolejność zakładek - łapiesz uchwyt i przeciągasz w górę lub w dół",
       "Lista sklepów jest ułożona według alfabetu wybranego języka, więc „Żabka” nie ląduje już na końcu",
+      "Przypomnienia o kończących się kuponach kaucji - raz dziennie o 9:00: tydzień, 3 dni i dzień przed końcem ważności oraz w ostatnim dniu. Włączasz je w Ustawieniach, osobno na każdym telefonie",
+      "Nowa sekcja Powiadomienia w Ustawieniach - osobno włączysz powiadomienia o nowych produktach na listach i przypomnienia o kuponach",
+      "Kliknięcie w powiadomienie otwiera od razu właściwe miejsce: listę, do której coś dodano, albo ekran kaucji",
+      "Powiadomienia o listach mają poprawną polską odmianę, np. „Dodano 2 nowe produkty”",
+      "„Dzisiaj” i wygasłe kupony liczą się zawsze według czasu polskiego, niezależnie od ustawień serwera",
     ],
   },
   */
