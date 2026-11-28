@@ -2,11 +2,8 @@ const express = require("express");
 const { randomUUID } = require("crypto");
 const router = express.Router();
 const { readServings } = require("../../services/servings");
+const { SLOTS, parseSlots } = require("../../services/plannerSlots");
 
-// In the order they happen during the day
-const SLOTS = ["breakfast", "second_breakfast", "lunch", "snack", "dinner"];
-// What a person sees until they pick their own
-const DEFAULT_SLOTS = ["breakfast", "lunch", "dinner"];
 const COLOR_RE = /^#[0-9a-f]{6}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_NAME = 40;
@@ -20,12 +17,6 @@ const readRange = (query) => {
 };
 
 // --- PEOPLE -----------------------------------------------------------------
-
-// Slots come back always sorted by the time of day and never empty
-const parseSlots = (stored) => {
-  const slots = SLOTS.filter((slot) => (stored || "").split(",").includes(slot));
-  return slots.length > 0 ? slots : DEFAULT_SLOTS;
-};
 
 // Body "slots": undefined = not sent; otherwise a non-empty array of known slots.
 // Returns { slots: string | undefined } (stored form) or { error } (a ready { code, message } body).

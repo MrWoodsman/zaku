@@ -256,6 +256,20 @@ async function initDB() {
     )
   `);
 
+  // Which member (planner person) this device belongs to, per group - the "who are you" answer.
+  // Several devices can be one member (phone + tablet); a member without a device is fine too
+  // (kids, guests). Deleting the member unlinks its devices, which then ask again.
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS device_members (
+      device_id TEXT NOT NULL,
+      group_id TEXT NOT NULL,
+      person_id TEXT NOT NULL,
+      PRIMARY KEY (device_id, group_id),
+      FOREIGN KEY (group_id) REFERENCES groups(id),
+      FOREIGN KEY (person_id) REFERENCES planner_people(id) ON DELETE CASCADE
+    )
+  `);
+
   // Planned meals. person_id NULL = shared (for everyone). recipe_id NULL = a plain note
   // ("pizza na mieście") - title always holds the text, so a meal survives its recipe
   // being deleted.
