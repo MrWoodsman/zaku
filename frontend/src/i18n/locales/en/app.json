@@ -102,15 +102,19 @@
   "underConstruction": "Under construction",
   "create": {
     "title": "Create",
-    "more": "Or create",
+    "product": "Product",
     "list": "List",
     "deposit": "Voucher",
-    "meal": "Meal",
-    "recipe": "Recipe",
-    "productPlaceholder": "Add a product, e.g. milk",
+    "productTitle": "Add products",
+    "listTitle": "New list",
+    "createList": "Create",
+    "productPlaceholder": "E.g. milk",
     "quantity": "Quantity",
     "unit": "Unit",
     "justAdded": "Just added",
-    "noLists": "To add products, create a list first"
+    "noLists": "To add products, create a list first",
+    "tasksTitle": "Tasks",
+    "soon": "Soon",
+    "tasksDescription": "You'll also add tasks for your household here, like “take out the trash” - with who and when."
   }
 }

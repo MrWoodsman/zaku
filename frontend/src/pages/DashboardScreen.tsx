@@ -201,7 +201,7 @@ export function DashboardScreen() {
       </div>
 
       {/* Outside the scrolling area, so it stays put */}
-      <QuickCreate person={person} />
+      <QuickCreate />
     </>
   );
 }
