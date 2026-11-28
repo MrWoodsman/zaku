@@ -101,7 +101,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
             <h2 className="text-2xl font-semibold tracking-tight">
               {isCreate ? t("app.home.createTitle") : t("app.home.joinTitle")}
             </h2>
-            <p className="text-sm text-neutral-400">
+            <p className="text-sm text-muted-foreground">
               {isCreate ? t("app.home.createDescription") : t("app.home.joinDescription")}
             </p>
           </div>
@@ -109,7 +109,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
           <div
             role="tablist"
             aria-label={t("app.home.chooseAction")}
-            className="grid grid-cols-2 gap-1 rounded-xl bg-bacground-tone/50 p-1"
+            className="grid grid-cols-2 gap-1 rounded-xl bg-card p-1"
           >
             {(["join", "create"] as const).map((m) => (
               <button
@@ -119,8 +119,8 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                 aria-selected={mode === m}
                 onClick={() => changeMode(m)}
                 className={cn(
-                  "h-11 rounded-lg text-sm font-medium transition-all active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
-                  mode === m ? "bg-background text-primary shadow-sm" : "text-primary/60",
+                  "h-11 rounded-lg text-sm font-medium transition-[transform,background-color,color] duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
+                  mode === m ? "bg-secondary text-foreground shadow-sm" : "text-muted-foreground",
                 )}
               >
                 {m === "join" ? t("app.home.joinTab") : t("app.home.createTab")}
@@ -130,7 +130,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
 
           {!isCreate && recentGroups.length > 0 && (
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center gap-2 text-xs text-primary font-medium uppercase tracking-wider">
+              <div className="flex items-center gap-2 px-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                 <Clock size={14} />
                 <span>{t("app.home.recent")}</span>
               </div>
@@ -140,7 +140,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                     key={recentId}
                     disabled={pending}
                     onClick={() => submit(recentId, "join")}
-                    className="min-h-11 px-4 py-2 bg-bacground-tone/50 hover:bg-bacground-tone/25 active:scale-95 text-primary rounded-full text-sm font-medium transition-all motion-reduce:transition-none motion-reduce:active:scale-100 border border-bacground-tone"
+                    className="min-h-11 rounded-full bg-card px-4 py-2 text-sm font-medium tabular-nums transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     {recentId}
                   </button>
@@ -153,7 +153,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
             <div className="relative">
               <Input
                 placeholder={t("app.home.placeholder", { hint: randomHint })}
-                className={cn("h-12 text-lg uppercase", isCreate && "pr-28")}
+                className={cn("h-12 rounded-xl border-0 bg-card text-lg uppercase dark:bg-card", isCreate && "pr-28")}
                 aria-invalid={error ? true : undefined}
                 value={groupId}
                 onChange={(e) => {
@@ -168,7 +168,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                 <button
                   type="button"
                   onClick={handleAddSuffix}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium bg-bacground-tone/80 text-primary hover:text-primary/75 hover:bg-background/50 active:scale-95 rounded-md transition-all motion-reduce:transition-none motion-reduce:active:scale-100 border border-foreground/15"
+                  className="absolute top-1/2 right-1.5 flex h-9 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-secondary px-3 text-xs font-medium transition-transform duration-160 ease-snappy after:absolute after:-inset-1 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
                 >
                   <Dices size={14} />
                   {t("app.home.randomize")}
@@ -187,7 +187,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
                 <button
                   type="button"
                   onClick={() => setShowHelp(true)}
-                  className="text-[11px] text-primary/75 hover:text-primary/50 active:opacity-60 transition-colors flex items-center gap-1.5 cursor-pointer min-h-11 py-1"
+                  className="flex min-h-11 cursor-pointer items-center gap-1.5 py-1 text-xs text-muted-foreground transition-opacity active:opacity-60 motion-reduce:transition-none"
                 >
                   <Info size={12} />
                   <span>{t("app.home.helpLink")}</span>
@@ -197,8 +197,9 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
           </div>
 
           <Button
+            variant="raised"
             size="lg"
-            className="w-full h-12"
+            className="w-full h-12 text-base font-semibold"
             disabled={groupId.trim().length === 0 || pending}
             onClick={() => submit(groupId, mode)}
           >
@@ -223,33 +224,33 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
 
       {/* Sam panel wyjeżdżający z dołu */}
       <div
-        className={`fixed bottom-0 left-0 right-0 z-50 bg-background border-t border-background/75 rounded-t-3xl p-6 pb-[max(32px,var(--safe-bottom))] transition-transform duration-300 ease-out motion-reduce:transition-none shadow-[0_-10px_40px_rgba(0,0,0,0.5)] ${
+        className={`fixed bottom-0 left-0 right-0 z-50 bg-background rounded-t-2xl p-6 pb-[max(32px,var(--safe-bottom))] transition-transform duration-300 ease-out motion-reduce:transition-none shadow-[0_-10px_40px_rgba(0,0,0,0.5)] ${
           showHelp ? "translate-y-0" : "translate-y-full"
         }`}
       >
         {/* Mały "uchwyt" na górze szuflady (częsty motyw w iOS/Android) */}
-        <div className="w-12 h-1.5 bg-bacground-tone rounded-full mx-auto mb-6" />
+        <div className="mx-auto mb-6 h-1.5 w-12 rounded-full bg-muted-foreground/30" />
 
-        <h3 className="text-xl font-semibold text-primary mb-4 flex items-center gap-2">
-          <Info size={20} className="text-primary/75" />
+        <h3 className="mb-4 flex items-center gap-2 text-xl font-semibold">
+          <Info size={20} className="text-muted-foreground" />
           {t("app.home.helpTitle")}
         </h3>
 
         <div className="space-y-4">
           <div>
-            <h4 className="text-sm font-medium text-primary/85 mb-1">
+            <h4 className="mb-1 text-sm font-medium">
               {t("app.home.helpSecurityTitle")}
             </h4>
-            <p className="text-sm text-primary/60 leading-relaxed">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {t("app.home.helpSecurityText")}
             </p>
           </div>
 
           <div>
-            <h4 className="text-sm font-medium text-primary/85 mb-1">
+            <h4 className="mb-1 text-sm font-medium">
               {t("app.home.helpSharingTitle")}
             </h4>
-            <p className="text-sm text-primary/60 leading-relaxed">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               {t("app.home.helpSharingText")}
             </p>
           </div>

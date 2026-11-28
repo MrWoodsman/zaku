@@ -26,7 +26,7 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
   return (
     <Card className="fixed inset-0 w-full h-full border-none shadow-none bg-background rounded-none flex flex-col justify-between pt-[max(16px,var(--safe-top))]">
       <CardContent className="flex-2">
-        <div className="h-full bg-bacground-tone/50 rounded-xl flex items-center justify-center">
+        <div className="flex h-full items-center justify-center rounded-xl bg-card">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
             <div className="relative flex size-28 items-center justify-center rounded-full bg-highlight/10">
@@ -37,13 +37,13 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
       </CardContent>
 
       <CardHeader>
-        <CardTitle>{t("app.notificationPrompt.title")}</CardTitle>
+        <CardTitle className="text-2xl font-semibold tracking-tight">{t("app.notificationPrompt.title")}</CardTitle>
         <p className="text-muted-foreground">
           {t("app.notificationPrompt.description")}
         </p>
       </CardHeader>
 
-      <CardFooter className="flex flex-col gap-4 pb-[max(16px,var(--safe-bottom))]">
+      <CardFooter className="flex flex-col gap-4 border-0 bg-transparent pb-[max(16px,var(--safe-bottom))]">
         <label className="flex min-h-12 w-full items-center justify-between rounded-xl bg-card p-3">
           <span className="text-sm font-medium">{t("settings.notifications.push")}</span>
           {isLoading ? (
@@ -53,7 +53,7 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
           )}
         </label>
 
-        <Button variant="raised" className="w-full" onClick={onComplete}>
+        <Button variant="raised" className="h-12 w-full text-base font-semibold" onClick={onComplete}>
           {t("app.notificationPrompt.next")}
         </Button>
       </CardFooter>

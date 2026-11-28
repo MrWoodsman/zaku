@@ -21,7 +21,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
     <Card className="fixed inset-0 w-full h-full border-none shadow-none bg-background rounded-none flex flex-col justify-between pt-[max(16px,var(--safe-top))]">
       {" "}
       <CardContent className="flex-2">
-        <div className="h-full bg-bacground-tone/50 rounded-xl flex items-center justify-center">
+        <div className="flex h-full items-center justify-center rounded-xl bg-card">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
             <div className="relative flex size-28 items-center justify-center rounded-full bg-highlight/10">
@@ -31,16 +31,16 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
         </div>
       </CardContent>
       <CardHeader>
-        <CardTitle>{t(steps[currentStep].title)}</CardTitle>
+        <CardTitle className="text-2xl font-semibold tracking-tight">{t(steps[currentStep].title)}</CardTitle>
         <p className="text-muted-foreground">{t(steps[currentStep].desc)}</p>
       </CardHeader>
-      <CardFooter className="flex flex-col gap-4 pb-[max(16px,var(--safe-bottom))]">
+      <CardFooter className="flex flex-col gap-4 border-0 bg-transparent pb-[max(16px,var(--safe-bottom))]">
         {/* KROPKI (Indykatory) */}
         <div className="flex gap-2">
           {steps.map((_, i) => (
             <div
               key={i}
-              className={`h-2 w-2 rounded-full transition-all ${i === currentStep ? "bg-highlight w-6" : "bg-progres-dots"}`}
+              className={`h-2 rounded-full transition-[width,background-color] duration-200 ease-out motion-reduce:transition-none ${i === currentStep ? "w-6 bg-highlight" : "w-2 bg-muted-foreground/30"}`}
             />
           ))}
         </div>
@@ -50,7 +50,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
           {currentStep > 0 && (
             <Button
               variant="surface"
-              className="flex-1"
+              className="h-12 flex-1 text-base"
               onClick={() => setCurrentStep((s) => s - 1)}
             >
               {t("app.onboarding.back")}
@@ -59,7 +59,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
           <Button
             type="button"
             variant="raised"
-            className="flex-1"
+            className="h-12 flex-1 text-base font-semibold"
             onClick={() =>
               currentStep < steps.length - 1 ? setCurrentStep((s) => s + 1) : onComplete()
             }
