@@ -7,23 +7,12 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
-  /* Not released yet - uncomment this entry (and check the date) when v0.61.0 ships.
+  /* Not released yet - three versions, one theme each, shipped together. Uncomment them (and
+     check the dates) when they ship; "what's new" shows up to 3 unseen releases, so all of them.
   {
-    version: "0.61.0",
-    date: "14.11.2026",
+    version: "0.63.0",
+    date: "28.11.2026",
     changes: [
-      "Aplikacja jest teraz po angielsku - język zmienisz w Ustawieniach. Po angielsku są wszystkie ekrany, powiadomienia, komunikaty błędów, daty i kwoty",
-      "Waluta grupy - wybierasz ją w Ustawieniach (np. złoty, euro, funt) i dotyczy wszystkich w grupie, np. kuponów kaucji. Zmiana nie przelicza kwot, zmienia tylko ich oznaczenie",
-      "W „Dostosuj pasek” ustawisz kolejność zakładek - łapiesz uchwyt i przeciągasz w górę lub w dół",
-      "Lista sklepów jest ułożona według alfabetu wybranego języka, więc „Żabka” nie ląduje już na końcu",
-      "Przypomnienia o kończących się kuponach kaucji - raz dziennie o 9:00: tydzień, 3 dni i dzień przed końcem ważności oraz w ostatnim dniu. Włączasz je w Ustawieniach, osobno na każdym telefonie",
-      "Nowa sekcja Powiadomienia w Ustawieniach - osobno włączysz powiadomienia o nowych produktach na listach i przypomnienia o kuponach",
-      "Kliknięcie w powiadomienie otwiera od razu właściwe miejsce: listę, do której coś dodano, albo ekran kaucji",
-      "Powiadomienia o listach mają poprawną polską odmianę, np. „Dodano 2 nowe produkty”",
-      "„Dzisiaj” i wygasłe kupony liczą się zawsze według czasu polskiego, niezależnie od ustawień serwera",
-      "Domownicy - po dołączeniu do grupy wybierasz, kim jesteś, albo dodajesz siebie. Planer od razu pokazuje twoje posiłki",
-      "Ustawienia mają nowy układ: na górze ty, potem to, co dotyczy tylko tego telefonu, i to, co widzi cała grupa",
-      "W Ustawieniach jest lista domowników - dodasz też kogoś bez telefonu, np. dziecko, zmienisz imię i kolor albo to, kim jesteś na tym telefonie",
       "Nowy wygląd całej aplikacji - spokojniejsze kolory, karty bez ramek i ten sam styl na każdym ekranie. Pomarańczowy zostaje tam, gdzie coś jest ważne",
       "Aplikacja otwiera się na ekranie głównym. Na górze powitanie z twoim imieniem, a pod nim kafelki: kupony, ile zostało do kupienia i najbliższy posiłek",
       "Kafelek kuponów robi się pomarańczowy, gdy coś wygasa dziś lub jutro - a gdy kilka naraz, pokazuje ile i na jaką kwotę",
@@ -35,6 +24,30 @@ export const CHANGELOG: Release[] = [
       "Produkty dodasz z „+” jeden po drugim, bez zamykania okna - wybierasz listę, wpisujesz nazwę i ilość, a na górze widać, co już dodałeś. Aplikacja pamięta ostatnią listę",
       "Nowa lista utworzona z „+” od razu przechodzi do dodawania na nią produktów",
       "Wkrótce: zadania dla domowników, np. „wynieś śmieci” - zapowiedź jest już w oknie „+”",
+    ],
+  },
+  {
+    version: "0.62.0",
+    date: "28.11.2026",
+    changes: [
+      "Przypomnienia o kończących się kuponach kaucji - raz dziennie o 9:00: tydzień, 3 dni i dzień przed końcem ważności oraz w ostatnim dniu. Włączasz je w Ustawieniach, osobno na każdym telefonie",
+      "Nowa sekcja Powiadomienia w Ustawieniach - osobno włączysz powiadomienia o nowych produktach na listach i przypomnienia o kuponach",
+      "Kliknięcie w powiadomienie otwiera od razu właściwe miejsce: listę, do której coś dodano, albo ekran kaucji",
+      "Powiadomienia o listach mają poprawną polską odmianę, np. „Dodano 2 nowe produkty”",
+      "„Dzisiaj” i wygasłe kupony liczą się zawsze według czasu polskiego, niezależnie od ustawień serwera",
+      "Domownicy - po dołączeniu do grupy wybierasz, kim jesteś, albo dodajesz siebie. Planer od razu pokazuje twoje posiłki",
+      "Ustawienia mają nowy układ: na górze ty, potem to, co dotyczy tylko tego telefonu, i to, co widzi cała grupa",
+      "W Ustawieniach jest lista domowników - dodasz też kogoś bez telefonu, np. dziecko, zmienisz imię i kolor albo to, kim jesteś na tym telefonie",
+    ],
+  },
+  {
+    version: "0.61.0",
+    date: "28.11.2026",
+    changes: [
+      "Aplikacja jest teraz po angielsku - język zmienisz w Ustawieniach. Po angielsku są wszystkie ekrany, powiadomienia, komunikaty błędów, daty i kwoty",
+      "Waluta grupy - wybierasz ją w Ustawieniach (np. złoty, euro, funt) i dotyczy wszystkich w grupie, np. kuponów kaucji. Zmiana nie przelicza kwot, zmienia tylko ich oznaczenie",
+      "W „Dostosuj pasek” ustawisz kolejność zakładek - łapiesz uchwyt i przeciągasz w górę lub w dół",
+      "Lista sklepów jest ułożona według alfabetu wybranego języka, więc „Żabka” nie ląduje już na końcu",
     ],
   },
   */
