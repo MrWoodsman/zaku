@@ -97,6 +97,10 @@ rzecz. Gdy rzeczy mają stany (kupony: do wykorzystania / po terminie / wykorzys
 sekcja z etykietą na każdy stan. Stan pokazuje tekst w wierszu (pomarańczowy „wygasa jutro”),
 nie ramka.
 
+**Przycisk „Utwórz”** (`components/dashboard/QuickCreate.tsx`): jedyny pływający przycisk, tylko
+na ekranie głównym, prawy dolny róg nad paskiem. Arkusz: na górze dodawanie produktów seriami
+(nie zamyka się), pod spodem kafelki otwierające istniejące drawery z domyślnymi ustawieniami.
+
 **Wybór osoby** (planer, ekran główny): szara pigułka (`bg-card`), w kolorze osoby tylko gdy
 jest wybrana. Nigdy pełny pomarańczowy przycisk.
 

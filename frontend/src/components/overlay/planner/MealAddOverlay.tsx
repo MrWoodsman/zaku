@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ChefHatIcon,
   ClockIcon,
@@ -26,7 +26,10 @@ import { useLanguage } from "@/components/core/LanguageProvider";
 
 
 interface MealAddOverlayProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
+  // Optional: open it from elsewhere (the dashboard's "Create" sheet) instead of a trigger
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
   date: string; // yyyy-MM-dd
   dateLabel: string;
   slot: MealSlot;
@@ -46,13 +49,25 @@ export function MealAddOverlay({
   slot,
   slotLabel,
   person,
+  open: openProp,
+  onOpenChange,
 }: MealAddOverlayProps) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = openProp ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [mode, setMode] = useState<Mode>("recipe");
   // A recipe waiting for its servings to be chosen (second step of adding a recipe)
   const [picked, setPicked] = useState<RecipeItem | null>(null);
   const { mutate: addMeal, isPending } = useAddPlannerMealMutation();
+
+  // Opened from outside: start fresh, like opening it with its own trigger does
+  useEffect(() => {
+    if (openProp) {
+      setMode("recipe");
+      setPicked(null);
+    }
+  }, [openProp]);
 
   const add = (payload: { recipe_id?: string; title?: string; servings?: number }) => {
     addMeal(
@@ -72,7 +87,7 @@ export function MealAddOverlay({
         }
       }}
     >
-      <DrawerTrigger asChild>{children}</DrawerTrigger>
+      {children && <DrawerTrigger asChild>{children}</DrawerTrigger>}
 
       <DrawerContent className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]">
         <DrawerHeader className="px-0 text-left">
