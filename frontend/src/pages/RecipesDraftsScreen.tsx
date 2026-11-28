@@ -13,11 +13,13 @@ import { showSuccessToast } from "@/utils/toastHandler";
 import { formatPortions } from "@/utils/plural";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
+import { ScreenHeader, SearchField } from "@/components/layout/ScreenHeader";
 import { useLanguage } from "@/components/core/LanguageProvider";
 
 
 export function RecipesDraftsScreen() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const { data, isLoading, error } = useAllRecipesQuery();
   const [searchVal, setSearchVal] = useState("");
 
@@ -39,45 +41,23 @@ export function RecipesDraftsScreen() {
   );
 
   return (
-    <div className="w-full h-full flex flex-col gap-1 bg-background pt-2">
-      <div className="px-4 pb-2 shrink-0">
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            size={18}
-          />
-          <input
-            type="text"
-            placeholder={t("recipes.drafts.searchPlaceholder")}
-            value={searchVal}
-            onChange={(e) => setSearchVal(e.target.value)}
-            className="w-full bg-secondary/50 border border-border/50 rounded-lg pl-10 pr-4 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
-          />
-        </div>
-      </div>
+    <div className="w-full h-full flex flex-col bg-background">
+      <ScreenHeader
+        title={t("recipes.drafts.title")}
+        back={{ label: t("nav.recipes"), onClick: () => navigate(ROUTES.RECIPES) }}
+      >
+        <p className="-mt-1 text-sm text-muted-foreground">{t("recipes.drafts.description")}</p>
+        <SearchField
+          value={searchVal}
+          onChange={setSearchVal}
+          placeholder={t("recipes.drafts.searchPlaceholder")}
+        />
+      </ScreenHeader>
 
-      <div className="content flex flex-col px-2 pb-4 gap-3 overflow-y-auto">
-        <div className="mx-1 mt-1 mb-2 p-3.5 bg-secondary/30 border border-secondary/50 rounded-xl flex items-start gap-3.5 shadow-sm shrink-0">
-          <div className="bg-highlight/10 p-2.5 rounded-lg shrink-0 mt-0.5">
-            <PenBox size={20} className="text-highlight" />
-          </div>
-
-          <div className="flex flex-col gap-1 w-full">
-            <div className="flex justify-between items-center w-full">
-              <h1 className="font-semibold text-lg leading-none tracking-tight">{t("recipes.drafts.title")}</h1>
-              <span className="text-[11px] font-bold bg-background text-muted-foreground px-2 py-0.5 rounded-full border border-border/50 shadow-sm">
-                {drafts.length}
-              </span>
-            </div>
-            <p className="text-[13px] text-muted-foreground leading-relaxed pr-2">
-              {t("recipes.drafts.description")}
-            </p>
-          </div>
-        </div>
-
+      <div className="content flex flex-col px-4 pb-4 gap-3 overflow-y-auto">
         {filteredDrafts.length === 0 ? (
           <div className="mt-6 flex flex-col items-center gap-3 p-8 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-highlight/10 text-highlight">
+            <div className="flex size-14 items-center justify-center rounded-full bg-card text-muted-foreground">
               <PenBox size={24} />
             </div>
             <p className="text-sm text-muted-foreground">
@@ -120,7 +100,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
 
   return (
     <>
-      <div className="relative border-2 border-dashed border-foreground/20 p-3 rounded-lg flex flex-col gap-3 bg-background/50">
+      <div className="relative flex flex-col gap-3 rounded-xl bg-card p-4">
         <div className="flex justify-between items-start gap-2">
           <h1 className="text-lg font-semibold leading-tight mt-0.5">
             {recipe.name || t("recipes.unnamed")}
@@ -128,16 +108,16 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
 
           <div className="flex items-center gap-1 shrink-0">
             {recipe.is_global ? (
-              <div className="bg-blue-500 h-6 w-6 flex items-center justify-center rounded-md">
-                <Globe className="text-white" size={14} />
+              <div className="flex size-6 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                <Globe size={14} />
               </div>
             ) : (
-              <div className="bg-neutral-600 h-6 w-6 flex items-center justify-center rounded-md">
-                <Lock className="text-white" size={14} />
+              <div className="flex size-6 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                <Lock size={14} />
               </div>
             )}
 
-            <div className="bg-secondary text-secondary-foreground h-6 px-2 flex items-center justify-center text-[10px] uppercase font-bold rounded-md tracking-wider">
+            <div className="flex h-6 items-center justify-center rounded-full bg-highlight/15 px-2 text-[11px] font-medium text-highlight">
               {t("recipes.drafts.draft")}
             </div>
           </div>

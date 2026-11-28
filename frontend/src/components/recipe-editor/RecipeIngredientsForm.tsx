@@ -42,14 +42,14 @@ export function RecipeIngredientsForm({
         {ingredients.map((ing) => (
           <div
             key={ing.id}
-            className="grid grid-cols-1 gap-2 rounded-xl border border-border/50 bg-secondary/10 p-3"
+            className="grid grid-cols-1 gap-2 rounded-xl bg-card p-3"
           >
             <input
               type="text"
               placeholder={t("recipes.editor.ingredients.namePlaceholder")}
               value={ing.name}
               onChange={(e) => updateIngredient(ing.id, "name", e.target.value)}
-              className="w-full min-w-0 bg-background border border-border/50 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
+              className="w-full min-w-0 bg-secondary rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50"
             />
             <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center">
               <input
@@ -57,13 +57,13 @@ export function RecipeIngredientsForm({
                 placeholder={t("recipes.editor.ingredients.quantity")}
                 value={ing.quantity}
                 onChange={(e) => updateIngredient(ing.id, "quantity", e.target.value)}
-                className="w-full h-11 min-w-11 bg-background border border-border/50 rounded-lg px-2.5 text-sm text-center focus:outline-none focus:ring-1 focus:ring-primary/50"
+                className="w-full h-11 min-w-11 bg-secondary rounded-lg px-2.5 text-sm text-center focus:outline-none focus:ring-1 focus:ring-primary/50"
               />
               <Select
                 value={ing.unit}
                 onValueChange={(val) => updateIngredient(ing.id, "unit", val)}
               >
-                <SelectTrigger className="w-full h-11 min-h-11 bg-background border-border/50 text-sm">
+                <SelectTrigger className="w-full h-11 min-h-11 border-0 bg-secondary text-sm">
                   <SelectValue placeholder={t("recipes.editor.ingredients.unit")} />
                 </SelectTrigger>
                 <SelectContent>
@@ -79,7 +79,7 @@ export function RecipeIngredientsForm({
                 size="icon"
                 onClick={() => removeIngredient(ing.id)}
                 disabled={ingredients.length === 1}
-                className="h-11 w-11 justify-self-end disabled:opacity-30 bg-destructive/25 border-2 border-destructive/25 text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
+                className="h-11 w-11 justify-self-end disabled:opacity-30 bg-destructive/15 text-destructive hover:text-destructive hover:bg-destructive/10 shrink-0"
               >
                 <Trash2 size={18} />
               </Button>
@@ -89,7 +89,7 @@ export function RecipeIngredientsForm({
       </div>
       <Button
         variant="outline"
-        className="w-full gap-2 border-dashed border-2 mt-1"
+        className="mt-1 h-11 w-full gap-2 border-0 bg-card"
         onClick={addIngredient}
       >
         <Plus size={16} /> {t("recipes.editor.ingredients.addAnother")}

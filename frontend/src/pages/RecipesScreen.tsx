@@ -61,14 +61,14 @@ export function RecipesScreen() {
 
   return (
     <>
-      <div className="w-full h-full flex flex-col gap-2">
+      <div className="w-full h-full flex flex-col">
         <RecipesListNavbar
           inputVal={searchVal}
           setInputVal={setSearchVal}
           draftsCount={draftsCount}
         />
 
-        <div className="content flex-1 flex flex-col px-2 pb-2 gap-2 overflow-y-scroll">
+        <div className="content flex-1 flex flex-col px-4 pb-4 gap-3 overflow-y-scroll">
           {displayedRecipes.length > 0 ? (
             displayedRecipes.map((recipe) => (
               <RecipeCard
@@ -122,7 +122,7 @@ function RecipeCard({
     <Card
       key={recipe.id}
       onClick={() => navigate(ROUTES.RECIPES_VIEW(recipe.id))}
-      className="group relative flex flex-col shrink-0 overflow-hidden cursor-pointer transition-all hover:shadow-md hover:border-primary/30 active:scale-[0.98] pt-0 pb-0"
+      className="group relative flex shrink-0 cursor-pointer flex-col overflow-hidden rounded-xl border-0 bg-card pt-0 pb-0 ring-0 transition-transform duration-160 ease-snappy active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
     >
       {/* SEKCJA ZDJĘCIA (Przeniesiona na górę dla lepszego efektu) */}
       <div className="relative aspect-video w-full overflow-hidden bg-muted">
@@ -130,7 +130,7 @@ function RecipeCard({
           <img
             src={recipe.image_url || ""}
             alt={t("recipes.photoAlt", { name: recipe.name })}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover"
           />
         ) : (
           <div className="w-full h-full flex flex-col gap-2 items-center justify-center text-muted-foreground">
@@ -142,17 +142,17 @@ function RecipeCard({
         {/* Global Badge nałożony ładnie na zdjęcie */}
         <div className="badge-pos absolute top-2 left-2 flex gap-2">
           {!!recipe.is_global && (
-            <div className=" bg-blue-600/90 backdrop-blur-sm px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
+            <div className="flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 backdrop-blur-sm">
               <Globe className="text-white" size={14} />
-              <span className="text-[10px] font-bold text-white uppercase tracking-wider">
+              <span className="text-[11px] font-medium text-white">
                 {t("recipes.badgeGlobal")}
               </span>
             </div>
           )}
           {recipe.group_id == groupId && (
-            <div className=" bg-yellow-500/90 backdrop-blur-sm px-2 py-1 rounded-md shadow-sm flex items-center gap-1">
+            <div className="flex items-center gap-1 rounded-full bg-black/55 px-2 py-1 backdrop-blur-sm">
               <CrownIcon className="text-white" size={14} />
-              <span className="text-[10px] font-bold text-white uppercase tracking-wider">
+              <span className="text-[11px] font-medium text-white">
                 {t("recipes.badgeYours")}
               </span>
             </div>
@@ -243,7 +243,7 @@ function RecipesNoFound({ isSearching }: { isSearching: boolean }) {
 
   return (
     <div className="flex-1 flex flex-col items-center justify-center text-center gap-1 p-4 min-h-[50vh]">
-      <div className="mb-3 flex size-14 items-center justify-center rounded-2xl bg-highlight/10 text-highlight">
+      <div className="mb-3 flex size-14 items-center justify-center rounded-full bg-card text-muted-foreground">
         {isSearching ? (
           <SearchIcon className="size-6" />
         ) : (

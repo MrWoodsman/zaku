@@ -48,7 +48,7 @@ export function RecipeBasicInfo({
       {/* Zdjęcie (teraz klikalne, wywołuje input) */}
       <div
         onClick={() => fileInputRef.current?.click()}
-        className="w-full aspect-video bg-secondary/30 rounded-xl border-2 border-dashed border-border/60 flex flex-col items-center justify-center gap-2 overflow-hidden relative cursor-pointer hover:bg-secondary/50 active:scale-[0.98] transition-all"
+        className="relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-xl bg-card transition-transform duration-160 ease-snappy active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
       >
         {/* Ukryty input pliku */}
         <input
@@ -67,7 +67,7 @@ export function RecipeBasicInfo({
           />
         ) : (
           <>
-            <div className="bg-background p-3 rounded-full shadow-sm border border-border/50">
+            <div className="rounded-full bg-secondary p-3">
               <Camera className="text-muted-foreground" size={24} />
             </div>
             <span className="text-sm font-medium text-muted-foreground">
@@ -86,7 +86,7 @@ export function RecipeBasicInfo({
           placeholder={t("recipes.editor.basic.namePlaceholder")}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full bg-secondary/20 border border-border/50 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
+          className="w-full bg-card rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
         />
       </div>
 
@@ -99,7 +99,7 @@ export function RecipeBasicInfo({
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={4}
-          className="w-full bg-secondary/20 border border-border/50 rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none"
+          className="w-full bg-card rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none"
         />
       </div>
 
@@ -117,7 +117,7 @@ export function RecipeBasicInfo({
             placeholder={t("recipes.editor.basic.timePlaceholder")}
             value={timeToMake}
             onChange={(e) => setTimeToMake(e.target.value)}
-            className="w-full bg-secondary/20 border border-border/50 rounded-lg pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full bg-card rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
         </div>
       </div>
@@ -140,7 +140,7 @@ export function RecipeBasicInfo({
             placeholder={t("recipes.editor.basic.servingsPlaceholder")}
             value={servings}
             onChange={(e) => setServings(e.target.value)}
-            className="w-full bg-secondary/20 border border-border/50 rounded-lg pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full bg-card rounded-xl pl-10 pr-4 py-3 text-base focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
         </div>
       </div>

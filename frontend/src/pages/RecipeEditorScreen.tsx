@@ -329,7 +329,7 @@ export function RecipeEditorScreen() {
     <>
       <div className="w-full h-dvh flex flex-col bg-background overflow-hidden relative">
         {/* GÓRNY PASEK Z MENU ZAPISU */}
-        <div className="flex items-center justify-between p-4 border-b border-border/40 shrink-0 bg-background pt-[max(12px,var(--safe-top))]">
+        <div className="flex shrink-0 items-center justify-between bg-background px-4 pb-3 pt-[max(12px,var(--safe-top))]">
           <Button
             variant="ghost"
             size="icon"
@@ -442,7 +442,6 @@ export function RecipeEditorScreen() {
             setServings={setServings}
           />
 
-          <hr className="border-border/50" />
 
           <RecipeIngredientsForm
             ingredients={ingredients}
@@ -451,7 +450,6 @@ export function RecipeEditorScreen() {
             removeIngredient={removeIngredient}
           />
 
-          <hr className="border-border/50" />
 
           <RecipeStepsForm
             steps={steps}

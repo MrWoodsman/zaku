@@ -224,7 +224,7 @@ export function RecipeToShoppingListOverlay({
               </span>
             </div>
 
-            <div className="border border-border/50 rounded-xl divide-y divide-border/50 bg-secondary/10 overflow-hidden">
+            <div className="overflow-hidden rounded-xl bg-card divide-y divide-border/60">
               {scaledIngredients.map((ing) => {
                 const isSelected = selectedIngIds.includes(ing.id);
                 return (

@@ -26,10 +26,10 @@ export function RecipeStepsForm({ steps, addStep, updateStep, removeStep }: Reci
         {steps.map((step, index) => (
           <div
             key={step.id}
-            className="flex flex-col gap-2 p-3 bg-secondary/10 border border-border/50 rounded-xl relative"
+            className="relative flex flex-col gap-2 rounded-xl bg-card p-3"
           >
             <div className="flex items-center justify-between">
-              <span className="font-bold text-sm text-highlight bg-highlight/10 px-2 py-1 rounded-md border border-highlight/20">
+              <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-sm font-semibold tabular-nums">
                 {t("recipes.editor.steps.step", { number: index + 1 })}
               </span>
               <Button
@@ -37,7 +37,7 @@ export function RecipeStepsForm({ steps, addStep, updateStep, removeStep }: Reci
                 size="icon"
                 onClick={() => removeStep(step.id)}
                 disabled={steps.length === 1}
-                className="h-8 w-8 disabled:opacity-30 bg-destructive/25 border-2 border-destructive/25 text-destructive hover:text-destructive hover:bg-destructive/10"
+                className="h-8 w-8 disabled:opacity-30 bg-destructive/15 text-destructive hover:text-destructive hover:bg-destructive/10"
               >
                 <Trash2 size={16} />
               </Button>
@@ -47,21 +47,21 @@ export function RecipeStepsForm({ steps, addStep, updateStep, removeStep }: Reci
               placeholder={t("recipes.editor.steps.titlePlaceholder")}
               value={step.title}
               onChange={(e) => updateStep(step.id, "title", e.target.value)}
-              className="w-full bg-secondary/20 border border-border/50 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 font-medium"
+              className="w-full bg-secondary rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 font-medium"
             />
             <textarea
               placeholder={t("recipes.editor.steps.descriptionPlaceholder")}
               value={step.description}
               onChange={(e) => updateStep(step.id, "description", e.target.value)}
               rows={5}
-              className="w-full bg-secondary/20 border border-border/50 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none"
+              className="w-full bg-secondary rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none"
             />
           </div>
         ))}
       </div>
       <Button
         variant="outline"
-        className="w-full gap-2 border-dashed border-2 mt-1"
+        className="mt-1 h-11 w-full gap-2 border-0 bg-card"
         onClick={addStep}
       >
         <Plus size={16} /> {t("recipes.editor.steps.addAnother")}

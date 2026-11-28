@@ -35,7 +35,6 @@ import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { displayUnit } from "@/utils/displayUnit";
 import { useLanguage } from "@/components/core/LanguageProvider";
 
-
 export function RecipeViewScreen() {
   const { t, locale } = useLanguage();
   const { groupId } = useGroup();
@@ -50,8 +49,7 @@ export function RecipeViewScreen() {
   // a drawer opened over a still-open menu hides it while focus is inside, which the browser warns about
   const [isShoppingOpen, setIsShoppingOpen] = useState(false);
   const openShoppingAfterMenu = useRef(false);
-  const { mutate: deleteRecipe, isPending: isDeleting } =
-    useDeleteRecipeMutation();
+  const { mutate: deleteRecipe, isPending: isDeleting } = useDeleteRecipeMutation();
 
   const { data, isLoading, error } = useRecipeDetailsQuery(recipeId);
   // A link from the planner carries the servings the meal was planned for (?servings=8).
@@ -82,14 +80,12 @@ export function RecipeViewScreen() {
     baseServings;
 
   // Przygotowanie posortowanych kroków
-  const sortedSteps = data?.steps
-    ? [...data.steps].sort((a, b) => a.order - b.order)
-    : [];
+  const sortedSteps = data?.steps ? [...data.steps].sort((a, b) => a.order - b.order) : [];
 
   return (
     <>
       <div className="w-full h-dvh flex flex-col bg-background overflow-y-auto pb-12">
-        <div className="w-full max-w-2xl mx-auto flex flex-col gap-6 pt-[max(12px,var(--safe-top))] px-2">
+        <div className="w-full max-w-2xl mx-auto flex flex-col gap-6 pt-[max(12px,var(--safe-top))] px-4">
           {/* ZDJĘCIE ORAZ PASEK OPCJI (TRZY KROPKI) */}
           {/* Cień i przycinanie celowo na dwoch oddzielnych warstwach: overflow-hidden +
               rounded + box-shadow na jednym elemencie potrafi na iOS Safari zrenderowac
@@ -136,9 +132,7 @@ export function RecipeViewScreen() {
                   {data.group_id == groupId && (
                     <>
                       <DropdownMenuItem
-                        onClick={() =>
-                          navigate(`${ROUTES.RECIPES_EDITOR}?id=${data.id}`)
-                        }
+                        onClick={() => navigate(`${ROUTES.RECIPES_EDITOR}?id=${data.id}`)}
                         className="gap-2 cursor-pointer"
                       >
                         <Edit size={16} />
@@ -233,12 +227,10 @@ export function RecipeViewScreen() {
             )}
           </div>
 
-          <hr className="border-border/60" />
-
           {/* SEKCJA: SKŁADNIKI */}
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-bold uppercase tracking-wider text-foreground/90">
+              <h2 className="text-xl font-semibold tracking-tight">
                 {t("recipes.view.ingredients")}
               </h2>
 
@@ -257,51 +249,37 @@ export function RecipeViewScreen() {
                 </div>
               ) : null}
             </div>
-            <div className="grid grid-cols-1 gap-2">
+            {/* One card, a row per ingredient - name left, amount right (docs/DESIGN.md) */}
+            <div className="overflow-hidden rounded-xl bg-card">
               {data?.ingredients?.map((item, index) => (
-                <div
-                  key={item.id || index}
-                  className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border/40"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-highlight bg-highlight/10 border border-highlight/20 px-2 py-1 min-h-6 min-w-6 flex items-center justify-center rounded-md">
-                      {index + 1}
-                    </span>
-                    <span className="font-medium text-foreground">
-                      {item.name}
+                <div key={item.id || index} className="pl-4">
+                  <div
+                    className={`flex min-h-12 items-center justify-between gap-3 py-2.5 pr-4 ${index > 0 ? "border-t border-border/60" : ""}`}
+                  >
+                    <span className="min-w-0 font-medium text-foreground">{item.name}</span>
+                    <span className="shrink-0 text-sm font-semibold text-foreground tabular-nums">
+                      {formatAmount(scaleAmount(item.quantity, baseServings, servings), locale)}{" "}
+                      {displayUnit(item.unit, t)}
                     </span>
                   </div>
-                  <span className="font-mono text-sm font-semibold text-foreground">
-                    {formatAmount(scaleAmount(item.quantity, baseServings, servings), locale)}{" "}
-                    {displayUnit(item.unit, t)}
-                  </span>
                 </div>
               ))}
             </div>
           </div>
 
-          <hr className="border-border/60" />
-
           {/* SEKCJA: KROKI PRZYGOTOWANIA */}
           <div className="flex flex-col gap-4 pb-6">
-            <h2 className="text-lg font-bold uppercase tracking-wider text-foreground/90">
-              {t("recipes.view.steps")}
-            </h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("recipes.view.steps")}</h2>
             <div className="flex flex-col gap-4">
               {sortedSteps.map((item, index) => (
-                <div
-                  key={item.id || index}
-                  className="flex gap-4 p-4 rounded-xl bg-card border border-border/50 shadow-sm"
-                >
-                  <div className="shrink-0 flex items-center justify-center w-8 h-8 rounded-full bg-highlight/10 border border-highlight/20 text-highlight font-bold text-sm">
+                <div key={item.id || index} className="flex gap-4 rounded-xl bg-card p-4">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold tabular-nums">
                     {item.order || index + 1}
                   </div>
 
                   <div className="flex flex-col gap-1.5 flex-1">
                     {item.title && (
-                      <h3 className="text-base font-semibold text-foreground">
-                        {item.title}
-                      </h3>
+                      <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
                     )}
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       {item.description}

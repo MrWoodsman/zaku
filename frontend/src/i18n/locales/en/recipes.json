@@ -38,7 +38,8 @@
     "badgeGlobal": "GLOBAL",
     "badgePrivate": "PRIVATE",
     "noTime": "No time",
-    "holdToDelete": "Hold to delete the recipe"
+    "holdToDelete": "Hold to delete the recipe",
+    "title": "Your recipes"
   },
   "drafts": {
     "searchPlaceholder": "Search drafts...",

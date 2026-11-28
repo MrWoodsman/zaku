@@ -38,7 +38,8 @@
     "badgeGlobal": "GLOBALNY",
     "badgePrivate": "PRYWATNY",
     "noTime": "Brak czasu",
-    "holdToDelete": "Przytrzymaj, aby usunąć przepis"
+    "holdToDelete": "Przytrzymaj, aby usunąć przepis",
+    "title": "Twoje przepisy"
   },
   "drafts": {
     "searchPlaceholder": "Szukaj w szkicach...",

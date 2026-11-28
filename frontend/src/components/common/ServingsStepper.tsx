@@ -28,7 +28,7 @@ export function ServingsStepper({
   return (
     <div
       className={cn(
-        "items-center rounded-xl border border-border bg-background",
+        "items-center rounded-xl bg-card",
         fullWidth ? "flex w-full" : "inline-flex",
       )}
     >

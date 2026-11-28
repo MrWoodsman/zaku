@@ -12,6 +12,7 @@ import {
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { ScreenHeader, SearchField } from "@/components/layout/ScreenHeader";
 import { HoldToConfirmButton } from "@/components/common/HoldToConfirmButton";
 import { ROUTES } from "@/config/routes";
 import type { RecipeItem as RecipeItemType } from "@shared/types";
@@ -28,6 +29,7 @@ type FilterType = "all" | "draft" | "private" | "global";
 
 export function RecipesAllScreen() {
   const { t } = useLanguage();
+  const navigate = useNavigate();
   const { groupId } = useGroup();
   const { data, isLoading, error } = useAllRecipesQuery();
 
@@ -65,25 +67,18 @@ export function RecipesAllScreen() {
   });
 
   return (
-    <div className="w-full h-full flex flex-col gap-3 bg-background pt-[max(8px,var(--safe-top))]">
-      <div className="px-2 shrink-0 flex flex-col gap-3">
-        {/* Wyszukiwarka */}
-        <div className="relative">
-          <Search
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-            size={18}
-          />
-          <input
-            type="text"
-            placeholder={t("recipes.all.searchPlaceholder")}
-            value={searchVal}
-            onChange={(e) => setSearchVal(e.target.value)}
-            className="w-full bg-secondary/50 border border-border/50 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary/50 transition-all"
-          />
-        </div>
-
+    <div className="w-full h-full flex flex-col bg-background">
+      <ScreenHeader
+        title={t("recipes.all.title")}
+        back={{ label: t("nav.recipes"), onClick: () => navigate(ROUTES.RECIPES) }}
+      >
+        <SearchField
+          value={searchVal}
+          onChange={setSearchVal}
+          placeholder={t("recipes.all.searchPlaceholder")}
+        />
         {/* Przyciski filtrów (Pills) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide -mx-2 px-2">
+        <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 scrollbar-hide">
           <FilterPill
             label={t("recipes.all.filterAll")}
             isActive={activeFilter === "all"}
@@ -108,13 +103,13 @@ export function RecipesAllScreen() {
             icon={<Globe size={14} />}
           />
         </div>
-      </div>
+      </ScreenHeader>
 
       {/* Lista przepisów */}
-      <div className="content flex-1 flex flex-col px-2 pb-4 gap-3 overflow-y-auto">
+      <div className="content flex-1 flex flex-col px-4 pb-4 gap-3 overflow-y-auto">
         {filteredRecipes.length === 0 ? (
           <div className="mt-6 flex flex-col items-center gap-3 p-8 text-center">
-            <div className="flex size-14 items-center justify-center rounded-2xl bg-highlight/10 text-highlight">
+            <div className="flex size-14 items-center justify-center rounded-full bg-card text-muted-foreground">
               <Search size={24} />
             </div>
             <p className="text-sm text-muted-foreground">{t("recipes.all.noResults")}</p>
@@ -144,10 +139,9 @@ function FilterPill({
   return (
     <button
       onClick={onClick}
-      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
-        isActive
-          ? "bg-highlight text-highlight-foreground shadow-sm"
-          : "bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border/50"
+      // Selected = orange (selection is one of the few places for it), the rest are quiet cards
+      className={`flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none ${
+        isActive ? "bg-highlight-strong text-white" : "bg-card text-foreground active:bg-muted"
       }`}
     >
       {icon}
@@ -180,7 +174,7 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
 
   return (
     <>
-      <div className="relative border border-border/60 p-2 rounded-xl flex flex-col gap-3 bg-card shadow-sm hover:shadow-md transition-shadow">
+      <div className="relative flex flex-col gap-3 rounded-xl bg-card p-4">
         {/* NAGŁÓWEK I ODZNAKI */}
         <div className="flex justify-between items-start gap-3">
           <h1 className="text-lg font-semibold leading-tight line-clamp-2">
@@ -227,13 +221,13 @@ function RecipeItem({ recipe }: { recipe: RecipeItemType }) {
 
         {/* ZDJĘCIE */}
         {recipe.image_url ? (
-          <div className="w-full aspect-video bg-muted flex items-center justify-center rounded-lg overflow-hidden border border-border/30 mt-1">
+          <div className="mt-1 flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg bg-muted">
             <img src={recipe.image_url} alt={recipe.name} className="w-full h-full object-cover" />
           </div>
         ) : null}
 
         {/* DOLNY PASEK Z PRZYCISKAMI AKCJI */}
-        <div className="flex gap-2 mt-2 pt-3 border-t border-border/40">
+        <div className="mt-1 flex gap-2 border-t border-border/60 pt-3">
           <Button
             variant={isDraft ? "default" : "secondary"}
             className="flex-1 gap-2 h-9"
@@ -275,15 +269,17 @@ function Badge({
   icon: React.ReactNode;
   label: string;
 }) {
+  // One quiet chip for every state - the icon and the word tell them apart, not the color
+  // (docs/DESIGN.md: no blue / yellow labels). A draft is the one that needs finishing.
   const styles = {
-    draft: "bg-secondary text-secondary-foreground border-border",
-    global: "bg-blue-500/15 text-blue-600 border-blue-500/20 dark:text-blue-400",
-    private: "bg-yellow-500/15 text-yellow-700 border-yellow-500/20 dark:text-yellow-500",
+    draft: "bg-highlight/15 text-highlight",
+    global: "bg-secondary text-muted-foreground",
+    private: "bg-secondary text-muted-foreground",
   };
 
   return (
     <div
-      className={`flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${styles[variant]}`}
+      className={`flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${styles[variant]}`}
     >
       {icon}
       {label}
