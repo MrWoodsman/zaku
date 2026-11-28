@@ -31,6 +31,10 @@ export const CHANGELOG: Release[] = [
       "Kupony są podzielone na sekcje: do wykorzystania, po terminie i wykorzystane - każdą możesz zwinąć",
       "Menu i przyciski są większe, łatwiej trafić w nie palcem",
       "Opcje listy pokazują, ile produktów usuniesz, zanim przytrzymasz przycisk",
+      "Nowy przycisk „+” na ekranie głównym - jednym miejscem dodasz produkt, nową listę albo kupon. Najpierw wybierasz, co tworzysz, potem wpisujesz tylko to, co potrzebne",
+      "Produkty dodasz z „+” jeden po drugim, bez zamykania okna - wybierasz listę, wpisujesz nazwę i ilość, a na górze widać, co już dodałeś. Aplikacja pamięta ostatnią listę",
+      "Nowa lista utworzona z „+” od razu przechodzi do dodawania na nią produktów",
+      "Wkrótce: zadania dla domowników, np. „wynieś śmieci” - zapowiedź jest już w oknie „+”",
     ],
   },
   */
