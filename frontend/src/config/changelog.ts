@@ -24,6 +24,13 @@ export const CHANGELOG: Release[] = [
       "Domownicy - po dołączeniu do grupy wybierasz, kim jesteś, albo dodajesz siebie. Planer od razu pokazuje twoje posiłki",
       "Ustawienia mają nowy układ: na górze ty, potem to, co dotyczy tylko tego telefonu, i to, co widzi cała grupa",
       "W Ustawieniach jest lista domowników - dodasz też kogoś bez telefonu, np. dziecko, zmienisz imię i kolor albo to, kim jesteś na tym telefonie",
+      "Nowy wygląd całej aplikacji - spokojniejsze kolory, karty bez ramek i ten sam styl na każdym ekranie. Pomarańczowy zostaje tam, gdzie coś jest ważne",
+      "Aplikacja otwiera się na ekranie głównym. Na górze powitanie z twoim imieniem, a pod nim kafelki: kupony, ile zostało do kupienia i najbliższy posiłek",
+      "Kafelek kuponów robi się pomarańczowy, gdy coś wygasa dziś lub jutro - a gdy kilka naraz, pokazuje ile i na jaką kwotę",
+      "Listy zakupów mają przy sobie kółko postępu, a na liście „Kupione” jest domyślnie zwinięte. Po odhaczeniu od razu widać ✓, zanim produkt się przeniesie",
+      "Kupony są podzielone na sekcje: do wykorzystania, po terminie i wykorzystane - każdą możesz zwinąć",
+      "Menu i przyciski są większe, łatwiej trafić w nie palcem",
+      "Opcje listy pokazują, ile produktów usuniesz, zanim przytrzymasz przycisk",
     ],
   },
   */
