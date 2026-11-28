@@ -92,7 +92,7 @@ function App() {
         {/* Przekierowanie */}
         <Route
           path="/"
-          element={<Navigate to={ROUTES.SHOPPING_LISTS} replace />}
+          element={<Navigate to={ROUTES.DASHBOARD} replace />}
         />
 
         {/* Sciezki aplikacji */}

@@ -69,4 +69,6 @@ export const NAV_TABS: NavTab[] = [
 // With "More" that makes 5 buttons - the most that fit comfortably on a phone
 export const MAX_PINNED_TABS = 4;
 
-export const DEFAULT_PINNED_TABS: NavTabId[] = ["lists", "deposit", "planner", "recipes"];
+// The app opens on the dashboard, so its tab is pinned first - starting on a screen whose tab
+// hides under "More" would be confusing. Only for phones that never customised the bar.
+export const DEFAULT_PINNED_TABS: NavTabId[] = ["dashboard", "lists", "deposit", "planner"];
