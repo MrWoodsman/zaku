@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import {
+  CheckIcon,
   ChevronLeftIcon,
   ListChecksIcon,
   ListTodoIcon,
@@ -9,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
-import { DepositAddOverlay } from "@/components/overlay/deposit/depositAddOverlay";
+import { DepositAddForm } from "@/components/overlay/deposit/depositAddOverlay";
 import { UNITS } from "@/components/overlay/items/ItemAddOverlay";
 import { useLanguage } from "@/components/core/LanguageProvider";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
@@ -22,12 +23,9 @@ import type { MessageKey } from "@/i18n";
 
 // The list products go to, remembered on this device - the next time it's already picked
 const LAST_LIST_KEY = "quick-create-list";
-// The sheet slides away first; opening the next drawer while it's still closing hides the page
-// from screen readers while focus is still inside (same reason as the planner's menu)
-const HANDOFF_MS = 350;
 
 // What the sheet is showing: the choice, or the form for one kind
-type Step = "choose" | "product" | "list";
+type Step = "choose" | "product" | "list" | "deposit";
 type Choice = "product" | "list" | "deposit";
 
 const CHOICES: { id: Choice; labelKey: MessageKey; icon: LucideIcon }[] = [
@@ -38,21 +36,14 @@ const CHOICES: { id: Choice; labelKey: MessageKey; icon: LucideIcon }[] = [
 
 // "Create" on the dashboard: a "+" in the thumb's reach opens one sheet. First you pick what to
 // create, then the same sheet asks only for what that needs - a product's name and amount (many
-// in a row, the sheet stays open), a list's name. A voucher has its own scanner, so it opens that.
+// in a row, the sheet stays open), a list's name, a voucher's photo and details. Back is always
+// one tap away, on the title row.
 export function QuickCreate() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<Step>("choose");
   // A list just created here: products go onto it next
   const [freshListId, setFreshListId] = useState<string | null>(null);
-  const [depositOpen, setDepositOpen] = useState(false);
-  const handoff = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (handoff.current) clearTimeout(handoff.current);
-    },
-    [],
-  );
 
   const changeOpen = (next: boolean) => {
     setOpen(next);
@@ -63,21 +54,16 @@ export function QuickCreate() {
     }
   };
 
-  const choose = (id: Choice) => {
-    if (id !== "deposit") {
-      setStep(id);
-      return;
-    }
-    changeOpen(false);
-    handoff.current = setTimeout(() => setDepositOpen(true), HANDOFF_MS);
-  };
+  const choose = (id: Choice) => setStep(id);
 
   const title =
     step === "product"
       ? t("app.create.productTitle")
       : step === "list"
         ? t("app.create.listTitle")
-        : t("app.create.title");
+        : step === "deposit"
+          ? t("app.create.depositTitle")
+          : t("app.create.title");
 
   return (
     <>
@@ -105,7 +91,15 @@ export function QuickCreate() {
                 <ChevronLeftIcon className="size-4" /> {t("app.create.title")}
               </button>
             )}
-            <DrawerTitle className="text-xl">{title}</DrawerTitle>
+            {/* Kept clear of the back link on both sides, so a long title truncates instead */}
+            <DrawerTitle
+              className={cn(
+                "text-xl",
+                step !== "choose" && "mx-auto max-w-[calc(100%-9rem)] truncate",
+              )}
+            >
+              {title}
+            </DrawerTitle>
           </DrawerHeader>
 
           {step === "choose" && (
@@ -148,6 +142,8 @@ export function QuickCreate() {
             <QuickAddProducts preferListId={freshListId} onNewList={() => setStep("list")} />
           )}
 
+          {step === "deposit" && <DepositAddForm onCreated={() => changeOpen(false)} />}
+
           {step === "list" && (
             <QuickAddList
               onCreated={(id) => {
@@ -158,8 +154,6 @@ export function QuickCreate() {
           )}
         </DrawerContent>
       </Drawer>
-
-      <DepositAddOverlay open={depositOpen} onOpenChange={setDepositOpen} />
     </>
   );
 }
@@ -225,14 +219,11 @@ function QuickAddProducts({
   const listId = lists.some((list) => list.id === chosenListId)
     ? chosenListId
     : (lists[0]?.id ?? null);
-  const listName = lists.find((list) => list.id === listId)?.name ?? "";
 
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [unit, setUnit] = useState(UNITS[0]);
-  const [added, setAdded] = useState<{ key: number; name: string; amount: string; list: string }[]>(
-    [],
-  );
+  const [added, setAdded] = useState<{ key: number; name: string; amount: string }[]>([]);
 
   const { mutate: addItem } = useAddItemMutation(listId ?? "");
 
@@ -250,14 +241,9 @@ function QuickAddProducts({
     addItem({ name: trimmed, quantity: qty, unit });
     setAdded((previous) =>
       [
-        {
-          key: Date.now(),
-          name: trimmed,
-          amount: `${qty} ${displayUnit(unit, t)}`,
-          list: listName,
-        },
+        { key: Date.now(), name: trimmed, amount: `${qty} ${displayUnit(unit, t)}` },
         ...previous,
-      ].slice(0, 5),
+      ].slice(0, 10),
     );
     // Ready for the next one: same list and unit, fresh name and amount, keyboard stays up
     setName("");
@@ -280,8 +266,55 @@ function QuickAddProducts({
     );
   }
 
+  // Top to bottom: what went in, which list, then the fields - last, so they sit right above
+  // the keyboard. "Added" is one line that scrolls sideways: the sheet never grows with it and
+  // never pushes the field off the screen.
   return (
     <div className="flex flex-col gap-3">
+      <div className="-mx-4 flex min-h-8 items-center gap-2 overflow-x-auto px-4 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {added.length === 0 ? (
+          <span className="text-muted-foreground">{t("app.create.addedHint")}</span>
+        ) : (
+          <>
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {t("app.create.justAdded")}:
+            </span>
+            {added.map((item) => (
+              <span
+                key={item.key}
+                className="flex shrink-0 items-center gap-1 rounded-full bg-card px-2.5 py-1 text-xs font-medium motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
+              >
+                <CheckIcon className="size-3.5 text-highlight" />
+                {item.name}
+                <span className="font-normal text-muted-foreground tabular-nums">
+                  {item.amount}
+                </span>
+              </span>
+            ))}
+          </>
+        )}
+      </div>
+
+      {/* Which list: pills, the picked one orange (a selection) */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {lists.map((list) => (
+          <button
+            key={list.id}
+            type="button"
+            onClick={() => pickList(list.id)}
+            aria-pressed={list.id === listId}
+            className={cn(
+              "min-h-9 shrink-0 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
+              list.id === listId
+                ? "bg-highlight text-highlight-foreground"
+                : "bg-card active:bg-muted",
+            )}
+          >
+            {list.name}
+          </button>
+        ))}
+      </div>
+
       <form onSubmit={submit} className="flex flex-col gap-2">
         <div className="flex h-12 items-center gap-2 rounded-xl bg-card pr-1.5 pl-4">
           <input
@@ -327,51 +360,6 @@ function QuickAddProducts({
           </select>
         </div>
       </form>
-
-      {/* Which list: pills, the picked one orange (a selection) */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {lists.map((list) => (
-          <button
-            key={list.id}
-            type="button"
-            onClick={() => pickList(list.id)}
-            aria-pressed={list.id === listId}
-            className={cn(
-              "min-h-9 shrink-0 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors motion-reduce:transition-none",
-              list.id === listId
-                ? "bg-highlight text-highlight-foreground"
-                : "bg-card active:bg-muted",
-            )}
-          >
-            {list.name}
-          </button>
-        ))}
-      </div>
-
-      {added.length > 0 && (
-        <div>
-          <h3 className="px-1 pb-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            {t("app.create.justAdded")}
-          </h3>
-          <ul className="overflow-hidden rounded-xl bg-card">
-            {added.map((item, index) => (
-              <li key={item.key} className="pl-4">
-                <div
-                  className={cn(
-                    "flex min-h-11 items-center gap-3 py-2 pr-4 text-sm",
-                    index > 0 && "border-t border-border/60",
-                  )}
-                >
-                  <span className="min-w-0 flex-1 truncate font-medium">{item.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                    {item.amount} · {item.list}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </div>
   );
 }
