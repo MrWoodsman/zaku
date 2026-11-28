@@ -8,7 +8,7 @@ export function AutoListScreen() {
     <div className="h-full flex flex-col items-center justify-center p-6 text-center pt-[max(16px,var(--safe-top))] bg-background">
       <div className="relative mb-6">
         <div className="absolute inset-0 bg-highlight/20 blur-xl rounded-full" />
-        <div className="relative p-5 bg-highlight/10 rounded-full border border-highlight/20">
+        <div className="relative p-5 bg-highlight/10 rounded-full">
           <Wand2 className="size-12 text-highlight" />
         </div>
       </div>

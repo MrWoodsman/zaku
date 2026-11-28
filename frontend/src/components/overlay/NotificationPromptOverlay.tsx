@@ -29,7 +29,7 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
         <div className="h-full bg-bacground-tone/50 rounded-xl flex items-center justify-center">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
-            <div className="relative flex size-28 items-center justify-center rounded-3xl border border-highlight/20 bg-highlight/10">
+            <div className="relative flex size-28 items-center justify-center rounded-full bg-highlight/10">
               <Bell className="size-12 text-highlight" strokeWidth={1.5} />
             </div>
           </div>
@@ -44,7 +44,7 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
       </CardHeader>
 
       <CardFooter className="flex flex-col gap-4 pb-[max(16px,var(--safe-bottom))]">
-        <label className="flex w-full items-center justify-between rounded-lg border border-border p-3">
+        <label className="flex min-h-12 w-full items-center justify-between rounded-xl bg-card p-3">
           <span className="text-sm font-medium">{t("settings.notifications.push")}</span>
           {isLoading ? (
             <Loader2Icon size={18} className="animate-spin text-muted-foreground" />

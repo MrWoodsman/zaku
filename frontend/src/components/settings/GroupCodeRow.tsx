@@ -22,8 +22,10 @@ export function GroupCodeRow({ groupId }: { groupId: string }) {
       await navigator.clipboard.writeText(groupId);
       setCopied(true);
       showSuccessToast(t("settings.group.copied"));
-    } catch (error) {
-      showErrorToast(error as Error);
+    } catch {
+      // The browser said no (permission, insecure page) - say it in the app's words, and show
+      // the code so it can be typed in
+      showErrorToast(t("settings.group.copyFailed", { code: groupId }));
     }
   };
 

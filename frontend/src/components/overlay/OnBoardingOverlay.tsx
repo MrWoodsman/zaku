@@ -24,7 +24,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
         <div className="h-full bg-bacground-tone/50 rounded-xl flex items-center justify-center">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
-            <div className="relative flex size-28 items-center justify-center rounded-3xl border border-highlight/20 bg-highlight/10">
+            <div className="relative flex size-28 items-center justify-center rounded-full bg-highlight/10">
               <StepIcon className="size-12 text-highlight" strokeWidth={1.5} />
             </div>
           </div>
@@ -49,7 +49,7 @@ export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
         <div className="flex w-full gap-2">
           {currentStep > 0 && (
             <Button
-              variant="outline"
+              variant="surface"
               className="flex-1"
               onClick={() => setCurrentStep((s) => s - 1)}
             >

@@ -79,7 +79,7 @@ export function WhoAreYouOverlay({ open, onOpenChange, footer, onSkip }: WhoAreY
                   key={member.id}
                   type="button"
                   onClick={() => pick(member)}
-                  className="flex min-h-14 items-center gap-3 rounded-xl border border-border px-3 py-2 text-left transition-colors active:bg-muted motion-reduce:transition-none"
+                  className="flex min-h-14 items-center gap-3 rounded-xl bg-card px-3 py-2 text-left transition-colors active:bg-muted motion-reduce:transition-none"
                 >
                   <MemberAvatar name={member.name} color={member.color} />
                   <span className="min-w-0 flex-1">
@@ -93,7 +93,7 @@ export function WhoAreYouOverlay({ open, onOpenChange, footer, onSkip }: WhoAreY
               ))}
 
               <Button
-                variant="secondary"
+                variant="surface"
                 className="mt-1 h-11 w-full"
                 onClick={() => setAdding(true)}
               >

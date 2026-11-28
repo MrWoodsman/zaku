@@ -15,7 +15,8 @@
     "code": "Group code",
     "codeHint": "Give it to someone you want to share lists with.",
     "copied": "Group code copied",
-    "leave": "Leave group"
+    "leave": "Leave group",
+    "copyFailed": "Couldn't copy. Group code: {code}"
   },
   "members": {
     "title": "Members",

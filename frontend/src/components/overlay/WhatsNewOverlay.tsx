@@ -43,14 +43,14 @@ export function WhatsNewOverlay({ releases, onClose, openedManually = false }: W
               {/* Same glowing icon tile as onboarding / notification prompt */}
               <div className="relative mb-2">
                 <div className="absolute inset-0 rounded-full bg-highlight/20 blur-xl" />
-                <div className="relative flex size-14 items-center justify-center rounded-2xl border border-highlight/20 bg-highlight/10 text-highlight">
+                <div className="relative flex size-14 items-center justify-center rounded-full bg-highlight/10 text-highlight">
                   <SparklesIcon className="size-7" />
                 </div>
               </div>
               <DrawerTitle className="text-xl">{t("app.whatsNew.title")}</DrawerTitle>
               <DrawerDescription>
                 {openedManually ? t("app.whatsNew.manual") : t("app.whatsNew.updated")}
-                <span className="font-mono font-medium text-foreground">v{latest.version}</span>
+                <span className="font-medium tabular-nums text-foreground">v{latest.version}</span>
                 {openedManually && ` · ${latest.date}`}
               </DrawerDescription>
             </DrawerHeader>
@@ -61,8 +61,8 @@ export function WhatsNewOverlay({ releases, onClose, openedManually = false }: W
                   {/* Version headers only when more than one release is missed */}
                   {releases.length > 1 && (
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-sm font-bold">v{release.version}</span>
-                      <span className="font-mono text-xs text-muted-foreground">{release.date}</span>
+                      <span className="text-sm font-semibold tabular-nums">v{release.version}</span>
+                      <span className="text-xs tabular-nums text-muted-foreground">{release.date}</span>
                     </div>
                   )}
                   <ul className="flex flex-col gap-2">

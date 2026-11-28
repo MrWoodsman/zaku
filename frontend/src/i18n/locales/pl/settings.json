@@ -15,7 +15,8 @@
     "code": "Kod grupy",
     "codeHint": "Podaj go osobie, z którą chcesz współdzielić listy.",
     "copied": "Skopiowano kod grupy",
-    "leave": "Opuść grupę"
+    "leave": "Opuść grupę",
+    "copyFailed": "Nie udało się skopiować. Kod grupy: {code}"
   },
   "members": {
     "title": "Domownicy",

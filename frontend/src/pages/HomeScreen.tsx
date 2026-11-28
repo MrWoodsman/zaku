@@ -90,7 +90,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
         <div className="flex-1 flex items-center justify-center">
           <div className="relative">
             <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
-            <div className="relative flex size-40 items-center justify-center rounded-3xl border border-highlight/20 bg-highlight/10">
+            <div className="relative flex size-40 items-center justify-center rounded-full bg-highlight/10">
               <ShoppingBag className="size-16 text-highlight" strokeWidth={1.5} />
             </div>
           </div>
@@ -255,7 +255,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
           </div>
         </div>
 
-        <Button variant="secondary" className="w-full mt-6 h-12" onClick={() => setShowHelp(false)}>
+        <Button variant="surface" className="w-full mt-6 h-12" onClick={() => setShowHelp(false)}>
           {t("app.home.helpClose")}
         </Button>
       </div>

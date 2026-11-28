@@ -31,7 +31,7 @@ export function ConfirmModal({
     // Tło przyciemniające (Overlay)
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] animate-in fade-in duration-200">
       {/* Pudełko modala */}
-      <div className="bg-background w-full max-w-85 rounded-2xl p-6 shadow-xl border border-border/50 animate-in zoom-in-95 duration-200">
+      <div className="bg-card w-full max-w-85 rounded-xl p-6 shadow-xl animate-in zoom-in-95 duration-200">
         {/* Tytuł */}
         <h2 className="text-lg font-semibold tracking-tight mb-2 text-foreground">{title}</h2>
 

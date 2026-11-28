@@ -79,7 +79,7 @@ export function MembersScreen() {
         ))}
       </ul>
 
-      <Button variant="secondary" className="h-11 w-full" onClick={() => setEditing("new")}>
+      <Button variant="surface" className="h-11 w-full" onClick={() => setEditing("new")}>
         <UserPlusIcon /> {t("settings.members.add")}
       </Button>
 
