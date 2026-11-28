@@ -21,6 +21,9 @@ export const CHANGELOG: Release[] = [
       "Kliknięcie w powiadomienie otwiera od razu właściwe miejsce: listę, do której coś dodano, albo ekran kaucji",
       "Powiadomienia o listach mają poprawną polską odmianę, np. „Dodano 2 nowe produkty”",
       "„Dzisiaj” i wygasłe kupony liczą się zawsze według czasu polskiego, niezależnie od ustawień serwera",
+      "Domownicy - po dołączeniu do grupy wybierasz, kim jesteś, albo dodajesz siebie. Planer od razu pokazuje twoje posiłki",
+      "Ustawienia mają nowy układ: na górze ty, potem to, co dotyczy tylko tego telefonu, i to, co widzi cała grupa",
+      "W Ustawieniach jest lista domowników - dodasz też kogoś bez telefonu, np. dziecko, zmienisz imię i kolor albo to, kim jesteś na tym telefonie",
     ],
   },
   */
