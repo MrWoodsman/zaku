@@ -116,7 +116,7 @@ function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListP
         <button
           type="button"
           onClick={() => onSelect(null)}
-          className="flex h-12 items-center gap-3 rounded-xl border border-border px-3 text-left transition-colors active:bg-muted"
+          className="flex h-12 items-center gap-3 rounded-xl bg-card px-3 text-left transition-colors active:bg-muted"
         >
           <span className="flex size-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <UsersIcon className="size-3.5" />
@@ -130,7 +130,7 @@ function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListP
             <button
               type="button"
               onClick={() => onSelect(person.id)}
-              className="flex h-12 flex-1 items-center gap-3 rounded-xl border border-border px-3 text-left transition-colors active:bg-muted"
+              className="flex h-12 flex-1 items-center gap-3 rounded-xl bg-card px-3 text-left transition-colors active:bg-muted"
             >
               <span className="size-6 rounded-full" style={{ backgroundColor: person.color }} />
               <span className="flex-1 truncate text-sm font-medium">{person.name}</span>
@@ -147,7 +147,7 @@ function PersonList({ people, selectedId, onSelect, onAdd, onEdit }: PersonListP
           </div>
         ))}
 
-        <Button variant="secondary" className="mt-1 h-11 w-full" onClick={onAdd}>
+        <Button variant="surface" className="mt-1 h-11 w-full" onClick={onAdd}>
           <PlusIcon /> {t("planner.person.add")}
         </Button>
       </div>
@@ -280,7 +280,7 @@ export function PersonForm({
 
         <div className="flex gap-2 pt-2">
           {canGoBack && (
-            <Button type="button" variant="secondary" className="h-12 px-4" onClick={onBack}>
+            <Button type="button" variant="surface" className="h-12 px-4" onClick={onBack}>
               {t("planner.person.back")}
             </Button>
           )}

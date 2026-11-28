@@ -182,7 +182,7 @@ function RecipePicker({
           Fixed height: the Drawer doesn't resize while filtering */}
       <div
         data-vaul-no-drag
-        className="flex h-[45vh] flex-col overflow-y-auto overscroll-contain rounded-lg border border-border"
+        className="flex h-[45vh] flex-col overflow-y-auto overscroll-contain rounded-xl bg-card"
       >
         {isLoading && (
           <div className="px-3 py-4 text-center text-sm text-muted-foreground">
@@ -202,12 +202,12 @@ function RecipePicker({
             type="button"
             disabled={disabled}
             onClick={() => onPick(recipe)}
-            className="flex items-center gap-3 border-b border-border/50 p-2 text-left transition-colors last:border-b-0 active:bg-muted disabled:opacity-50"
+            className="flex items-center gap-3 border-b border-border/60 p-2 text-left transition-colors last:border-b-0 active:bg-muted disabled:opacity-50"
           >
             {recipe.image_url ? (
               <img src={recipe.image_url} alt="" className="size-11 shrink-0 rounded-lg object-cover" />
             ) : (
-              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
                 <ChefHatIcon className="size-5" />
               </span>
             )}
@@ -305,7 +305,7 @@ function ServingsStep({
       </p>
 
       <div className="flex gap-2 pt-2">
-        <Button type="button" variant="secondary" className="h-12 px-4" onClick={onBack}>
+        <Button type="button" variant="surface" className="h-12 px-4" onClick={onBack}>
           {t("planner.person.back")}
         </Button>
         <Button

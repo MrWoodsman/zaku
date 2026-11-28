@@ -1,7 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { addDays, addWeeks, format, isSameDay, startOfWeek } from "date-fns";
 import {
-  CalendarDaysIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -12,6 +11,7 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -119,44 +119,45 @@ export function PlannerScreen() {
 
   return (
     <div className="h-full flex flex-col bg-background">
-      {/* TOP NAVIGATION */}
-      <div className="pt-[max(8px,var(--safe-top))] px-2 pb-2 bg-background border-b z-50 flex items-center gap-2 shrink-0">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
-            <CalendarDaysIcon size={18} />
-          </div>
-          <h1 className="font-semibold text-lg">{t("planner.title")}</h1>
-        </div>
-
-        <PlannerPersonOverlay people={people} selectedId={person?.id ?? null} onSelect={setPersonId}>
-          <Button
-            variant="accent"
-            className="max-w-[55%] shrink-0"
-            // Person's color; the "accent" variant's orange stays for everyone / nobody added
-            style={person ? { backgroundColor: person.color } : undefined}
-            onClick={(e) => e.currentTarget.blur()}
-          >
-            {person ? (
-              <span className="size-2 rounded-full bg-white/90" />
-            ) : people.length === 0 ? (
-              <UserPlusIcon />
-            ) : (
-              <UsersIcon />
-            )}
-            <span className="truncate">
-              {person
-                ? person.name
-                : people.length === 0
-                  ? t("planner.addPerson")
-                  : t("planner.everyone")}
-            </span>
-            <ChevronDownIcon />
-          </Button>
-        </PlannerPersonOverlay>
+      <ScreenHeader
+        title={t("planner.title")}
+        actions={
+          <>
+            <PlannerPersonOverlay people={people} selectedId={person?.id ?? null} onSelect={setPersonId}>
+              {/* Whose plan: a quiet pill, in the person's color only when one is picked
+                  (docs/DESIGN.md - never a full orange button) */}
+              <Button
+                variant="surface"
+                size="lg"
+                className="max-w-40 shrink-0"
+                style={
+                  person
+                    ? { backgroundColor: `color-mix(in oklab, ${person.color} 18%, var(--card))` }
+                    : undefined
+                }
+                onClick={(e) => e.currentTarget.blur()}
+              >
+                {person ? (
+                  <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: person.color }} />
+                ) : people.length === 0 ? (
+                  <UserPlusIcon />
+                ) : (
+                  <UsersIcon />
+                )}
+                <span className="truncate">
+                  {person
+                    ? person.name
+                    : people.length === 0
+                      ? t("planner.addPerson")
+                      : t("planner.everyone")}
+                </span>
+                <ChevronDownIcon className="text-muted-foreground" />
+              </Button>
+            </PlannerPersonOverlay>
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button size="icon" variant="secondary" aria-label={t("nav.more")}>
+            <Button size="icon-lg" variant="surface" aria-label={t("nav.more")}>
               <EllipsisVerticalIcon />
             </Button>
           </DropdownMenuTrigger>
@@ -194,7 +195,9 @@ export function PlannerScreen() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      </div>
+          </>
+        }
+      />
 
       <PlannerShoppingOverlay
         open={isShoppingOpen}
@@ -221,10 +224,10 @@ export function PlannerScreen() {
           <div className="pointer-events-none absolute inset-x-0 top-full h-6 bg-linear-to-b from-background to-transparent" />
         </div>
 
-        <div className="px-2 pb-6">
+        <div className="px-4 pb-6">
           <div className="flex items-center justify-between py-3">
             <div className="min-w-0 leading-tight">
-              <p className="text-[10px] font-bold text-muted-foreground">
+              <p className="text-xs text-muted-foreground first-letter:uppercase">
                 {format(selectedDate, "EEEE, yyyy", { locale: dateLocale })}
               </p>
               <h2 className="truncate text-xl font-semibold tracking-tight">{dateLabel}</h2>
@@ -232,7 +235,7 @@ export function PlannerScreen() {
 
             <div className="flex shrink-0 items-center gap-1">
               {!isSameDay(selectedDate, new Date()) && (
-                <Button size="sm" variant="secondary" onClick={() => selectDate(new Date())}>
+                <Button size="sm" variant="surface" onClick={() => selectDate(new Date())}>
                   {t("planner.today")}
                 </Button>
               )}

@@ -61,7 +61,7 @@ const DayCard = memo(function DayCard({
       className={`relative flex snap-center flex-col items-center gap-0.5 rounded-xl border py-1.5 transition-[transform,background-color,border-color,color] duration-160 ease-snappy active:scale-95 motion-reduce:transition-colors motion-reduce:active:scale-100 ${
         isSelected
           ? "z-10 scale-110 border-transparent bg-highlight text-highlight-foreground shadow-raised-sm motion-reduce:scale-100"
-          : "border-border bg-card"
+          : "border-transparent bg-card"
       }`}
     >
       <span className="text-[10px] font-bold uppercase">
@@ -167,7 +167,7 @@ export function PlannerWeekStrip({
       ref={scrollerRef}
       onScroll={handleScroll}
       // relative: card.offsetLeft is measured from here. Scrollbar hidden, it's a swipe strip.
-      className="relative flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain px-2 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative flex snap-x snap-proximity gap-1.5 overflow-x-auto overscroll-x-contain px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {days.map((day) => {
         const key = toKey(day);
