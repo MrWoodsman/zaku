@@ -69,7 +69,7 @@ function PinnedRow({
       whileDrag={{ scale: 1.02 }}
       transition={{ type: "spring", stiffness: 500, damping: 40 }}
       data-vaul-no-drag
-      className="relative flex h-14 items-center gap-1 rounded-xl border border-border bg-background pr-3"
+      className="relative flex h-14 items-center gap-1 rounded-xl bg-card pr-3"
     >
       <button
         type="button"
@@ -114,7 +114,7 @@ export function BottomNav() {
   const renderMoreRow = (tab: NavTab) => (
     <div
       key={tab.id}
-      className={`flex h-14 items-center gap-3 rounded-xl border border-border px-3 ${
+      className={`flex h-14 items-center gap-3 rounded-xl bg-card px-3 ${
         canPinMore ? "" : "opacity-50"
       }`}
     >
@@ -130,7 +130,7 @@ export function BottomNav() {
   );
 
   return (
-    <nav className="border-t bg-background pt-3 pb-[max(8px,var(--safe-bottom))] px-4">
+    <nav className="border-t border-border/60 bg-background pt-3 pb-[max(8px,var(--safe-bottom))] px-4">
       <div className="flex justify-around items-center">
         {pinnedTabs.map((tab) => (
           <Link key={tab.id} to={tab.to} className={itemClassName}>
@@ -201,8 +201,8 @@ export function BottomNav() {
                     key={tab.id}
                     to={tab.to}
                     onClick={() => handleOpenChange(false)}
-                    className={`flex flex-col items-center gap-1.5 rounded-xl border py-4 transition-transform active:scale-95 ${
-                      tab.isActive(path) ? "border-highlight/40 bg-highlight/10 text-highlight" : "border-border"
+                    className={`flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl py-4 transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${
+                      tab.isActive(path) ? "bg-highlight/15 text-highlight" : "bg-card"
                     }`}
                   >
                     <tab.icon className="size-6" />
@@ -218,7 +218,7 @@ export function BottomNav() {
             )}
 
             <Button
-              variant="secondary"
+              variant="surface"
               className="mt-2 h-11 w-full"
               onClick={() => setIsEditing((editing) => !editing)}
             >

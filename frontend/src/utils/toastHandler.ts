@@ -1,32 +1,21 @@
 import { toast } from "sonner";
 import { clsx } from "clsx";
 
-const successToastStyles = clsx(
-  "bg-[#f0fdf4]!",
-  "border-[#bbf7d0]!",
-  "text-[#166534]!",
-  "dark:bg-[#052e16]!",
-  "dark:border-[#14532d]!",
-  "dark:text-[#dcfce7]!",
+// Every toast is the same quiet card (docs/DESIGN.md: surfaces, no colored boxes); only the
+// icon says what kind it is - green done, red error, grey info
+const baseToastStyles = clsx(
+  "bg-card!",
+  "text-foreground!",
+  "border-0!",
+  "rounded-xl!",
+  "shadow-[0_8px_24px_rgb(0_0_0/0.12),0_2px_6px_rgb(0_0_0/0.08)]!",
 );
 
-const errorToastStyles = clsx(
-  "bg-[#fef2f2]!",
-  "border-[#fecaca]!",
-  "text-[#991b1b]!",
-  "dark:bg-[#450a0a]!",
-  "dark:border-[#7f1d1d]!",
-  "dark:text-[#fee2e2]!",
-);
+const successToastStyles = clsx(baseToastStyles, "[&_[data-icon]]:text-emerald-500");
 
-const infoToastStyles = clsx(
-  "bg-[#eff6ff]!",
-  "border-[#bfdbfe]!",
-  "text-[#1e40af]!",
-  "dark:bg-[#0f172a]!",
-  "dark:border-[#1e3a8a]!",
-  "dark:text-[#bfdbfe]!",
-);
+const errorToastStyles = clsx(baseToastStyles, "[&_[data-icon]]:text-destructive");
+
+const infoToastStyles = clsx(baseToastStyles, "[&_[data-icon]]:text-muted-foreground");
 
 export const showSuccessToast = (message: string) => {
   toast.success(message, {

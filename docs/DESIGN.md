@@ -29,6 +29,9 @@ Jeśli coś tu nie pasuje do nowej potrzeby - najpierw zmień ten plik, potem ko
 | Wypełniona pilna karta | `bg-highlight-strong text-white` | głębszy pomarańcz - biały tekst czytelny |
 | Delikatne tło akcentu | `bg-highlight/15` | tylko małe elementy (np. ✓ ukończonej listy) |
 
+Przyciski drugorzędne leżące wprost na tle ekranu albo drawera: `variant="surface"` (kolor
+karty). `secondary` / `outline` tylko w środku karty - na szarym tle znikają.
+
 Zakazane w nowym kodzie: `border border-border` na kartach, `bg-highlight/10` + `border-highlight/20`
 jako tło sekcji, `bg-secondary` na samym tle ekranu (w jasnym motywie znika - użyj `bg-card`).
 
@@ -83,6 +86,20 @@ wygasają jutro”), nie pokazuj tylko pierwszej.
 **Nagłówek ekranu głównego**: data (mała, szara), pod nią tytuł i avatar w jednym wierszu,
 wyśrodkowane względem siebie.
 
+**Nagłówek każdego innego ekranu** (`components/layout/ScreenHeader.tsx`): duży tytuł
+(`text-3xl font-semibold`) jak w Ustawieniach, akcje po prawej w tym samym wierszu, wyszukiwarka
+(`SearchField`) pod tytułem. Bez kolorowego kafelka z ikoną obok tytułu. Przyciski-ikony w
+nagłówku: `Button variant="surface" size="icon-lg"`; jedna główna akcja („Dodaj +”) może być
+`variant="accent"`.
+
+**Kolekcje rzeczy** (listy zakupów, kupony): jedna karta z wierszami, nie osobna karta na każdą
+rzecz. Gdy rzeczy mają stany (kupony: do wykorzystania / po terminie / wykorzystane) - osobna
+sekcja z etykietą na każdy stan. Stan pokazuje tekst w wierszu (pomarańczowy „wygasa jutro”),
+nie ramka.
+
+**Wybór osoby** (planer, ekran główny): szara pigułka (`bg-card`), w kolorze osoby tylko gdy
+jest wybrana. Nigdy pełny pomarańczowy przycisk.
+
 **Puste stany**: zawsze mówią, czego brakuje, i dają jedną akcję. Nie duplikuj tego samego
 zaproszenia w dwóch miejscach, chyba że inaczej znikłaby kontrolka (np. wybór osoby).
 
@@ -107,6 +124,14 @@ karta z filtrem zostaje, z pustym stanem w środku.
 
 ## 9. Stan przejścia na nowy wygląd
 
-Zrobione: ekran główny, Ustawienia (+ Domownicy), kolory bazowe.
-Do przerobienia (mają jeszcze `border border-border` / pomarańczowe tła): Listy zakupów,
-lista (szczegóły), Kaucja, Planer, Przepisy, nakładki (drawery).
+Zrobione: wszystkie ekrany, nakładki (drawery), okno potwierdzenia, onboarding, „Co nowego”,
+komunikaty (toasty: neutralna karta, kolor tylko w ikonie).
+Świadomie zostawione: bilet kuponu (`DepositTicket`) - biały „papierowy” wygląd jak prawdziwy
+kupon; font o stałej szerokości tylko dla kodów (kod kreskowy, kod grupy).
+
+**Komunikaty (toasty)**: zawsze `showSuccessToast / showErrorToast / showInfoToast`, tekst przez
+`t()`. Nigdy surowy błąd z przeglądarki czy serwera (`error.message`) - zamiast tego co się stało
+i co zrobić.
+
+**Zwijane sekcje**: etykieta sekcji jest przyciskiem (min. 44 px, strzałka po prawej). Stan
+zapamiętany w `localStorage`. „Kupione” na liście domyślnie zwinięte, sekcje kuponów rozwinięte.
