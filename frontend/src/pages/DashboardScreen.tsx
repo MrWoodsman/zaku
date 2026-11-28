@@ -1,6 +1,9 @@
 import { useLanguage } from "@/components/core/LanguageProvider";
 import { DashboardCardHeader } from "@/components/dashboard/DashboardCardHeader";
 import { DashboardDeposits } from "@/components/dashboard/DashboardDeposits";
+import { DashboardNextMeal } from "@/components/dashboard/DashboardNextMeal";
+import { DashboardTile } from "@/components/dashboard/DashboardTile";
+import { ProgressRing } from "@/components/dashboard/ProgressRing";
 import { DashboardMeals } from "@/components/dashboard/DashboardMeals";
 import { DashboardPersonPicker } from "@/components/dashboard/DashboardPersonPicker";
 import { EmptyInvite } from "@/components/dashboard/EmptyInvite";
@@ -11,14 +14,9 @@ import { useAllShoppingListsQuery } from "@/hooks/useLists";
 import { useMe } from "@/hooks/useMembers";
 import { usePlannerDay } from "@/hooks/usePlannerDay";
 import { toDateKey } from "@/utils/plannerDates";
+import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import {
-  CalendarDaysIcon,
-  ChevronRightIcon,
-  ListChecksIcon,
-  ShoppingCartIcon,
-  UserRoundIcon,
-} from "lucide-react";
+import { ChevronRightIcon, ShoppingCartIcon, UserRoundIcon } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -31,8 +29,7 @@ export function DashboardScreen() {
   const todayKey = toDateKey(today);
 
   // The same data and rules as the planner screen
-  const { people, person, setPersonId, dayQuery, dayMeals } =
-    usePlannerDay(todayKey);
+  const { people, person, setPersonId, dayQuery, dayMeals } = usePlannerDay(todayKey);
 
   const listsQuery = useAllShoppingListsQuery();
   const lists = listsQuery.data ?? [];
@@ -40,6 +37,8 @@ export function DashboardScreen() {
   // The request failed and there's nothing older to show: say so, instead of "no lists"
   const listsFailed = listsQuery.isError && !listsQuery.data;
   const mealsFailed = dayQuery.isError && !dayQuery.data;
+  // Lists that still have something to buy - "in 3 lists" on the tile
+  const listsToBuy = lists.filter((list) => list.itemsIn > list.completedCount).length;
   // Everything still to buy, across all lists
   const toBuy = lists.reduce(
     (sum, list) => sum + Math.max(0, list.itemsIn - list.completedCount),
@@ -52,7 +51,7 @@ export function DashboardScreen() {
   return (
     <div className="relative z-10 h-full w-full overflow-y-auto p-4 pt-[max(16px,var(--safe-top))] pb-6">
       {/* === NAGLOWEK === */}
-      <header className="pb-3">
+      <header className="pb-5">
         <p className="text-sm text-muted-foreground first-letter:uppercase">
           {format(today, "EEEE, d MMMM", { locale: dateLocale })}
         </p>
@@ -75,75 +74,73 @@ export function DashboardScreen() {
             {me ? (
               <MemberAvatar name={me.name} color={me.color} className="size-10 text-base" />
             ) : (
-              <span className="flex size-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+              <span className="flex size-10 items-center justify-center rounded-full bg-card text-muted-foreground">
                 <UserRoundIcon className="size-5" />
               </span>
             )}
           </button>
         </div>
-        {toBuy > 0 && (
-          <button
-            type="button"
-            onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
-            // -my-1.5 keeps the 44px tap area but lets the button take only 32px of layout
-            className="-my-1.5 -ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 text-sm text-muted-foreground transition-opacity active:opacity-60 motion-reduce:transition-none"
-          >
-            <ShoppingCartIcon className="size-4" />
-            <span>
-              <span className="font-medium text-foreground tabular-nums">
-                {toBuy}
-              </span>{" "}
-              {t("app.dashboard.toBuy")}
-            </span>
-            <ChevronRightIcon className="size-4 opacity-60" />
-          </button>
-        )}
       </header>
 
       <div className="flex flex-col gap-6">
-        {/* === KUPONY: the one card on this screen, because it's the one with a deadline === */}
-        <DashboardDeposits />
+        {/* === KAFELKI: the three answers at a glance - money that can run out, what's left to
+            buy, what's next to eat. Each opens its screen. === */}
+        <div className="grid grid-cols-2 gap-3">
+          <DashboardDeposits className="col-span-2" />
+          <DashboardTile
+            icon={ShoppingCartIcon}
+            label={t("app.dashboard.toBuyTitle")}
+            value={toBuy}
+            detail={
+              isLoadingLists
+                ? undefined
+                : toBuy > 0
+                  ? t("app.dashboard.toBuyInLists", { count: listsToBuy })
+                  : t("app.dashboard.allBought")
+            }
+            onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
+          />
+          <DashboardNextMeal meals={dayMeals} />
+        </div>
 
-        {/* === POSILKI NA DZIS: one compact card, a row per dish === */}
-        <section>
-          <DashboardCardHeader
-            icon={CalendarDaysIcon}
-            title={t("app.dashboard.mealsCardTitle")}
-            actionLabel={t("app.dashboard.mealsCardActionLabel")}
-            onAction={() => navigate(ROUTES.PLANNER)}
-          >
-            <DashboardPersonPicker
-              people={people}
-              person={person}
-              onSelect={setPersonId}
-            />
-          </DashboardCardHeader>
+        {/* === POSILKI NA DZIS: the full day, a row per dish. Hidden only when nobody has
+            anything today - then the "Dziś" tile above already invites to plan. With one person
+            picked it stays, so the picker is still there to switch back. === */}
+        {(dayMeals.length > 0 || mealsFailed || person !== null) && (
+          <section>
+            <DashboardCardHeader
+              title={t("app.dashboard.mealsCardTitle")}
+              actionLabel={t("app.dashboard.mealsCardActionLabel")}
+              onAction={() => navigate(ROUTES.PLANNER)}
+            >
+              <DashboardPersonPicker people={people} person={person} onSelect={setPersonId} />
+            </DashboardCardHeader>
 
-          {dayMeals.length > 0 ? (
-            <DashboardMeals meals={dayMeals} people={people} person={person} />
-          ) : (
-            // Nothing planned: an invitation to plan, not an empty gap (not while still loading)
-            !dayQuery.isLoading &&
-            (mealsFailed ? (
+            {dayMeals.length > 0 ? (
+              <DashboardMeals meals={dayMeals} people={people} person={person} />
+            ) : mealsFailed ? (
               <EmptyInvite
                 label={t("app.dashboard.mealsNotLoaded")}
+                action={t("app.dashboard.retry")}
                 onClick={() => dayQuery.refetch()}
               />
             ) : (
-              <EmptyInvite
-                label={t("app.dashboard.mealsEmpty")}
-                onClick={() => navigate(ROUTES.PLANNER)}
-              />
-            ))
-          )}
-        </section>
+              !dayQuery.isLoading && (
+                <EmptyInvite
+                  label={t("app.dashboard.mealsEmpty")}
+                  action={t("app.dashboard.mealsEmptyAction")}
+                  onClick={() => navigate(ROUTES.PLANNER)}
+                />
+              )
+            )}
+          </section>
+        )}
 
         {/* === LISTY ZAKUPOW: one grouped card with rows, so it reads differently from the meals.
             Always there once loaded - with no lists it's an invitation, like the meals. === */}
         {!isLoadingLists && (
           <section>
             <DashboardCardHeader
-              icon={ListChecksIcon}
               title={t("app.dashboard.shopingCardTitle")}
               actionLabel={t("app.dashboard.shopingCardActionLabel")}
               onAction={() => navigate(ROUTES.SHOPPING_LISTS)}
@@ -151,46 +148,45 @@ export function DashboardScreen() {
             {listsFailed ? (
               <EmptyInvite
                 label={t("app.dashboard.shopingCardNotLoaded")}
+                action={t("app.dashboard.retry")}
                 onClick={() => listsQuery.refetch()}
               />
             ) : lists.length === 0 ? (
               <EmptyInvite
                 label={t("app.dashboard.shopingCardEmpty")}
+                action={t("app.dashboard.shopingCardEmptyAction")}
                 onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
               />
             ) : (
-              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                {lists.slice(0, DASHBOARD_MAX_LISTS).map((list) => (
+              <ul className="overflow-hidden rounded-xl bg-card">
+                {lists.slice(0, DASHBOARD_MAX_LISTS).map((list, index) => (
                   <li key={list.id}>
                     <button
                       type="button"
                       onClick={() => navigate(ROUTES.LIST_DETAIL(list.id))}
-                      className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors active:bg-muted motion-reduce:transition-none"
+                      className="block w-full px-4 text-left transition-colors active:bg-muted motion-reduce:transition-none"
                     >
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">
-                          {list.name}
-                        </span>
-                        <span className="block text-xs text-muted-foreground tabular-nums">
-                          {list.itemsIn === 0
-                            ? t("app.dashboard.shopingListEmpty")
-                            : t("app.dashboard.shopingListProgress", {
-                                done: list.completedCount,
-                                total: list.itemsIn,
-                              })}
-                        </span>
-                        {list.itemsIn > 0 && (
-                          <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-secondary">
-                            <span
-                              className="block h-full rounded-full bg-highlight"
-                              style={{
-                                width: `${Math.round((list.completedCount / list.itemsIn) * 100)}%`,
-                              }}
-                            />
-                          </span>
+                      {/* Separator inset from the card edges, none above the first row */}
+                      <span
+                        className={cn(
+                          "flex min-h-14 items-center gap-3 py-2",
+                          index > 0 && "border-t border-border/60",
                         )}
+                      >
+                        <ProgressRing done={list.completedCount} total={list.itemsIn} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-medium">{list.name}</span>
+                          <span className="block text-xs text-muted-foreground tabular-nums">
+                            {list.itemsIn === 0
+                              ? t("app.dashboard.shopingListEmpty")
+                              : t("app.dashboard.shopingListProgress", {
+                                  done: list.completedCount,
+                                  total: list.itemsIn,
+                                })}
+                          </span>
+                        </span>
+                        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground opacity-60" />
                       </span>
-                      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground opacity-60" />
                     </button>
                   </li>
                 ))}

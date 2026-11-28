@@ -1,13 +1,22 @@
-// A dashed, tappable row for a section with nothing in it yet: it says what's missing and
-// takes you to where you'd add it
-export function EmptyInvite({ label, onClick }: { label: string; onClick: () => void }) {
+// A card for a section with nothing in it yet: what's missing on the left, what to do about it
+// on the right (the only orange in it). The whole card is the button.
+export function EmptyInvite({
+  label,
+  action,
+  onClick,
+}: {
+  label: string;
+  action: string;
+  onClick: () => void;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-12 w-full items-center justify-center rounded-xl border border-dashed border-border px-3 text-sm text-muted-foreground transition-colors active:bg-muted motion-reduce:transition-none"
+      className="flex min-h-12 w-full items-center gap-3 rounded-xl bg-card px-4 py-3 text-left transition-colors active:bg-muted motion-reduce:transition-none"
     >
-      {label}
+      <span className="min-w-0 flex-1 text-sm text-muted-foreground">{label}</span>
+      <span className="shrink-0 text-sm font-medium text-highlight">{action}</span>
     </button>
   );
 }

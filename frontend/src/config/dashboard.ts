@@ -2,15 +2,12 @@ import type { MealSlot } from "@shared/types";
 
 // Tweak the home screen here
 
-// How many deposit vouchers the card lists (soonest expiry first); the rest is a "+N more" away
-export const DASHBOARD_MAX_DEPOSITS = 2;
-
-// A voucher with this many days left or fewer gets the loud "about to expire" pill
+// A voucher with this many days left or fewer turns the coupons tile orange
 // (0 = only the ones expiring today, 1 = today and tomorrow)
 export const DASHBOARD_URGENT_DAYS = 1;
 
 // From this hour on (0-24) a meal counts as over: today's meals card folds it to one line,
-// and it opens with a tap. 24 = never folded (the last meal of the day).
+// and it opens with a tap; the "next meal" tile skips it. 24 = never over (the last meal).
 export const DASHBOARD_MEAL_ENDS_AT: Record<MealSlot, number> = {
   breakfast: 10,
   second_breakfast: 12,

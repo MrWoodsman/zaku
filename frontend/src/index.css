@@ -31,7 +31,9 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --background: oklch(1 0 0);
+  /* Light grey page with white cards (like iOS grouped lists): a card stands out by its
+     surface, so it needs no border. The same warm grey as the rest of the palette. */
+  --background: oklch(0.967 0.002 75);
   --foreground: oklch(0.147 0.004 49.25);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.147 0.004 49.25);
@@ -70,6 +72,9 @@
      shadcn's --accent (neutral hover/muted surface color) above. */
   --highlight: oklch(0.75 0.183 55.934); /* orange-400 */
   --highlight-foreground: oklch(0.98 0.016 73.684); /* orange-50 */
+  /* A deeper orange for a filled surface with white text on it (the urgent dashboard tile) -
+     --highlight is too light for white text to read */
+  --highlight-strong: oklch(0.56 0.18 42);
 
   /* Default to 0 - a regular browser tab already has its own chrome (Safari's
      address bar, Chrome's toolbar) reserving space around notches/the home
@@ -189,6 +194,7 @@ body {
   --color-progres-dots: var(--progres-dots);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-highlight-strong: var(--highlight-strong);
 }
 
 .dark {

@@ -26,22 +26,56 @@
     "welcomeTitle": "Dzień dobry",
     "welcomeTitleNamed": "Cześć, {name}",
     "profile": "Twój profil i ustawienia",
-    "toBuy": "do kupienia",
     "mealsCardTitle": "Posiłki na dziś",
-    "mealsNotLoaded": "Nie udało się wczytać planu - dotknij, aby spróbować ponownie",
-    "mealsEmpty": "Nic nie zaplanowano na dziś",
+    "mealsNotLoaded": "Nie udało się wczytać planu",
     "shopingCardTitle": "Listy zakupów",
     "shopingCardActionLabel": "Wszystkie",
-    "shopingCardNotLoaded": "Nie udało się wczytać list - dotknij, aby spróbować ponownie",
+    "shopingCardNotLoaded": "Nie udało się wczytać list",
     "shopingCardEmpty": "Nie masz jeszcze list zakupów",
     "shopingListEmpty": "Pusta lista",
     "shopingListProgress": "{done} z {total} kupione",
-    "mealsCardActionLabel": "Plan",
-    "depositCardTitle": "Kupony do wykorzystania",
-    "depositCardEmptyTitle": "Kupony kaucyjne",
-    "depositCardActionLabel": "Kaucje",
+    "mealsCardActionLabel": "Planer",
     "depositCardEmpty": "Nie masz kuponów do wykorzystania",
-    "depositCardMore": "+{count} więcej"
+    "depositSectionTitle": "Kupony",
+    "depositCardCount": {
+      "one": "{count} kupon do wykorzystania",
+      "few": "{count} kupony do wykorzystania",
+      "many": "{count} kuponów do wykorzystania",
+      "other": "{count} kuponu do wykorzystania"
+    },
+    "depositCardEmptyAction": "Dodaj kupon",
+    "mealsEmptyAction": "Zaplanuj",
+    "shopingCardEmptyAction": "Utwórz listę",
+    "retry": "Spróbuj ponownie",
+    "toBuyTitle": "Do kupienia",
+    "toBuyInLists": {
+      "one": "na {count} liście",
+      "few": "na {count} listach",
+      "many": "na {count} listach",
+      "other": "na {count} listy"
+    },
+    "allBought": "Wszystko kupione",
+    "today": "Dziś",
+    "nothingMoreToday": "Na dziś koniec",
+    "moreMeals": {
+      "one": "+{count} danie",
+      "few": "+{count} dania",
+      "many": "+{count} dań",
+      "other": "+{count} dania"
+    },
+    "mealsTileEmpty": "Nic w planie",
+    "urgentWhen": {
+      "today": "dziś",
+      "tomorrow": "jutro",
+      "soon": "do jutra"
+    },
+    "depositUrgentMany": {
+      "one": "{count} kupon na {amount} wygasa {when}",
+      "few": "{count} kupony na {amount} wygasają {when}",
+      "many": "{count} kuponów na {amount} wygasa {when}",
+      "other": "{count} kuponu na {amount} wygasa {when}"
+    },
+    "mealsEmpty": "Nic nie zaplanowano na dziś"
   },
   "onboarding": {
     "welcomeTitle": "Witaj!",

@@ -33,13 +33,12 @@ export function DashboardPersonPicker({ people, person, onSelect }: DashboardPer
           type="button"
           aria-label={t("planner.person.whose")}
           // 32px tall; the pseudo-element stretches the tap area to 44px
-          className="relative inline-flex h-8 items-center gap-0.5 rounded-full border border-border bg-secondary/50 pr-1.5 pl-1 transition-transform duration-160 ease-snappy after:absolute after:-inset-x-1 after:-inset-y-1.5 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+          className="relative inline-flex h-8 items-center gap-0.5 rounded-full bg-card pr-1.5 pl-1 transition-transform duration-160 ease-snappy after:absolute after:-inset-x-1 after:-inset-y-1.5 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
           // What's listed is what the button shows: the person's color, or neutral for everyone
           style={
             person
               ? {
                   backgroundColor: `color-mix(in oklab, ${person.color} 18%, transparent)`,
-                  borderColor: `color-mix(in oklab, ${person.color} 55%, transparent)`,
                 }
               : undefined
           }

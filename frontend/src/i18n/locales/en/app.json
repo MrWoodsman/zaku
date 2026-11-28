@@ -23,25 +23,51 @@
     "helpClose": "Got it, close"
   },
   "dashboard": {
-    "welcomeTitle": "Good Morning",
+    "welcomeTitle": "Good morning",
     "welcomeTitleNamed": "Hi, {name}",
     "profile": "Your profile and settings",
-    "toBuy": "to buy",
-    "mealsCardTitle": "Today's Meals",
+    "mealsCardTitle": "Today's meals",
     "mealsCardActionLabel": "Planner",
-    "mealsNotLoaded": "Couldn't load the plan - tap to try again",
-    "mealsEmpty": "Nothing planned for today",
+    "mealsNotLoaded": "Couldn't load the plan",
     "shopingCardTitle": "Shopping lists",
     "shopingCardActionLabel": "All",
-    "shopingCardNotLoaded": "Couldn't load the lists - tap to try again",
+    "shopingCardNotLoaded": "Couldn't load the lists",
     "shopingCardEmpty": "You don't have any shopping lists yet",
     "shopingListEmpty": "Empty list",
     "shopingListProgress": "{done} of {total} bought",
-    "depositCardTitle": "Vouchers to use",
-    "depositCardEmptyTitle": "Deposit vouchers",
-    "depositCardActionLabel": "Deposit",
     "depositCardEmpty": "You have no vouchers to use",
-    "depositCardMore": "+{count} more"
+    "depositSectionTitle": "Vouchers",
+    "depositCardCount": {
+      "one": "{count} voucher to use",
+      "other": "{count} vouchers to use"
+    },
+    "depositCardEmptyAction": "Add voucher",
+    "mealsEmptyAction": "Plan",
+    "shopingCardEmptyAction": "Create list",
+    "retry": "Try again",
+    "toBuyTitle": "To buy",
+    "toBuyInLists": {
+      "one": "on {count} list",
+      "other": "on {count} lists"
+    },
+    "allBought": "All bought",
+    "today": "Today",
+    "nothingMoreToday": "Done for today",
+    "moreMeals": {
+      "one": "+{count} more dish",
+      "other": "+{count} more dishes"
+    },
+    "mealsTileEmpty": "Nothing planned",
+    "urgentWhen": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "soon": "by tomorrow"
+    },
+    "depositUrgentMany": {
+      "one": "{count} voucher worth {amount} expires {when}",
+      "other": "{count} vouchers worth {amount} expire {when}"
+    },
+    "mealsEmpty": "Nothing planned for today"
   },
   "onboarding": {
     "welcomeTitle": "Welcome!",

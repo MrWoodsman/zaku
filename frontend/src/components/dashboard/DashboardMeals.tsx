@@ -42,28 +42,31 @@ export function DashboardMeals({ meals, people, person }: DashboardMealsProps) {
       return next;
     });
 
+  // One card, groups one under another: a small label, then the dishes. Groups are split by a
+  // hairline inset from the card edges (like the lists card); dishes inside a group by space only,
+  // so every row lines up on the same left edge as its label.
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-      {groups.map(({ slot, label, meals: slotMeals }) => {
+    <div className="overflow-hidden rounded-xl bg-card py-1">
+      {groups.map(({ slot, label, meals: slotMeals }, index) => {
         const isOver = hour >= DASHBOARD_MEAL_ENDS_AT[slot];
         const isOpen = !isOver || opened.has(slot);
         // Folded: the first dish and how many more there are
-        const summary = slotMeals[0].title + (slotMeals.length > 1 ? ` +${slotMeals.length - 1}` : "");
+        const summary =
+          slotMeals[0].title + (slotMeals.length > 1 ? ` +${slotMeals.length - 1}` : "");
 
         return (
-          <li key={slot}>
+          <section key={slot}>
+            {index > 0 && <div className="mx-4 my-1 border-t border-border/60" aria-hidden="true" />}
+
             {isOver ? (
               <button
                 type="button"
                 onClick={() => toggle(slot)}
                 aria-expanded={isOpen}
-                className="flex min-h-11 w-full items-center gap-2 px-3 text-left transition-colors active:bg-muted motion-reduce:transition-none"
+                className="flex min-h-11 w-full items-center gap-2 px-4 text-left transition-colors active:bg-muted motion-reduce:transition-none"
               >
-                {/* Fixed width, so the folded dishes line up under each other */}
-                <span className="w-24 shrink-0 truncate text-xs font-medium text-muted-foreground">
-                  {label}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
+                <span className="shrink-0 text-xs font-medium text-muted-foreground">{label}</span>
+                <span className="min-w-0 flex-1 truncate text-right text-sm text-muted-foreground">
                   {isOpen ? "" : summary}
                 </span>
                 <ChevronDownIcon
@@ -74,24 +77,28 @@ export function DashboardMeals({ meals, people, person }: DashboardMealsProps) {
                 />
               </button>
             ) : (
-              <p className="px-3 pt-2.5 pb-1 text-xs font-medium text-muted-foreground">{label}</p>
+              <h3 className="px-4 pt-2.5 text-xs font-medium text-muted-foreground">{label}</h3>
             )}
 
             {isOpen && (
-              <ul className="divide-y divide-border/60">
+              <ul>
                 {slotMeals.map((meal) => (
                   <MealRow key={meal.id} meal={meal} people={people} person={person} />
                 ))}
               </ul>
             )}
-          </li>
+          </section>
         );
       })}
-    </ul>
+    </div>
   );
 }
 
-function MealRow({ meal, people, person }: { meal: PlannerMeal } & Omit<DashboardMealsProps, "meals">) {
+function MealRow({
+  meal,
+  people,
+  person,
+}: { meal: PlannerMeal } & Omit<DashboardMealsProps, "meals">) {
   const { t } = useLanguage();
   const navigate = useNavigate();
 
@@ -112,14 +119,14 @@ function MealRow({ meal, people, person }: { meal: PlannerMeal } & Omit<Dashboar
             `${ROUTES.RECIPES_VIEW(meal.recipe_id)}${meal.servings ? `?servings=${meal.servings}` : ""}`,
           )
         }
-        className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors enabled:active:bg-muted motion-reduce:transition-none"
+        className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors enabled:active:bg-muted motion-reduce:transition-none"
       >
         {/* The dish's photo; no photo = the recipe tile, or a dashed pencil for a plain note
             (same as in the planner) */}
         {meal.image_url ? (
           <img src={meal.image_url} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
         ) : isRecipe ? (
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground">
             <ChefHatIcon className="size-5" />
           </span>
         ) : (

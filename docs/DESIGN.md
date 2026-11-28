@@ -1,0 +1,112 @@
+# Wygląd Zaku - standard
+
+Jedno miejsce z zasadami wyglądu, żeby każdy ekran wyglądał tak samo i nie trzeba było
+zgadywać. Styl: **„Grafit dopracowany”** - czysto, premium, wygodnie. Wzorcem jest ekran
+główny (`pages/DashboardScreen.tsx`) i Ustawienia.
+
+Zanim zmienisz UI: przeczytaj to, potem skill `apple-design` (dotyk, ruch, dostępność).
+Jeśli coś tu nie pasuje do nowej potrzeby - najpierw zmień ten plik, potem kod.
+
+## 1. Trzy zasady
+
+1. **Powierzchnie zamiast obramowań.** Karta odcina się od tła jaśniejszym kolorem, nie ramką.
+   Linie tylko jako cienkie separatory wierszy w środku karty.
+2. **Pomarańczowy tylko tam, gdzie coś znaczy** (najwyżej ~10% ekranu): aktywna zakładka,
+   akcja („Zaplanuj”, „Dodaj kupon”), zaznaczenie, postęp, pilny status. Nigdy jako ozdoba
+   (kolorowe tło karty, kafelek pod ikoną, kolorowy nagłówek).
+3. **Hierarchia typografią.** Najważniejsza jest wartość (kwota, liczba, nazwa), etykieta jest
+   mała i szara. „150” ważniejsze niż „Do kupienia”.
+
+## 2. Kolory (tokeny z `index.css`)
+
+| Do czego | Klasa | Uwagi |
+|---|---|---|
+| Tło ekranu | `bg-background` | jasny: ciepła szarość, ciemny: prawie czarny |
+| Karta, kafelek | `bg-card` | jasny: biała, ciemny: grafit |
+| Tekst główny / drugorzędny | `text-foreground` / `text-muted-foreground` | bez `opacity` na tekście |
+| Separator w karcie | `border-border/60` | zawsze wcięty od krawędzi karty |
+| Akcent (tekst, ikona, postęp) | `text-highlight`, `stroke-highlight`, `bg-highlight` | |
+| Wypełniona pilna karta | `bg-highlight-strong text-white` | głębszy pomarańcz - biały tekst czytelny |
+| Delikatne tło akcentu | `bg-highlight/15` | tylko małe elementy (np. ✓ ukończonej listy) |
+
+Zakazane w nowym kodzie: `border border-border` na kartach, `bg-highlight/10` + `border-highlight/20`
+jako tło sekcji, `bg-secondary` na samym tle ekranu (w jasnym motywie znika - użyj `bg-card`).
+
+## 3. Kształt i odstępy
+
+- **Rogi: jeden promień dla kart i kafelków - `rounded-xl` (14 px).** Nie `rounded-2xl` (18 px).
+  W środku karty mniejsze: zdjęcia/miniatury `rounded-lg`, okrągłe rzeczy `rounded-full`.
+- Siatka 4/8 px. Wnętrze karty `px-4`, kafelka `p-4`. Odstęp między sekcjami `gap-6`,
+  między kafelkami `gap-3`, pod nagłówkiem ekranu `pb-5`.
+- Ekran: `p-4 pt-[max(16px,var(--safe-top))]`.
+
+## 4. Typografia
+
+Font: **Inter** (bez zmian). Najwyżej 4 rozmiary na ekranie:
+
+| Rola | Klasy |
+|---|---|
+| Tytuł ekranu | `text-3xl font-semibold tracking-tight` (dashboard) / `text-2xl font-bold tracking-tight` |
+| Duża wartość (kwota, liczba) | `text-3xl font-semibold leading-none tracking-[-0.03em] tabular-nums` |
+| Tekst w wierszu | `text-sm font-medium` (nazwa), `text-xs text-muted-foreground` (dopisek) |
+| Etykieta sekcji | `text-xs font-medium tracking-wider uppercase text-muted-foreground` |
+
+Liczby, kwoty, „2 z 12” - zawsze `tabular-nums`.
+
+## 5. Gotowe klocki - używaj zamiast pisać od nowa
+
+| Klocek | Plik | Kiedy |
+|---|---|---|
+| Nagłówek sekcji | `components/dashboard/DashboardCardHeader.tsx` | szara etykieta + link „Planer ›” nad kartą |
+| Kafelek | `components/dashboard/DashboardTile.tsx` | etykieta + duża wartość + 1 linia; `urgent` tylko dla dziś/jutro |
+| Pusty stan | `components/dashboard/EmptyInvite.tsx` | karta: opis po lewej, jedna pomarańczowa akcja po prawej |
+| Postęp listy | `components/dashboard/ProgressRing.tsx` | 40 px po lewej w wierszu listy |
+| Avatar domownika | `components/members/MemberAvatar.tsx` | kolor + pierwsza litera |
+| Ustawienia | `components/settings/SettingsSection.tsx`, `SettingsRow.tsx` | sekcje i wiersze ustawień |
+| Ładowanie ekranu | `components/common/ScreenSkeleton.tsx`, `ui/skeleton.tsx` | zamiast spinnera |
+
+## 6. Wzorce
+
+**Karta z wierszami** (listy, posiłki):
+- `rounded-xl bg-card overflow-hidden`, bez ramki.
+- Wiersz: `min-h-14`, `px-4`, element 40 px po lewej (zdjęcie / kółko postępu / avatar),
+  nazwa + dopisek, po prawej strzałka `ChevronRight` `text-muted-foreground opacity-60`.
+- Separator wcięty: na wewnętrznym elemencie `border-t border-border/60`, nie nad pierwszym
+  wierszem. Wszystko w karcie zaczyna się od tej samej lewej linii.
+- Grupy w karcie (np. pory dnia): mała etykieta `text-xs`, separator tylko między grupami.
+
+**Kafelki** (górę ekranu głównego): siatka `grid grid-cols-2 gap-3`, szeroki kafelek
+`col-span-2`. Kafelek pełny pomarańczowy tylko gdy coś wymaga uwagi **dziś/jutro**
+(`DASHBOARD_URGENT_DAYS`). Kilka pilnych rzeczy naraz - podsumuj („2 kupony na 7,00 zł
+wygasają jutro”), nie pokazuj tylko pierwszej.
+
+**Nagłówek ekranu głównego**: data (mała, szara), pod nią tytuł i avatar w jednym wierszu,
+wyśrodkowane względem siebie.
+
+**Puste stany**: zawsze mówią, czego brakuje, i dają jedną akcję. Nie duplikuj tego samego
+zaproszenia w dwóch miejscach, chyba że inaczej znikłaby kontrolka (np. wybór osoby).
+
+**Nie chowaj kontrolek razem z treścią.** Jeśli filtr (np. wybór osoby) może dać pusty wynik,
+karta z filtrem zostaje, z pustym stanem w środku.
+
+## 7. Dotyk i ruch
+
+- Cel dotyku min. **44 px** (mniejsze przyciski: `after:absolute after:-inset-…`).
+- Wciśnięcie: karty/kafelki `active:scale-[0.98]`, małe okrągłe `active:scale-95`, wiersze
+  `active:bg-muted`, linki tekstowe `active:opacity-60`. Zawsze z `transition-…
+  duration-160 ease-snappy` i `motion-reduce:transition-none` (+ `motion-reduce:active:scale-100`).
+- Animujemy tylko `transform` i `opacity`. Nigdy `transition: all`.
+
+## 8. Teksty
+
+- Wszystko przez `t()` (PL i EN, `frontend/src/i18n`). Polska odmiana przez formy plural
+  (`one / few / many / other`).
+- Krótko i konkretnie: „Cześć, Mikołaj”, „Nic w planie”, „Zaplanuj”. Bez „proszę”,
+  bez wykrzykników w komunikatach systemu.
+- Etykiety bez kropki na końcu, opisy z kropką.
+
+## 9. Stan przejścia na nowy wygląd
+
+Zrobione: ekran główny, Ustawienia (+ Domownicy), kolory bazowe.
+Do przerobienia (mają jeszcze `border border-border` / pomarańczowe tła): Listy zakupów,
+lista (szczegóły), Kaucja, Planer, Przepisy, nakładki (drawery).
