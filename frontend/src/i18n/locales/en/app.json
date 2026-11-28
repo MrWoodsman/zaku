@@ -24,7 +24,8 @@
   },
   "dashboard": {
     "welcomeTitle": "Good Morning",
-    "welcomeTitleNamed": "Good morning, {name}",
+    "welcomeTitleNamed": "Hi, {name}",
+    "profile": "Your profile and settings",
     "toBuy": "to buy",
     "mealsCardTitle": "Today's Meals",
     "mealsCardActionLabel": "Planner",

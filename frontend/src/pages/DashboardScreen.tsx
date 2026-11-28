@@ -6,6 +6,7 @@ import { DashboardPersonPicker } from "@/components/dashboard/DashboardPersonPic
 import { EmptyInvite } from "@/components/dashboard/EmptyInvite";
 import { DASHBOARD_MAX_LISTS } from "@/config/dashboard";
 import { ROUTES } from "@/config/routes";
+import { MemberAvatar } from "@/components/members/MemberAvatar";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
 import { useMe } from "@/hooks/useMembers";
 import { usePlannerDay } from "@/hooks/usePlannerDay";
@@ -16,6 +17,7 @@ import {
   ChevronRightIcon,
   ListChecksIcon,
   ShoppingCartIcon,
+  UserRoundIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -54,11 +56,31 @@ export function DashboardScreen() {
         <p className="text-sm text-muted-foreground first-letter:uppercase">
           {format(today, "EEEE, d MMMM", { locale: dateLocale })}
         </p>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          {me
-            ? t("app.dashboard.welcomeTitleNamed", { name: me.name })
-            : t("app.dashboard.welcomeTitle")}
-        </h1>
+        {/* Title and avatar share one row, centered on each other - like the large title and
+            profile picture in iOS apps. Short greeting ("Cześć, Mikołaj") so the name fits. */}
+        <div className="flex items-center gap-3">
+          <h1 className="min-w-0 flex-1 text-3xl font-semibold tracking-tight text-balance break-words">
+            {me
+              ? t("app.dashboard.welcomeTitleNamed", { name: me.name })
+              : t("app.dashboard.welcomeTitle")}
+          </h1>
+
+          {/* Opens Settings, where the card at the top says who this phone is */}
+          <button
+            type="button"
+            onClick={() => navigate(ROUTES.SETTINGS)}
+            aria-label={t("app.dashboard.profile")}
+            className="relative shrink-0 rounded-full transition-transform duration-160 ease-snappy after:absolute after:-inset-0.5 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+          >
+            {me ? (
+              <MemberAvatar name={me.name} color={me.color} className="size-10 text-base" />
+            ) : (
+              <span className="flex size-10 items-center justify-center rounded-full bg-secondary text-muted-foreground">
+                <UserRoundIcon className="size-5" />
+              </span>
+            )}
+          </button>
+        </div>
         {toBuy > 0 && (
           <button
             type="button"

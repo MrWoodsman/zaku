@@ -24,7 +24,8 @@
   },
   "dashboard": {
     "welcomeTitle": "Dzień dobry",
-    "welcomeTitleNamed": "Dzień dobry, {name}",
+    "welcomeTitleNamed": "Cześć, {name}",
+    "profile": "Twój profil i ustawienia",
     "toBuy": "do kupienia",
     "mealsCardTitle": "Posiłki na dziś",
     "mealsNotLoaded": "Nie udało się wczytać planu - dotknij, aby spróbować ponownie",
