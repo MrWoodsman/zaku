@@ -7,6 +7,7 @@ import { EmptyInvite } from "@/components/dashboard/EmptyInvite";
 import { DASHBOARD_MAX_LISTS } from "@/config/dashboard";
 import { ROUTES } from "@/config/routes";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
+import { useMe } from "@/hooks/useMembers";
 import { usePlannerDay } from "@/hooks/usePlannerDay";
 import { toDateKey } from "@/utils/plannerDates";
 import { format } from "date-fns";
@@ -43,6 +44,9 @@ export function DashboardScreen() {
     0,
   );
 
+  // The greeting uses your name once this phone knows who you are (Settings -> who are you)
+  const me = useMe();
+
   return (
     <div className="relative z-10 h-full w-full overflow-y-auto p-4 pt-[max(16px,var(--safe-top))] pb-6">
       {/* === NAGLOWEK === */}
@@ -51,7 +55,9 @@ export function DashboardScreen() {
           {format(today, "EEEE, d MMMM", { locale: dateLocale })}
         </p>
         <h1 className="text-3xl font-semibold tracking-tight">
-          {t("app.dashboard.welcomeTitle")}
+          {me
+            ? t("app.dashboard.welcomeTitleNamed", { name: me.name })
+            : t("app.dashboard.welcomeTitle")}
         </h1>
         {toBuy > 0 && (
           <button
