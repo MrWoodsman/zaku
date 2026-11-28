@@ -95,8 +95,9 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
         <Button
-          variant="secondary"
-          size="icon"
+          variant="surface"
+          size="icon-lg"
+          aria-label={t("shopping.listOptions.title")}
           onClick={(e: React.MouseEvent<HTMLButtonElement>) => e.currentTarget.blur()}
         >
           <Settings className="size-4" />
@@ -109,14 +110,14 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
         </DrawerHeader>
 
         <div className="flex flex-col gap-5">
-          <div className="bg-secondary/80 rounded-xl overflow-hidden flex flex-col border border-border/50">
+          <div className="flex flex-col overflow-hidden rounded-xl bg-card">
             {/* Bulk but easy to undo (one undoes the other) -> short hold */}
             <HoldToConfirmButton
               variant="ghost"
               layout="row"
               duration="short"
               hint={t("shopping.listOptions.holdMarkAll")}
-              className="justify-start h-13 rounded-none border-b border-border/50 font-medium"
+              className="justify-start h-13 rounded-none border-b border-border/60 font-medium"
               onConfirm={() =>
                 markAllMutation.mutate(undefined, {
                   onSuccess: () => onSuccessAction(t("shopping.listOptions.markedAll")),
@@ -133,7 +134,7 @@ export function ItemsInListOverlay({ listID, items = [] }: ItemsInListOverlayPro
               layout="row"
               duration="short"
               hint={t("shopping.listOptions.holdUnmark")}
-              className="justify-start h-13 rounded-none border-b border-border/50 font-medium"
+              className="justify-start h-13 rounded-none border-b border-border/60 font-medium"
               onConfirm={() =>
                 resetAllMutation.mutate(undefined, {
                   onSuccess: () => onSuccessAction(t("shopping.listOptions.unmarkedAll")),

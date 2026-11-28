@@ -1,10 +1,10 @@
 // TYPES
 import { useEffect, useRef } from "react";
+import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { useItemsCompletedQuery } from "@/hooks/useItems";
 import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
 import { NotFound } from "@/components/common/NotFound";
 import { ClockCheckIcon, Loader2Icon, Check } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import type { HistoryItem, ShoppingItem } from "@shared/types";
 import { convertTimeToHHMM } from "@/utils/convertTimetoHHMM";
@@ -51,20 +51,14 @@ export function LogsScreen() {
 
   return (
     <div className="shopping-lists-list h-full flex flex-col bg-background">
-      {/* TOP NAVIGATION */}
-      <div className="pt-[max(8px,var(--safe-top))] px-2 pb-2 bg-background border-b z-50 flex items-center gap-2 shrink-0">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
-          <ClockCheckIcon size={18} />
-        </div>
-        <h1 className="font-semibold text-lg">{t("shopping.history.title")}</h1>
-      </div>
+      <ScreenHeader title={t("shopping.history.title")} />
 
       {/* CONTENT */}
       {items.length === 0 ? (
-        <div className="flex-1 p-4">
-          <Empty className="h-full border border-dashed">
+        <div className="flex-1 px-4 pb-4">
+          <Empty className="h-full rounded-xl bg-card">
             <EmptyHeader>
-              <EmptyMedia className="size-14 rounded-2xl bg-highlight/10 text-highlight">
+              <EmptyMedia className="size-14 rounded-full bg-secondary text-muted-foreground">
                 <ClockCheckIcon className="size-6" />
               </EmptyMedia>
               <EmptyTitle>{t("shopping.history.emptyTitle")}</EmptyTitle>
@@ -76,15 +70,15 @@ export function LogsScreen() {
           </Empty>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto px-2 pt-2 space-y-4 scrollbar-gutter-stable pb-4">
+        <div className="flex-1 overflow-y-auto px-4 space-y-6 scrollbar-gutter-stable pb-4">
           {Object.entries(groupedItems)
             .sort(([dayA], [dayB]) => (dayA < dayB ? 1 : -1))
             .map(([day, items]: [string, HistoryItem[]]) => (
               <div key={day} className="day-group">
-                <h2 className="text-xs font-medium text-muted-foreground uppercase tracking-wider pl-1 mb-2">
+                <h2 className="px-1 pb-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                   {day}
                 </h2>
-                <div className="flex flex-col gap-2">
+                <div className="overflow-hidden rounded-xl bg-card [&>*:not(:first-child)_[data-row]]:border-t">
                   {items.map((item) => (
                     <HistoryItem item={item} key={item.id} />
                   ))}
@@ -115,23 +109,24 @@ export function HistoryItem({ item }: HistoryItemProps) {
   const { t } = useLanguage();
 
   return (
-    <Card className="overflow-visible border border-foreground/5 bg-card py-0 ring-0">
-      <CardContent className="flex items-center gap-3 px-3 py-2.5">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-highlight/10 text-highlight">
+    // A row inside the day's card - bought things, so a quiet check, not an orange one
+    <div className="pl-4">
+      <div data-row className="flex min-h-14 items-center gap-3 border-border/60 py-2 pr-4">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
           <Check className="size-4" />
-        </div>
+        </span>
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-sm font-medium">{item.name}</h1>
-          <h2 className="font-mono text-[12px] text-muted-foreground">
+          <p className="truncate text-sm font-medium">{item.name}</p>
+          <p className="text-xs text-muted-foreground tabular-nums">
             {item.quantity} {displayUnit(item.unit, t)}
-          </h2>
+          </p>
         </div>
 
-        <span className="shrink-0 font-mono text-sm text-muted-foreground">
+        <span className="shrink-0 text-sm text-muted-foreground tabular-nums">
           {convertTimeToHHMM(item.completed_at)}
         </span>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

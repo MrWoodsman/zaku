@@ -73,11 +73,11 @@ export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 autoFocus
-                className="border p-3 rounded-lg text-base text-foreground bg-background focus:outline-none focus:ring-2 focus:ring-primary w-full"
+                className="h-12 w-full rounded-xl bg-card px-4 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-highlight/50"
               />
               <div className="flex gap-2">
                 <Button
-                  variant="outline"
+                  variant="surface"
                   className="flex-1 h-11"
                   onClick={() => setIsEditingName(false)}
                 >
@@ -109,7 +109,7 @@ export function ListSettingsOverlay({ listId, listName }: ListSettingsProps) {
             /* WIDOK 2: NORMALNE PRZYCISKI */
             <>
               <Button
-                variant="secondary"
+                variant="surface"
                 className="justify-start h-14 text-base"
                 onClick={() => setIsEditingName(true)}
               >

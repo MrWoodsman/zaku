@@ -75,7 +75,7 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
-        <Button variant={"accent"} onClick={(e) => e.currentTarget.blur()}>
+        <Button variant={"accent"} size="lg" onClick={(e) => e.currentTarget.blur()}>
           {t("common.add")} <Plus className="size-4" />
         </Button>
       </DrawerTrigger>

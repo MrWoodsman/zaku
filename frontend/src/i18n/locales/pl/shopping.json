@@ -28,7 +28,9 @@
     "emptyDescription": "Nie znaleziono żadnej listy zakupowej",
     "addList": "Dodaj liste",
     "nothingFound": "Nic nie znaleziono",
-    "noMatchPrefix": "Nie znaleziono pasującej listy do `"
+    "noMatchPrefix": "Nie znaleziono pasującej listy do `",
+    "progress": "{done} z {total} kupione",
+    "empty": "Pusta lista"
   },
   "addList": {
     "title": "Utwórz nową listę",
@@ -92,5 +94,11 @@
   "units": {
     "pcs": "szt.",
     "pack": "opak."
+  },
+  "allToBuy": {
+    "one": "Wszystko do kupienia: {count} produkt",
+    "few": "Wszystko do kupienia: {count} produkty",
+    "many": "Wszystko do kupienia: {count} produktów",
+    "other": "Wszystko do kupienia: {count} produktu"
   }
 }

@@ -28,7 +28,9 @@
     "emptyDescription": "No shopping list found",
     "addList": "Add list",
     "nothingFound": "Nothing found",
-    "noMatchPrefix": "No list matching `"
+    "noMatchPrefix": "No list matching `",
+    "progress": "{done} of {total} bought",
+    "empty": "Empty list"
   },
   "addList": {
     "title": "Create a new list",
@@ -92,5 +94,9 @@
   "units": {
     "pcs": "pcs",
     "pack": "pack"
+  },
+  "allToBuy": {
+    "one": "Everything to buy: {count} item",
+    "other": "Everything to buy: {count} items"
   }
 }

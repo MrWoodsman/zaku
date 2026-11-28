@@ -31,7 +31,7 @@ export function ShoppingListsScreen() {
   data.map((list) => (ToBuySum += list.itemsIn - list.completedCount));
 
   return (
-    <div className="w-full h-full flex flex-col gap-2">
+    <div className="w-full h-full flex flex-col">
       <ShoppingListsNavbar
         inputVal={searchInput}
         setInputVal={setSearchInput}
@@ -46,7 +46,7 @@ export function ShoppingListsScreen() {
           <p className="text-sm text-neutral-400">
             {t("shopping.checkConnection")}
           </p>
-          <Button variant="outline" onClick={() => window.location.reload()}>
+          <Button variant="surface" onClick={() => window.location.reload()}>
             {t("shopping.refresh")}
           </Button>
         </div>

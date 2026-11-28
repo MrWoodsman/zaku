@@ -108,7 +108,7 @@ export function ItemSettingsOverlay({ listId, item }: ItemSettingsProps) {
 
           <label
             htmlFor={`completed-${item.id}`}
-            className="flex items-center gap-3 rounded-lg border border-border p-3 cursor-pointer select-none"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl bg-card p-3 select-none"
           >
             <Checkbox
               id={`completed-${item.id}`}
