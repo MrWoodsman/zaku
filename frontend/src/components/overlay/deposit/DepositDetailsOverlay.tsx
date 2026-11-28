@@ -122,7 +122,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
               <div className="flex gap-2">
                 {deposit.image_url && (
                   <Button
-                    variant="outline"
+                    variant="surface"
                     size="icon"
                     className="size-11 shrink-0"
                     aria-label={t("deposit.details.showPhoto")}
@@ -132,7 +132,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
                   </Button>
                 )}
                 <Button
-                  variant="outline"
+                  variant="surface"
                   size="icon"
                   className="size-11 shrink-0"
                   aria-label={t("deposit.details.edit")}
@@ -143,7 +143,7 @@ export function DepositDetailsOverlay({ deposit, children }: DepositDetailsOverl
 
                 {isUsed ? (
                   <Button
-                    variant="outline"
+                    variant="surface"
                     className="h-11 flex-1"
                     disabled={isSettingUsed}
                     onClick={() => setUsed({ depositId: deposit.id, used: false })}

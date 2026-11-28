@@ -11,8 +11,14 @@
   },
   "summary": {
     "toCollect": "To collect",
-    "count": "Vouchers: {count}",
-    "expiringSoon": "Expiring soon: {count}"
+    "countLine": {
+      "one": "{count} voucher",
+      "other": "{count} vouchers"
+    },
+    "expiringLine": {
+      "one": "{count} expires soon",
+      "other": "{count} expire soon"
+    }
   },
   "sort": {
     "button": "Sorting and filters",
@@ -133,5 +139,10 @@
     "update": "Couldn't save the voucher changes",
     "remove": "Couldn't delete the voucher",
     "saveShop": "Couldn't save the shop settings"
+  },
+  "sections": {
+    "usable": "To use",
+    "expired": "Expired",
+    "used": "Used"
   }
 }

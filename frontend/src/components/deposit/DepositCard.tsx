@@ -1,6 +1,5 @@
-import { AlertTriangleIcon, CheckIcon, ClockIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import type { Deposit } from "@shared/types";
-import { Card, CardContent } from "@/components/ui/card";
 import { DepositDetailsOverlay } from "@/components/overlay/deposit/DepositDetailsOverlay";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/core/LanguageProvider";
@@ -11,69 +10,73 @@ interface DepositCardProps {
   deposit: Deposit;
 }
 
+// One voucher as a row inside a section card (see DepositVouchersScreen): the shop's letter,
+// the shop and when it runs out, the amount. Tapping opens the voucher. The state is said in
+// words - orange "wygasa jutro" for one about to expire - not with a border or a tinted card.
+// The separator sits on [data-row], inset from the card's left edge.
 export function DepositCard({ deposit }: DepositCardProps) {
   const { t, locale, dateLocale } = useLanguage();
   const currency = useCurrency();
   const state = getDepositState(deposit);
   const isUsed = state === "used";
   const isExpiring = state === "expiring";
-  const isExpired = state === "expired";
+  const isSpent = isUsed || state === "expired";
 
   return (
     <DepositDetailsOverlay deposit={deposit}>
-      <Card
-        className={cn(
-          // overflow-visible: see ItemCard (iOS Safari shadow corners)
-          "cursor-pointer overflow-visible border py-3 ring-0 transition-transform active:scale-[0.98]",
-          isExpiring ? "border-amber-500/30 bg-amber-500/5" : "border-foreground/5 bg-card",
-          (isUsed || isExpired) && "opacity-50",
-        )}
+      <button
+        type="button"
+        className="block w-full pl-4 text-left transition-colors active:bg-muted motion-reduce:transition-none"
       >
-        <CardContent className="flex items-center gap-3">
-          <div
+        <span data-row className="flex min-h-16 items-center gap-3 border-border/60 py-2 pr-4">
+          <span
+            aria-hidden="true"
             className={cn(
-              "flex size-10 shrink-0 items-center justify-center rounded-xl font-medium",
-              isUsed ? "bg-foreground/5 text-muted-foreground" : "bg-highlight/15 text-highlight",
+              "flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary font-semibold",
+              isSpent ? "text-muted-foreground" : "text-foreground",
             )}
           >
             {isUsed ? <CheckIcon className="size-5" /> : (deposit.shop_name?.[0] ?? "?")}
-          </div>
+          </span>
 
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <p className={cn("truncate text-base font-medium", isUsed && "line-through")}>
-              {deposit.shop_name ?? t("deposit.noShop")}
-            </p>
-            <div
+          <span className="min-w-0 flex-1">
+            <span
               className={cn(
-                "flex items-center gap-1.5 text-xs",
-                isExpiring ? "text-amber-600 dark:text-amber-400" : isExpired ? "text-destructive" : "text-muted-foreground",
+                "block truncate text-base font-medium",
+                isSpent && "text-muted-foreground",
               )}
             >
-              {isExpiring || isExpired ? (
-                <AlertTriangleIcon className="size-3.5 shrink-0" />
-              ) : (
-                !isUsed && <ClockIcon className="size-3.5 shrink-0" />
-              )}
-              <span className="truncate">{getExpiryLabel(deposit, t, dateLocale)}</span>
+              {deposit.shop_name ?? t("deposit.noShop")}
+            </span>
+            <span className="flex items-center gap-1.5 text-xs">
+              <span
+                className={cn(
+                  "truncate",
+                  isExpiring ? "font-medium text-highlight" : "text-muted-foreground",
+                )}
+              >
+                {getExpiryLabel(deposit, t, dateLocale)}
+              </span>
               {/* Last 4 digits to tell similar vouchers apart */}
               {deposit.code && !isUsed && (
-                <span className="shrink-0 rounded-sm bg-foreground/5 px-1.5 font-mono text-muted-foreground">
+                <span className="shrink-0 rounded-sm bg-secondary px-1.5 text-muted-foreground tabular-nums">
                   …{deposit.code.slice(-4)}
                 </span>
               )}
-            </div>
-          </div>
+            </span>
+          </span>
 
           <span
             className={cn(
-              "shrink-0 font-mono text-base font-medium",
-              isUsed && "text-muted-foreground line-through",
+              "shrink-0 text-base font-medium tabular-nums",
+              isSpent && "text-muted-foreground",
+              isUsed && "line-through",
             )}
           >
             {formatDepositValue(deposit.value, locale, currency)}
           </span>
-        </CardContent>
-      </Card>
+        </span>
+      </button>
     </DepositDetailsOverlay>
   );
 }

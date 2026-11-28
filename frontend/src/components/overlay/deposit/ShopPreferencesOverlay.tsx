@@ -81,7 +81,7 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
               Fixed height (not max-h): the Drawer doesn't resize/jump while filtering */}
           <div
             data-vaul-no-drag
-            className="flex h-[50vh] flex-col overflow-y-auto overscroll-contain rounded-lg border border-border"
+            className="flex h-[50vh] flex-col overflow-y-auto overscroll-contain rounded-xl bg-card"
           >
             {isLoading && (
               <div className="px-3 py-4 text-center text-sm text-muted-foreground">
@@ -100,7 +100,7 @@ export function ShopPreferencesOverlay({ children }: ShopPreferencesOverlayProps
               return (
                 <div
                   key={shop.id}
-                  className="flex items-center gap-1 border-b border-border/50 py-1 pr-1 pl-3 last:border-b-0"
+                  className="flex items-center gap-1 border-b border-border/60 py-1 pr-1 pl-3 last:border-b-0"
                 >
                   <span
                     className={`flex-1 truncate text-sm ${

@@ -11,8 +11,18 @@
   },
   "summary": {
     "toCollect": "Do odebrania",
-    "count": "Kupony: {count}",
-    "expiringSoon": "Wygasa wkrótce: {count}"
+    "countLine": {
+      "one": "{count} kupon",
+      "few": "{count} kupony",
+      "many": "{count} kuponów",
+      "other": "{count} kuponu"
+    },
+    "expiringLine": {
+      "one": "{count} wygasa wkrótce",
+      "few": "{count} wygasają wkrótce",
+      "many": "{count} wygasa wkrótce",
+      "other": "{count} wygasa wkrótce"
+    }
   },
   "sort": {
     "button": "Sortowanie i filtry",
@@ -133,5 +143,10 @@
     "update": "Nie udało się zapisać zmian kuponu",
     "remove": "Nie udało się usunąć kuponu",
     "saveShop": "Nie udało się zapisać ustawień sklepu"
+  },
+  "sections": {
+    "usable": "Do wykorzystania",
+    "expired": "Po terminie",
+    "used": "Wykorzystane"
   }
 }

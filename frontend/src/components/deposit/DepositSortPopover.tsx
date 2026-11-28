@@ -45,7 +45,7 @@ export function DepositSortPopover({ params, onChange, isDefault }: DepositSortP
   return (
     <Popover>
       <PopoverTrigger asChild>
-        <Button size="icon" variant="secondary" aria-label={t("deposit.sort.button")} className="relative">
+        <Button size="icon-lg" variant="surface" aria-label={t("deposit.sort.button")} className="relative">
           <SortDescIcon />
           {/* Dot = something differs from the default view */}
           {!isDefault && (

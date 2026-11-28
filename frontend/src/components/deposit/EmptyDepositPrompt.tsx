@@ -6,10 +6,10 @@ export function EmptyDepositPrompt() {
   const { t } = useLanguage();
 
   return (
-    <div className="h-full w-full p-4">
-        <Empty className="border border-dashed h-full">
+    <div className="h-full w-full px-4 pb-4">
+        <Empty className="h-full rounded-xl bg-card">
           <EmptyHeader>
-            <EmptyMedia className="size-14 rounded-2xl bg-highlight/10 text-highlight">
+            <EmptyMedia className="size-14 rounded-full bg-secondary text-muted-foreground">
               <TicketSlash className="size-6" />
             </EmptyMedia>
             <EmptyTitle>{t("deposit.empty.title")}</EmptyTitle>
