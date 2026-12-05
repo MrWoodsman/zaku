@@ -14,7 +14,6 @@ import { showSuccessToast } from "@/utils/toastHandler";
 import { displayUnit } from "@/utils/displayUnit";
 import { useLanguage } from "@/components/core/LanguageProvider";
 
-
 interface ItemAddOverlayProps {
   listId: string;
 }
@@ -75,7 +74,11 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
-        <Button variant={"accent"} size="lg" onClick={(e) => e.currentTarget.blur()}>
+        <Button
+          variant={"accent"}
+          size="lg"
+          onClick={(e) => e.currentTarget.blur()}
+        >
           {t("common.add")} <Plus className="size-4" />
         </Button>
       </DrawerTrigger>
@@ -130,7 +133,9 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
               onCheckedChange={(checked) => setKeepOpen(checked as boolean)}
               className="size-5"
             />
-            <span className="text-sm text-foreground">{t("shopping.addItem.keepAdding")}</span>
+            <span className="text-sm text-foreground">
+              {t("shopping.addItem.keepAdding")}
+            </span>
           </label>
 
           <Button
@@ -141,7 +146,10 @@ export function ItemAddOverlay({ listId }: ItemAddOverlayProps) {
             }}
             variant="raised"
             className="w-full h-11 mt-2"
-            disabled={(addItemMutation.isPending && !keepOpen) || newItemName.length == 0} // Wyłączamy przycisk tylko, jeśli okienko ma się zamknąć
+            disabled={
+              (addItemMutation.isPending && !keepOpen) ||
+              newItemName.length == 0
+            } // Wyłączamy przycisk tylko, jeśli okienko ma się zamknąć
           >
             {addItemMutation.isPending && !keepOpen
               ? t("deposit.form.saving")

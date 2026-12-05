@@ -17,7 +17,11 @@ import { usePlannerDay } from "@/hooks/usePlannerDay";
 import { toDateKey } from "@/utils/plannerDates";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { ChevronRightIcon, ShoppingCartIcon, UserRoundIcon } from "lucide-react";
+import {
+  ChevronRightIcon,
+  ShoppingCartIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -30,7 +34,8 @@ export function DashboardScreen() {
   const todayKey = toDateKey(today);
 
   // The same data and rules as the planner screen
-  const { people, person, setPersonId, dayQuery, dayMeals } = usePlannerDay(todayKey);
+  const { people, person, setPersonId, dayQuery, dayMeals } =
+    usePlannerDay(todayKey);
 
   const listsQuery = useAllShoppingListsQuery();
   const lists = listsQuery.data ?? [];
@@ -39,7 +44,9 @@ export function DashboardScreen() {
   const listsFailed = listsQuery.isError && !listsQuery.data;
   const mealsFailed = dayQuery.isError && !dayQuery.data;
   // Lists that still have something to buy - "in 3 lists" on the tile
-  const listsToBuy = lists.filter((list) => list.itemsIn > list.completedCount).length;
+  const listsToBuy = lists.filter(
+    (list) => list.itemsIn > list.completedCount,
+  ).length;
   // Everything still to buy, across all lists
   const toBuy = lists.reduce(
     (sum, list) => sum + Math.max(0, list.itemsIn - list.completedCount),
@@ -75,7 +82,11 @@ export function DashboardScreen() {
               className="relative shrink-0 rounded-full transition-transform duration-160 ease-snappy after:absolute after:-inset-0.5 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
             >
               {me ? (
-                <MemberAvatar name={me.name} color={me.color} className="size-10 text-base" />
+                <MemberAvatar
+                  name={me.name}
+                  color={me.color}
+                  className="size-10 text-base"
+                />
               ) : (
                 <span className="flex size-10 items-center justify-center rounded-full bg-card text-muted-foreground">
                   <UserRoundIcon className="size-5" />
@@ -116,11 +127,19 @@ export function DashboardScreen() {
                 actionLabel={t("app.dashboard.mealsCardActionLabel")}
                 onAction={() => navigate(ROUTES.PLANNER)}
               >
-                <DashboardPersonPicker people={people} person={person} onSelect={setPersonId} />
+                <DashboardPersonPicker
+                  people={people}
+                  person={person}
+                  onSelect={setPersonId}
+                />
               </DashboardCardHeader>
 
               {dayMeals.length > 0 ? (
-                <DashboardMeals meals={dayMeals} people={people} person={person} />
+                <DashboardMeals
+                  meals={dayMeals}
+                  people={people}
+                  person={person}
+                />
               ) : mealsFailed ? (
                 <EmptyInvite
                   label={t("app.dashboard.mealsNotLoaded")}
@@ -176,9 +195,14 @@ export function DashboardScreen() {
                             index > 0 && "border-t border-border/60",
                           )}
                         >
-                          <ProgressRing done={list.completedCount} total={list.itemsIn} />
+                          <ProgressRing
+                            done={list.completedCount}
+                            total={list.itemsIn}
+                          />
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm font-medium">{list.name}</span>
+                            <span className="block truncate text-sm font-medium">
+                              {list.name}
+                            </span>
                             <span className="block text-xs text-muted-foreground tabular-nums">
                               {list.itemsIn === 0
                                 ? t("app.dashboard.shopingListEmpty")

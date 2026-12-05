@@ -9,5 +9,6 @@ import planner from "./planner.json";
 import recipes from "./recipes.json";
 import settings from "./settings.json";
 import shopping from "./shopping.json";
+import tasks from "./tasks.json";
 
-export const en = { app, common, deposit, errors, nav, planner, recipes, settings, shopping };
+export const en = { app, common, deposit, errors, nav, planner, recipes, settings, shopping, tasks };
