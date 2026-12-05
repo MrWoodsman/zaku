@@ -14,5 +14,6 @@
   "onBar": "Na pasku",
   "inMore": "W menu Więcej",
   "dragHandle": "Zmień kolejność: {label}",
-  "dashboard": "Główna"
+  "dashboard": "Główna",
+  "tasks": "Zadania"
 }

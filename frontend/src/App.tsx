@@ -33,6 +33,7 @@ import { LogsScreen } from "./pages/LogsScreen";
 import { DepositVouchersScreen } from "./pages/DepositVouchersScreen";
 import { PlannerScreen } from "./pages/PlannerScreen";
 import { DashboardScreen } from "./pages/DashboardScreen";
+import { TaskScreen } from "./pages/TasksScreen";
 
 function App() {
   const { groupId, joinGroup, leaveGroup } = useGroup();
@@ -90,10 +91,7 @@ function App() {
     <>
       <Routes>
         {/* Przekierowanie */}
-        <Route
-          path="/"
-          element={<Navigate to={ROUTES.DASHBOARD} replace />}
-        />
+        <Route path="/" element={<Navigate to={ROUTES.DASHBOARD} replace />} />
 
         {/* Sciezki aplikacji */}
         <Route path={ROUTES.RECIPES_EDITOR} element={<RecipeEditorScreen />} />
@@ -129,6 +127,8 @@ function App() {
           />
           {/* PLANNER */}
           <Route path={ROUTES.PLANNER} element={<PlannerScreen />} />
+          {/* TASKS */}
+          <Route path={ROUTES.TASKS_SCREEN} element={<TaskScreen />} />
           {/* LOGS */}
           <Route path={ROUTES.LOGS} element={<LogsScreen />} />
           {/* === ???? === */}

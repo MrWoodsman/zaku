@@ -14,5 +14,6 @@
   "onBar": "On the bar",
   "inMore": "Under More",
   "dragHandle": "Reorder {label}",
-  "dashboard": "Dashboard"
+  "dashboard": "Dashboard",
+  "tasks": "Tasks"
 }

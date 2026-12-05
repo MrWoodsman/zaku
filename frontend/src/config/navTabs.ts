@@ -1,9 +1,9 @@
 import type { LucideIcon } from "lucide-react";
-import { CalendarDays, ChefHat, LayoutDashboardIcon, ListChecks, LogsIcon, Settings, TicketSlash } from "lucide-react";
+import { CalendarDays, ChefHat, FileTextIcon, LayoutDashboardIcon, ListChecks, LogsIcon, Settings, TicketSlash } from "lucide-react";
 import { ROUTES } from "@/config/routes";
 import type { MessageKey } from "@/i18n";
 
-export type NavTabId = "dashboard" | "lists" | "history" | "deposit" | "planner" | "recipes" | "settings";
+export type NavTabId = "dashboard" | "lists" | "history" | "deposit" | "planner" | "recipes" | "settings" | "tasks";
 
 export interface NavTab {
   id: NavTabId;
@@ -35,6 +35,13 @@ export const NAV_TABS: NavTab[] = [
     to: ROUTES.LOGS,
     icon: LogsIcon,
     isActive: (path) => path === ROUTES.LOGS,
+  },
+  {
+    id: "tasks",
+    labelKey: "nav.tasks",
+    to: ROUTES.TASKS_SCREEN,
+    icon: FileTextIcon,
+    isActive: (path) => path === ROUTES.TASKS_SCREEN,
   },
   {
     id: "deposit",
