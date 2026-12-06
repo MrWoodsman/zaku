@@ -5,11 +5,12 @@ import { LockIcon, TextAlignStartIcon } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { format, isToday, isTomorrow } from "date-fns";
 import { pl } from "date-fns/locale";
-import React from "react";
+import React, { useState } from "react";
 import { ViewFilter } from "@/components/tasks/ViewFilter";
 
 export function TaskScreen() {
   const { t } = useLanguage();
+  const [label, setLabel] = useState("Wszystkie");
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -17,7 +18,7 @@ export function TaskScreen() {
         title={t("app.create.tasksTitle")}
         actions={
           <>
-            <ViewFilter />
+            <ViewFilter onValueChange={(_, newLabel) => setLabel(newLabel)} />
             <TaskAddOverlay />
           </>
         }
@@ -25,7 +26,7 @@ export function TaskScreen() {
       <div className="flex-1 flex flex-col gap-4 overflow-y-auto px-4 pb-4 scrollbar-gutter-stable">
         {/* SUB HEADING WITH / SELECTED GROUP / FOR TODAY / AFTER DEADLINE */}
         <h3 className="text-foreground text-xs">
-          Wszystkie • na dziś 3 •{" "}
+          {label} • na dziś 3 •{" "}
           <span className="text-highlight">zaległe 2</span>
         </h3>
         {/* LIST OF ALL TASKS */}
