@@ -7,6 +7,18 @@ export interface Release {
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.64.0",
+    date: "09.12.2026",
+    changes: [
+      "Nowe Zadania - zapisuj domowe sprawy, np. „wynieś śmieci”, z opisem, datą i godziną albo bez terminu",
+      "Zadania osobiste widzisz tylko ty, wspólne - cała grupa. Przełącznikiem na górze wybierasz: wszystkie, osobiste albo wspólne",
+      "Zadania są ułożone według dni, a zaległe czekają przy dzisiejszych z informacją, ile dni minęło. Starsze, już zrobione, wczytasz przyciskiem „Pokaż wcześniejsze”",
+      "Przy zrobionym zadaniu wspólnym widać, kto je wykonał, a gdy po terminie - kiedy było planowane",
+      "Kliknij zadanie, żeby zobaczyć szczegóły: możesz je poprawić, odhaczyć, przywrócić albo usunąć przytrzymaniem",
+      "Okienka na telefonie nie uciekają już poza górę ekranu, gdy wysunie się klawiatura - to, co się nie mieści, przewiniesz w środku",
+    ],
+  },
   /* Not released yet - three versions, one theme each, shipped together. Uncomment them (and
      check the dates) when they ship; "what's new" shows up to 3 unseen releases, so all of them.
   {
