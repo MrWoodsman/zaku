@@ -1,6 +1,70 @@
 {
+  "view": {
+    "all": "Wszystkie",
+    "personal": "Osobiste",
+    "shared": "Wspólne"
+  },
+  "summary": {
+    "today": "na dziś {count}",
+    "overdue": "zaległe {count}"
+  },
+  "loadError": {
+    "title": "Nie udało się wczytać zadań",
+    "description": "Sprawdź połączenie i spróbuj ponownie."
+  },
+  "loadEarlier": "Pokaż wcześniejsze",
+  "day": {
+    "none": "brak",
+    "today": "dziś",
+    "tomorrow": "jutro"
+  },
+  "overdueDays": {
+    "one": "{count} dzień po terminie",
+    "few": "{count} dni po terminie",
+    "many": "{count} dni po terminie",
+    "other": "{count} dni po terminie"
+  },
+  "item": {
+    "private": "Prywatne",
+    "description": "Opis",
+    "plannedFor": "Planowano {date}",
+    "someone": "Ktoś"
+  },
   "addTask": {
     "title": "Dodaj nowe zadanie",
-    "namePlaceholder": "Np. Uporządkować szafkę"
+    "namePlaceholder": "Np. Uporządkować szafkę",
+    "submit": "Dodaj zadanie",
+    "added": "Dodano zadanie: {title}"
+  },
+  "form": {
+    "descriptionPlaceholder": "Opis (opcjonalnie)",
+    "time": "Godzina",
+    "noDeadline": "Bez terminu",
+    "hintAuthorOnly": "Widoczność może zmienić tylko autor zadania.",
+    "hintPickMember": "Żeby mieć zadania osobiste, wybierz w Ustawieniach, kim jesteś.",
+    "hintPrivate": "Zobaczysz je tylko Ty.",
+    "hintShared": "Zobaczą je wszyscy w grupie."
+  },
+  "details": {
+    "personalTask": "Zadanie osobiste",
+    "sharedTask": "Zadanie wspólne",
+    "relativeToday": "Dziś",
+    "relativeTomorrow": "Jutro",
+    "relativeYesterday": "Wczoraj",
+    "doneLate": "Wykonane po terminie",
+    "noDeadline": "Bez terminu",
+    "fallbackDescription": "Szczegóły zadania",
+    "createdBy": "Utworzył(a) {name}",
+    "completedBy": "Zrobił(a) {name}",
+    "someone": "ktoś",
+    "edit": "Edytuj zadanie",
+    "editDescription": "Zmień dane i zapisz.",
+    "markDone": "Oznacz jako zrobione",
+    "reopen": "Przywróć do zrobienia",
+    "holdToDelete": "Przytrzymaj, aby usunąć",
+    "deleteHint": "Przytrzymaj, aby usunąć zadanie",
+    "deleting": "Usuwanie…",
+    "deleted": "Usunięto",
+    "deletedToast": "Usunięto zadanie: {title}"
   }
 }

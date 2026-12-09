@@ -1,12 +1,13 @@
 import { useCallback, useState } from "react";
 import type { TaskView } from "@shared/types";
+import type { MessageKey } from "@/i18n";
 
 export const FILTER_TYPES: readonly TaskView[] = ["all", "personal", "shared"];
 
-export const FILTER_LABELS: Record<TaskView, string> = {
-  all: "Wszystkie",
-  personal: "Osobiste",
-  shared: "Wspólne",
+export const FILTER_LABEL_KEYS: Record<TaskView, MessageKey> = {
+  all: "tasks.view.all",
+  personal: "tasks.view.personal",
+  shared: "tasks.view.shared",
 };
 
 const STORAGE_KEY = "tasks-view-filter";

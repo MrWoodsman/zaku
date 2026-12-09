@@ -7,8 +7,8 @@ import {
   isYesterday,
   parseISO,
   startOfToday,
+  type Locale,
 } from "date-fns";
-import { pl } from "date-fns/locale";
 import {
   CheckIcon,
   ClockAlertIcon,
@@ -29,35 +29,39 @@ import { Button } from "@/components/ui/button";
 import { HoldToConfirmButton } from "@/components/common/HoldToConfirmButton";
 import { MemberAvatar } from "@/components/members/MemberAvatar";
 import { TaskForm } from "@/components/tasks/TaskForm";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { useMembersQuery } from "@/hooks/useMembers";
 import { useDeleteTaskMutation, useUpdateTaskMutation } from "@/hooks/useTaskMutations";
 import { isDoneLate, isTaskOverdue } from "@/lib/tasks";
 import { showSuccessToast } from "@/utils/toastHandler";
 
 // "wt 6 gru"
-const shortDay = (day: Date) => format(day, "eee d MMM", { locale: pl }).replace(".", "");
+const shortDay = (day: Date, locale: Locale) =>
+  format(day, "eee d MMM", { locale }).replace(".", "");
 
 // "wt 6 gru, 18:00"
-const dayAndTime = (day: Date, time: string) => `${shortDay(day)}, ${time}`;
+const dayAndTime = (day: Date, time: string, locale: Locale) =>
+  `${shortDay(day, locale)}, ${time}`;
 
-// "Dziś" / "Jutro" / "Wczoraj", or null when the day has no special name
-const relativeDay = (day: Date) => {
-  if (isToday(day)) return "Dziś";
-  if (isTomorrow(day)) return "Jutro";
-  if (isYesterday(day)) return "Wczoraj";
+// Key of "Today" / "Tomorrow" / "Yesterday", or null when the day has no special name
+const relativeDayKey = (day: Date) => {
+  if (isToday(day)) return "tasks.details.relativeToday";
+  if (isTomorrow(day)) return "tasks.details.relativeTomorrow";
+  if (isYesterday(day)) return "tasks.details.relativeYesterday";
   return null;
 };
 
 // "Utworzył(a) Mikołaj • sob 21 lis": a small avatar and a muted line (a removed member stays neutral)
 function PersonLine({
   memberId,
-  caption,
+  captionKey,
   at,
 }: {
   memberId?: string | null;
-  caption: string;
+  captionKey: "tasks.details.createdBy" | "tasks.details.completedBy";
   at: string;
 }) {
+  const { t } = useLanguage();
   const { data: members } = useMembersQuery();
   const member = members?.find((candidate) => candidate.id === memberId);
 
@@ -69,7 +73,7 @@ function PersonLine({
         className="size-5 text-[10px]"
       />
       <span className="min-w-0">
-        {caption} {member?.name ?? "ktoś"} • {at}
+        {t(captionKey, { name: member?.name ?? t("tasks.details.someone") })} • {at}
       </span>
     </p>
   );
@@ -85,6 +89,7 @@ interface TaskDetailsOverlayProps {
 // description and who made / finished it. The pencil switches the same drawer into the edit
 // form (like the voucher drawer), the primary button ticks / unticks, deleting needs a hold.
 export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOverlayProps) {
+  const { t, dateLocale } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const { mutate: updateTask, isPending: isSaving } = useUpdateTaskMutation();
@@ -107,21 +112,20 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
   // The hero is two lines: a title and the date under it. A time, when there is one,
   // stands big in front; without a time the same two lines simply start at the left edge.
   // The lines never write the same date twice.
-  const relative = plannedDay ? relativeDay(plannedDay) : null;
+  const relativeKey = plannedDay ? relativeDayKey(plannedDay) : null;
+  const relative = relativeKey ? t(relativeKey) : null;
   const doneLate = isDoneLate(task);
   const heroTitle = !plannedDay
     ? null
     : overdueDays > 0
-      ? overdueDays === 1
-        ? "1 dzień po terminie"
-        : `${overdueDays} dni po terminie`
-      : (relative ?? format(plannedDay, "eeee", { locale: pl }));
+      ? t("tasks.overdueDays", { count: overdueDays })
+      : (relative ?? format(plannedDay, "eeee", { locale: dateLocale }));
   // The title is a weekday only for an ordinary day - then the date is just "11 grudnia"
   const heroDate = !plannedDay
     ? null
     : overdueDays > 0 || relative || doneLate
-      ? format(plannedDay, "eeee, d MMMM", { locale: pl })
-      : format(plannedDay, "d MMMM", { locale: pl });
+      ? format(plannedDay, "eeee, d MMMM", { locale: dateLocale })
+      : format(plannedDay, "d MMMM", { locale: dateLocale });
 
   const handleToggle = () => {
     onToggle(task);
@@ -132,7 +136,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
     deleteTask(task.id, {
       onSuccess: () => {
         handleOpenChange(false);
-        showSuccessToast(`Usunięto zadanie: ${task.title}`);
+        showSuccessToast(t("tasks.details.deletedToast", { title: task.title }));
       },
     });
   };
@@ -146,14 +150,14 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
           <>
             <div className="flex flex-col gap-1 pt-5 pb-3 text-left">
               <DrawerTitle className="text-xl leading-snug font-semibold tracking-tight">
-                Edytuj zadanie
+                {t("tasks.details.edit")}
               </DrawerTitle>
-              <DrawerDescription>Zmień dane i zapisz.</DrawerDescription>
+              <DrawerDescription>{t("tasks.details.editDescription")}</DrawerDescription>
             </div>
 
             <TaskForm
               task={task}
-              submitLabel="Zapisz"
+              submitLabel={t("common.save")}
               isPending={isSaving}
               onCancel={() => setIsEditing(false)}
               onSubmit={(payload) =>
@@ -165,7 +169,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
           <div className="flex flex-col overflow-y-auto pt-5">
             <span className="mb-3 flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
               {isPrivate ? <LockIcon className="size-3" /> : <UsersIcon className="size-3" />}
-              {isPrivate ? "Zadanie osobiste" : "Zadanie wspólne"}
+              {t(isPrivate ? "tasks.details.personalTask" : "tasks.details.sharedTask")}
             </span>
 
             {/* Hero: when it is due is usually the first question */}
@@ -189,7 +193,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                       }`}
                     >
                       {doneLate && <ClockAlertIcon className="size-4 shrink-0" aria-hidden="true" />}
-                      {doneLate ? "Wykonane po terminie" : heroTitle}
+                      {doneLate ? t("tasks.details.doneLate") : heroTitle}
                     </span>
                     <span className={`text-xs ${overdueDays > 0 ? "" : "text-muted-foreground"}`}>
                       {heroDate}
@@ -198,7 +202,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                 </>
               ) : (
                 <span className="text-xl leading-none font-semibold tracking-tight text-muted-foreground">
-                  Bez terminu
+                  {t("tasks.details.noDeadline")}
                 </span>
               )}
             </div>
@@ -211,7 +215,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                 <DrawerDescription
                   className={`whitespace-pre-wrap break-words ${hasDescription ? "" : "sr-only"}`}
                 >
-                  {hasDescription ? task.description : "Szczegóły zadania"}
+                  {hasDescription ? task.description : t("tasks.details.fallbackDescription")}
                 </DrawerDescription>
               </div>
 
@@ -222,17 +226,18 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                   {task.createdAt && (
                     <PersonLine
                       memberId={task.createdBy}
-                      caption="Utworzył(a)"
-                      at={shortDay(parseISO(task.createdAt))}
+                      captionKey="tasks.details.createdBy"
+                      at={shortDay(parseISO(task.createdAt), dateLocale)}
                     />
                   )}
                   {task.completedAt && (
                     <PersonLine
                       memberId={task.completedBy}
-                      caption="Zrobił(a)"
+                      captionKey="tasks.details.completedBy"
                       at={dayAndTime(
                         parseISO(task.completedAt),
                         format(parseISO(task.completedAt), "HH:mm"),
+                        dateLocale,
                       )}
                     />
                   )}
@@ -246,7 +251,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                   variant="surface"
                   size="icon"
                   className="size-11 shrink-0"
-                  aria-label="Edytuj zadanie"
+                  aria-label={t("tasks.details.edit")}
                   onClick={() => setIsEditing(true)}
                 >
                   <PencilIcon />
@@ -255,11 +260,11 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                 <Button variant="raised" className="h-11 flex-1" onClick={handleToggle}>
                   {isDone ? (
                     <>
-                      <RotateCcwIcon /> Przywróć do zrobienia
+                      <RotateCcwIcon /> {t("tasks.details.reopen")}
                     </>
                   ) : (
                     <>
-                      <CheckIcon /> Oznacz jako zrobione
+                      <CheckIcon /> {t("tasks.details.markDone")}
                     </>
                   )}
                 </Button>
@@ -270,13 +275,13 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
                 variant="destructive"
                 className="h-11 w-full"
                 duration="delete"
-                hint="Przytrzymaj, aby usunąć zadanie"
+                hint={t("tasks.details.deleteHint")}
                 disabled={isDeleting}
                 onConfirm={handleDelete}
-                holdingLabel="Usuwanie…"
-                doneLabel="Usunięto"
+                holdingLabel={t("tasks.details.deleting")}
+                doneLabel={t("tasks.details.deleted")}
               >
-                Przytrzymaj, aby usunąć
+                {t("tasks.details.holdToDelete")}
               </HoldToConfirmButton>
             </div>
           </div>

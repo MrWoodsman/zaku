@@ -1,4 +1,5 @@
 import { ChevronUpIcon, Loader2Icon } from "lucide-react";
+import { useLanguage } from "@/components/core/LanguageProvider";
 
 interface LoadEarlierButtonProps {
   loading: boolean;
@@ -7,6 +8,8 @@ interface LoadEarlierButtonProps {
 
 // Quiet text link above the list that pulls in the earlier (done) days
 export function LoadEarlierButton({ loading, onClick }: LoadEarlierButtonProps) {
+  const { t } = useLanguage();
+
   return (
     <button
       type="button"
@@ -19,7 +22,7 @@ export function LoadEarlierButton({ loading, onClick }: LoadEarlierButtonProps) 
       ) : (
         <ChevronUpIcon className="size-4" />
       )}
-      Pokaż wcześniejsze
+      {t("tasks.loadEarlier")}
     </button>
   );
 }

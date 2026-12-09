@@ -6,15 +6,17 @@ import { Button } from "@/components/ui/button";
 import { DepositDatePicker } from "@/components/deposit/DepositDatePicker";
 import { useLanguage } from "@/components/core/LanguageProvider";
 import { useMe } from "@/hooks/useMembers";
+import { FILTER_LABEL_KEYS } from "@/hooks/useTaskFilter";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
   "h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground outline-none focus:ring-2 focus:ring-primary";
 
-const VISIBILITY_OPTIONS: { value: TaskVisibility; label: string }[] = [
-  { value: "private", label: "Osobiste" },
-  { value: "shared", label: "Wspólne" },
-];
+// Same words as the view filter ("private" tasks are the "personal" view)
+const VISIBILITY_OPTIONS = [
+  { value: "private", labelKey: FILTER_LABEL_KEYS.personal },
+  { value: "shared", labelKey: FILTER_LABEL_KEYS.shared },
+] as const;
 
 // Two-way switch: the orange pill slides between the options (transform only)
 function VisibilityToggle({
@@ -26,6 +28,8 @@ function VisibilityToggle({
   onChange: (value: TaskVisibility) => void;
   privateDisabled: boolean;
 }) {
+  const { t } = useLanguage();
+
   return (
     <div role="radiogroup" className="relative grid grid-cols-2 rounded-xl bg-card p-1">
       <span
@@ -51,7 +55,7 @@ function VisibilityToggle({
               disabled && "opacity-40",
             )}
           >
-            {option.label}
+            {t(option.labelKey)}
           </button>
         );
       })}
@@ -125,7 +129,7 @@ export function TaskForm({
       />
 
       <textarea
-        placeholder="Opis (opcjonalnie)"
+        placeholder={t("tasks.form.descriptionPlaceholder")}
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         rows={2}
@@ -141,11 +145,11 @@ export function TaskForm({
         <p className="px-1 text-xs text-muted-foreground">
           {privateDisabled
             ? canBePrivate
-              ? "Widoczność może zmienić tylko autor zadania."
-              : "Żeby mieć zadania osobiste, wybierz w Ustawieniach, kim jesteś."
+              ? t("tasks.form.hintAuthorOnly")
+              : t("tasks.form.hintPickMember")
             : visibility === "private"
-              ? "Zobaczysz je tylko Ty."
-              : "Zobaczą je wszyscy w grupie."}
+              ? t("tasks.form.hintPrivate")
+              : t("tasks.form.hintShared")}
         </p>
       </div>
 
@@ -153,7 +157,7 @@ export function TaskForm({
         <DepositDatePicker value={date} onChange={setDate} />
         <input
           type="time"
-          aria-label="Godzina"
+          aria-label={t("tasks.form.time")}
           value={time}
           onChange={(e) => setTime(e.target.value)}
           disabled={!date}
@@ -171,14 +175,14 @@ export function TaskForm({
           className="-mt-2 flex min-h-11 items-center gap-1.5 self-start px-1 text-sm font-medium text-muted-foreground transition-opacity duration-160 ease-snappy active:opacity-60 motion-reduce:transition-none"
         >
           <XIcon className="size-4" />
-          Bez terminu
+          {t("tasks.form.noDeadline")}
         </button>
       )}
 
       <div className={cn("mt-2 grid gap-2", onCancel ? "grid-cols-2" : "grid-cols-1")}>
         {onCancel && (
           <Button type="button" variant="surface" className="h-11" onClick={onCancel}>
-            Anuluj
+            {t("common.cancel")}
           </Button>
         )}
         <Button

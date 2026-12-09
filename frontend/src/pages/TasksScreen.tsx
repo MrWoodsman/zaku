@@ -8,7 +8,7 @@ import { TaskAddOverlay } from "@/components/overlay/tasks/TaskAddOverlay";
 import { ViewFilter } from "@/components/tasks/ViewFilter";
 import { TaskDaySection } from "@/components/tasks/TaskDaySection";
 import { LoadEarlierButton } from "@/components/tasks/LoadEarlierButton";
-import { FILTER_LABELS, useTaskFilter } from "@/hooks/useTaskFilter";
+import { FILTER_LABEL_KEYS, useTaskFilter } from "@/hooks/useTaskFilter";
 import { useTasksArchiveQuery, useTasksQuery } from "@/hooks/useTasks";
 import { useToggleTaskMutation } from "@/hooks/useTaskMutations";
 import { groupTasks } from "@/lib/tasks";
@@ -46,8 +46,8 @@ export function TaskScreen() {
   if (list.error || !list.data)
     return (
       <NotFound
-        title="Nie udało się wczytać zadań"
-        description="Sprawdź połączenie i spróbuj ponownie."
+        title={t("tasks.loadError.title")}
+        description={t("tasks.loadError.description")}
       />
     );
 
@@ -65,8 +65,10 @@ export function TaskScreen() {
 
       <div className="flex-1 flex flex-col gap-4 overflow-y-auto px-4 pb-4 scrollbar-gutter-stable">
         <p className="text-foreground text-xs">
-          {FILTER_LABELS[view]} • na dziś {todayCount} •{" "}
-          <span className="text-highlight">zaległe {overdueCount}</span>
+          {t(FILTER_LABEL_KEYS[view])} • {t("tasks.summary.today", { count: todayCount })} •{" "}
+          <span className="text-highlight">
+            {t("tasks.summary.overdue", { count: overdueCount })}
+          </span>
         </p>
 
         <div className="flex flex-col gap-3">

@@ -1,7 +1,8 @@
 import { LayoutGrid, User, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { TaskView } from "@shared/types";
-import { FILTER_LABELS, FILTER_TYPES } from "@/hooks/useTaskFilter";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { FILTER_LABEL_KEYS, FILTER_TYPES } from "@/hooks/useTaskFilter";
 
 const ICONS = { all: LayoutGrid, personal: User, shared: Users } as const;
 
@@ -14,6 +15,7 @@ interface ViewFilterProps {
 }
 
 export function ViewFilter({ value, onChange }: ViewFilterProps) {
+  const { t } = useLanguage();
   const activeIndex = FILTER_TYPES.indexOf(value);
 
   return (
@@ -38,7 +40,7 @@ export function ViewFilter({ value, onChange }: ViewFilterProps) {
             type="button"
             role="radio"
             aria-checked={isActive}
-            aria-label={FILTER_LABELS[type]}
+            aria-label={t(FILTER_LABEL_KEYS[type])}
             onClick={() => onChange(type)}
             className={cn(
               "relative z-10 flex size-8 items-center justify-center rounded-lg transition-[transform,color] duration-160 ease-snappy after:absolute after:-inset-x-0.5 after:-inset-y-1.5 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",

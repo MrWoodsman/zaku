@@ -1,5 +1,68 @@
 {
+  "view": {
+    "all": "All",
+    "personal": "Personal",
+    "shared": "Shared"
+  },
+  "summary": {
+    "today": "today {count}",
+    "overdue": "overdue {count}"
+  },
+  "loadError": {
+    "title": "Couldn't load the tasks",
+    "description": "Check your connection and try again."
+  },
+  "loadEarlier": "Show earlier",
+  "day": {
+    "none": "none",
+    "today": "today",
+    "tomorrow": "tomorrow"
+  },
+  "overdueDays": {
+    "one": "{count} day overdue",
+    "other": "{count} days overdue"
+  },
+  "item": {
+    "private": "Private",
+    "description": "Note",
+    "plannedFor": "Planned {date}",
+    "someone": "Someone"
+  },
   "addTask": {
-    "title": "Dodaj nowe zadanie"
+    "title": "Add a new task",
+    "namePlaceholder": "E.g. Tidy up the cupboard",
+    "submit": "Add task",
+    "added": "Task added: {title}"
+  },
+  "form": {
+    "descriptionPlaceholder": "Description (optional)",
+    "time": "Time",
+    "noDeadline": "No due date",
+    "hintAuthorOnly": "Only the author can change who sees this task.",
+    "hintPickMember": "To have personal tasks, choose who you are in Settings.",
+    "hintPrivate": "Only you will see it.",
+    "hintShared": "Everyone in the group will see it."
+  },
+  "details": {
+    "personalTask": "Personal task",
+    "sharedTask": "Shared task",
+    "relativeToday": "Today",
+    "relativeTomorrow": "Tomorrow",
+    "relativeYesterday": "Yesterday",
+    "doneLate": "Done late",
+    "noDeadline": "No due date",
+    "fallbackDescription": "Task details",
+    "createdBy": "Created by {name}",
+    "completedBy": "Done by {name}",
+    "someone": "someone",
+    "edit": "Edit task",
+    "editDescription": "Change the details and save.",
+    "markDone": "Mark as done",
+    "reopen": "Move back to to-do",
+    "holdToDelete": "Hold to delete",
+    "deleteHint": "Hold to delete the task",
+    "deleting": "Deleting…",
+    "deleted": "Deleted",
+    "deletedToast": "Task deleted: {title}"
   }
 }

@@ -1,9 +1,9 @@
 import { Fragment, useState, type ReactNode } from "react";
-import { differenceInCalendarDays, format, parseISO, startOfToday } from "date-fns";
-import { pl } from "date-fns/locale";
+import { differenceInCalendarDays, format, parseISO, startOfToday, type Locale } from "date-fns";
 import { ClockAlertIcon, LockIcon, TextAlignStartIcon } from "lucide-react";
 import type { Task } from "@shared/types";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { MemberAvatar } from "@/components/members/MemberAvatar";
 import { TaskDetailsOverlay } from "@/components/overlay/tasks/TaskDetailsOverlay";
 import { useMembersQuery } from "@/hooks/useMembers";
@@ -11,12 +11,13 @@ import { cn } from "@/lib/utils";
 import { isDoneLate, isTaskOverdue } from "@/lib/tasks";
 
 // "wt 6 gru"
-const shortDay = (date: Date) =>
-  format(date, "eee d MMM", { locale: pl }).replace(".", "");
+const shortDay = (date: Date, locale: Locale) =>
+  format(date, "eee d MMM", { locale }).replace(".", "");
 
 // Who ticked off a shared task: a small avatar (their color and first letter) and the name.
 // The id comes from the API, the name and color from the members cached for the whole app.
 function TaskCompletedBy({ memberId, visible }: { memberId: string; visible: boolean }) {
+  const { t } = useLanguage();
   const { data: members } = useMembersQuery();
   const member = members?.find((candidate) => candidate.id === memberId);
 
@@ -32,7 +33,7 @@ function TaskCompletedBy({ memberId, visible }: { memberId: string; visible: boo
         color={member?.color ?? "var(--muted-foreground)"}
         className="size-3.5 text-[9px]"
       />
-      {member?.name ?? "Ktoś"}
+      {member?.name ?? t("tasks.item.someone")}
     </span>
   );
 }
@@ -43,6 +44,7 @@ interface TaskItemProps {
 }
 
 export function TaskItem({ task, onToggle }: TaskItemProps) {
+  const { t, dateLocale } = useLanguage();
   const isChecked = Boolean(task.completedAt);
 
   const isPrivate = task.visibility === "private";
@@ -61,7 +63,7 @@ export function TaskItem({ task, onToggle }: TaskItemProps) {
     infoParts.push(
       <span className="inline-flex items-center gap-1">
         <LockIcon size={10} className="shrink-0" />
-        Prywatne
+        {t("tasks.item.private")}
       </span>,
     );
   }
@@ -69,7 +71,7 @@ export function TaskItem({ task, onToggle }: TaskItemProps) {
     infoParts.push(
       <span className="inline-flex items-center gap-1">
         <TextAlignStartIcon size={10} className="shrink-0" />
-        Opis
+        {t("tasks.item.description")}
       </span>,
     );
   }
@@ -120,16 +122,15 @@ export function TaskItem({ task, onToggle }: TaskItemProps) {
 
         {isOverdue && plannedDay && (
           <p className="text-xs font-semibold leading-tight text-highlight">
-            {daysOverdue === 1 ? "1 dzień po terminie" : `${daysOverdue} dni po terminie`} •{" "}
-            {shortDay(plannedDay)}
+            {t("tasks.overdueDays", { count: daysOverdue })} • {shortDay(plannedDay, dateLocale)}
           </p>
         )}
 
         {isDoneLate(task) && plannedDay && (
           <p className="inline-flex items-center gap-1 text-xs leading-tight text-muted-foreground">
             <ClockAlertIcon size={12} className="shrink-0" aria-hidden="true" />
-            <span className="sr-only">Wykonane po terminie, </span>
-            Planowano {shortDay(plannedDay)}
+            <span className="sr-only">{t("tasks.details.doneLate")}, </span>
+            {t("tasks.item.plannedFor", { date: shortDay(plannedDay, dateLocale) })}
           </p>
         )}
 

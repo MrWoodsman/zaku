@@ -58,6 +58,14 @@
     "invalidServings": "Invalid number of servings",
     "invalidMealSlots": "Invalid meals",
     "invalidRequest": "Invalid request",
-    "serverError": "Server error"
+    "serverError": "Server error",
+    "taskNotFound": "Task not found",
+    "taskNeedsTitle": "Enter a task name",
+    "descriptionTooLong": "The description is too long",
+    "invalidVisibility": "Invalid visibility",
+    "invalidTime": "Invalid time",
+    "taskNeedsOwner": "Choose who you are to add a personal task",
+    "taskNotOwner": "Only the author can change who sees this task",
+    "invalidView": "Invalid view"
   }
 }

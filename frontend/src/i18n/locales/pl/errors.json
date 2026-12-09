@@ -58,6 +58,14 @@
     "invalidServings": "Nieprawidłowa liczba porcji",
     "invalidMealSlots": "Nieprawidłowe posiłki",
     "invalidRequest": "Nieprawidłowe żądanie",
-    "serverError": "Błąd serwera"
+    "serverError": "Błąd serwera",
+    "taskNotFound": "Nie znaleziono zadania",
+    "taskNeedsTitle": "Podaj nazwę zadania",
+    "descriptionTooLong": "Zbyt długi opis",
+    "invalidVisibility": "Nieprawidłowa widoczność",
+    "invalidTime": "Nieprawidłowa godzina",
+    "taskNeedsOwner": "Wybierz, kim jesteś, żeby dodać zadanie osobiste",
+    "taskNotOwner": "Widoczność może zmienić tylko autor zadania",
+    "invalidView": "Nieprawidłowy widok"
   }
 }

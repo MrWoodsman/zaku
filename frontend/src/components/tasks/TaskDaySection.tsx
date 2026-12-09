@@ -1,7 +1,7 @@
 import React from "react";
 import { format, isToday, isTomorrow } from "date-fns";
-import { pl } from "date-fns/locale";
 import type { Task } from "@shared/types";
+import { useLanguage } from "@/components/core/LanguageProvider";
 import { isPlannedBeforeToday, type TaskSection } from "@/lib/tasks";
 import { TaskItem } from "./TaskItem";
 
@@ -12,20 +12,21 @@ interface TaskDaySectionProps {
 
 // One day: the big day number on the left, a card with its tasks on the right
 export function TaskDaySection({ section, onToggle }: TaskDaySectionProps) {
+  const { t, dateLocale } = useLanguage();
   const { type, date, tasks } = section;
   const today = date ? isToday(date) : false;
 
   let topLabel = "—";
-  let bottomLabel = "brak";
+  let bottomLabel = t("tasks.day.none");
 
   if ((type === "day" || type === "archive-day") && date) {
     topLabel = String(date.getDate());
     if (today) {
-      bottomLabel = "dziś";
+      bottomLabel = t("tasks.day.today");
     } else if (isTomorrow(date)) {
-      bottomLabel = "jutro";
+      bottomLabel = t("tasks.day.tomorrow");
     } else {
-      bottomLabel = format(date, "eeee", { locale: pl }).slice(0, 3);
+      bottomLabel = format(date, "eeee", { locale: dateLocale }).slice(0, 3);
     }
   }
 

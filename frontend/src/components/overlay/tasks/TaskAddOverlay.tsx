@@ -40,12 +40,12 @@ export function TaskAddOverlay({ defaultVisibility }: TaskAddOverlayProps) {
         {/* The drawer content unmounts on close, so every opening starts with an empty form */}
         <TaskForm
           defaultVisibility={defaultVisibility}
-          submitLabel="Dodaj zadanie"
+          submitLabel={t("tasks.addTask.submit")}
           isPending={isPending}
           onSubmit={(payload) =>
             addTask(payload, {
               onSuccess: () => {
-                showSuccessToast(`Dodano zadanie: ${payload.title}`);
+                showSuccessToast(t("tasks.addTask.added", { title: payload.title }));
                 setIsOpen(false);
               },
             })
