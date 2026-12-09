@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototyp: szczegóły zadania (4 warianty)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Project tokens (frontend/src/index.css), same as prototypes/tasks */
+:root{
+  color-scheme: light dark;
+  --bg: oklch(0.967 0.002 75);
+  --fg: oklch(0.147 0.004 49.25);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.95 0.002 75);
+  --muted-fg: oklch(0.553 0.013 58.071);
+  --sep: oklch(0.923 0.003 48.717 / 0.6);
+  --hl: oklch(0.75 0.183 55.934);
+  --hl-strong: oklch(0.56 0.18 42);
+  --warn: oklch(0.56 0.18 42);
+  --danger: oklch(0.577 0.245 27.325);
+  --outside: oklch(0.9 0.003 75);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg: oklch(0.147 0.004 49.25);
+    --fg: oklch(0.985 0.001 106.423);
+    --card: oklch(0.216 0.006 56.043);
+    --muted: oklch(0.268 0.007 34.298);
+    --muted-fg: oklch(0.709 0.01 56.259);
+    --sep: oklch(1 0 0 / 7%);
+    --hl: oklch(0.7 0.15 55);
+    --warn: oklch(0.74 0.15 55);
+    --danger: oklch(0.704 0.191 22.216);
+    --outside: oklch(0.08 0.002 49);
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--outside);color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased;padding:24px 16px 64px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+svg{flex:none}
+
+/* ---------- Page ---------- */
+.top{max-width:1400px;margin:0 auto 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.top h1{font-size:20px;font-weight:600;letter-spacing:-.015em}
+.top p{font-size:13px;color:var(--muted-fg)}
+.state{display:flex;padding:3px;gap:2px;background:var(--card);border-radius:12px}
+.state button{min-height:36px;padding:0 14px;border-radius:9px;font-size:13px;font-weight:500;color:var(--muted-fg)}
+.state button[aria-pressed="true"]{background:var(--muted);color:var(--fg)}
+.grid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,390px));gap:40px 32px;justify-content:center}
+.variant h2{font-size:14px;font-weight:600;margin-bottom:2px}
+.variant .why{font-size:12px;color:var(--muted-fg);margin-bottom:12px;min-height:32px;line-height:1.35}
+
+/* ---------- Phone with an open drawer ---------- */
+.phone{position:relative;height:700px;border-radius:36px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 8px oklch(0.2 0.004 49),0 20px 50px rgba(0,0,0,.3)}
+.app-bg{position:absolute;inset:0;padding:56px 16px;opacity:.9}
+.app-bg .t{font-size:30px;font-weight:600;letter-spacing:-.025em}
+.app-bg .r{margin-top:16px;height:72px;border-radius:14px;background:var(--card)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.drawer{position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-radius:20px 20px 0 0;border-top:1px solid var(--sep);padding:8px 16px 24px;display:flex;flex-direction:column;gap:0}
+.grab{width:100px;height:4px;border-radius:99px;background:var(--muted);margin:8px auto 12px}
+
+/* ---------- Shared bits ---------- */
+.eyebrow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)}
+.title{font-size:20px;font-weight:600;letter-spacing:-.015em;line-height:1.3}
+.title.done{text-decoration:line-through;color:var(--muted-fg)}
+.desc{font-size:14px;color:var(--muted-fg);line-height:1.45;margin-top:4px}
+.av{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font-size:14px;font-weight:600}
+.av.sm{width:20px;height:20px;font-size:10px}
+.slot{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--card);color:var(--muted-fg)}
+.slot.hot{background:color-mix(in oklch,var(--hl) 15%,transparent);color:var(--warn)}
+.main{font-size:14px;font-weight:500}
+.sub{font-size:12px;color:var(--muted-fg);margin-top:2px}
+.sub.hot{color:var(--warn);font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.rows .r{display:flex;align-items:center;gap:12px;padding:12px 0}
+.rows .r + .r{border-top:1px solid var(--sep)}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.arow{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:12px;font-size:14px;font-weight:600;transition:transform 160ms var(--ease)}
+.btn:active{transform:scale(.97)}
+.btn.primary{flex:1;background:var(--hl-strong);color:#fff;box-shadow:0 4px 12px color-mix(in oklch,var(--hl-strong) 35%,transparent)}
+.btn.surface{width:44px;background:var(--card)}
+.btn.surface.wide{flex:1;width:auto;color:var(--fg)}
+.btn.danger{background:color-mix(in oklch,var(--danger) 12%,transparent);color:var(--danger);width:100%}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px 0 8px;border-radius:99px;background:var(--card);font-size:13px;font-weight:500}
+.chip.hot{color:var(--warn)}
+.chip svg{color:var(--muted-fg)}
+.chip.hot svg{color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion: reduce){.btn{transition:none}}
+
+/* ---------- Variant B: big time ---------- */
+.hero{display:flex;align-items:flex-end;gap:12px;padding:4px 0 16px}
+.hero .time{font-size:48px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.hero .when{padding-bottom:4px}
+.hero .when b{display:block;font-size:15px;font-weight:600}
+.hero .when span{font-size:12px;color:var(--muted-fg)}
+.hero.hot .time,.hero.hot .when b{color:var(--warn)}
+.card{background:var(--card);border-radius:14px;padding:16px}
+.card .title{margin-bottom:4px}
+.meta-line{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:var(--muted-fg)}
+
+/* ---------- Variant C: timeline ---------- */
+.head-c{display:flex;align-items:flex-start;gap:12px}
+.bigbox{flex:none;width:28px;height:28px;margin-top:-1px;border-radius:50%;border:2px solid oklch(0.78 0.01 60);display:grid;place-items:center;color:#fff}
+.bigbox.on{background:var(--hl);border-color:var(--hl)}
+.tl{margin-top:16px;padding-left:4px}
+.tl .step{position:relative;display:flex;gap:12px;padding-bottom:16px}
+.tl .step:last-child{padding-bottom:0}
+.tl .step::before{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--sep)}
+.tl .step:last-child::before{display:none}
+.dot{flex:none;width:24px;height:24px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--muted-fg)}
+.dot.hot{background:color-mix(in oklch,var(--hl) 15%,transparent);color:var(--warn)}
+.dot.ok{background:var(--hl);color:#fff}
+
+/* ---------- Variant D: compact ---------- */
+.foot{margin-top:16px;font-size:12px;color:var(--muted-fg);display:flex;align-items:center;gap:6px}
+.iconbar{display:flex;gap:8px;margin-top:16px}
+.iconbar .btn.surface{width:44px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Szczegóły zadania - 4 warianty drawera</h1>
+  <div class="state" id="state" role="group" aria-label="Stan zadania">
+    <button data-s="todo" aria-pressed="true">Do zrobienia</button>
+    <button data-s="overdue" aria-pressed="false">Zaległe</button>
+    <button data-s="done" aria-pressed="false">Zrobione</button>
+  </div>
+  <p>Przełącznik zmienia stan we wszystkich wariantach. Kolory z tokenów aplikacji, jasny/ciemny motyw wg systemu.</p>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<script>
+/* lucide-like icons, inline */
+const P = {
+  cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  lock:'<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>',
+  pencil:'<path d="M21.2 5.6a2.1 2.1 0 0 0-3-3L3 17.8V21h3.2z"/><path d="m15 5 4 4"/>',
+  undo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  trash:'<path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/><path d="M20 2l2 2" opacity="0"/>'
+};
+const ic = (n, s = 16) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const av = (n, c, sm) => `<span class="av${sm ? ' sm' : ''}" style="background:${c}">${n[0]}</span>`;
+const MIKO = av('Mikołaj', '#3b82f6'), OLA = av('Ola', '#ec4899');
+const mikoSm = av('Mikołaj', '#3b82f6', 1), olaSm = av('Ola', '#ec4899', 1);
+
+const T = { title: 'Uporządkować szafę', desc: 'Odkładamy zimowe kurtki na górną półkę.' };
+const S = {
+  todo:    { done: false, hot: false, due: 'Dziś, 14:30', dueSub: 'środa, 9 grudnia', time: '14:30', whenB: 'Dziś', whenS: 'środa, 9 grudnia' },
+  overdue: { done: false, hot: true,  due: 'pon 6 gru, 18:00', dueSub: '3 dni po terminie', time: '18:00', whenB: '3 dni po terminie', whenS: 'poniedziałek, 6 grudnia' },
+  done:    { done: true,  hot: false, due: 'Dziś, 14:30', dueSub: 'środa, 9 grudnia', time: '14:30', whenB: 'Dziś', whenS: 'środa, 9 grudnia' }
+};
+const doneAt = 'śr 9 gru, 13:05';
+
+const primary = s => s.done
+  ? `<button class="btn primary">${ic('undo')} Przywróć do zrobienia</button>`
+  : `<button class="btn primary">${ic('check')} Oznacz jako zrobione</button>`;
+const editBtn = `<button class="btn surface" aria-label="Edytuj">${ic('pencil')}</button>`;
+const delHold = `<button class="btn danger">Przytrzymaj, aby usunąć</button>`;
+
+/* A: the current layout (frameless rows with a round slot) */
+function A(s) {
+  return `
+  <div class="eyebrow" style="margin-top:8px">${ic('users', 12)} Zadanie wspólne</div>
+  <div style="margin-top:8px"><div class="title ${s.done ? 'done' : ''}">${T.title}</div><div class="desc">${T.desc}</div></div>
+  <div class="rows" style="margin-top:12px">
+    <div class="r"><span class="slot ${s.hot ? 'hot' : ''}">${ic('cal')}</span><div><div class="main num">${s.due}</div><div class="sub ${s.hot ? 'hot' : ''}">${s.dueSub}</div></div></div>
+    <div class="r">${MIKO}<div><div class="main">Mikołaj</div><div class="sub">Utworzył(a) • sob 21 lis, 10:00</div></div></div>
+    ${s.done ? `<div class="r">${OLA}<div><div class="main">Ola</div><div class="sub">Zrobił(a) • ${doneAt}</div></div></div>` : ''}
+  </div>
+  <div class="actions"><div class="arow">${editBtn}${primary(s)}</div>${delHold}</div>`;
+}
+
+/* B: the time is the hero, details collapse into one card */
+function B(s) {
+  return `
+  <div class="eyebrow" style="margin-top:8px;margin-bottom:12px">${ic('users', 12)} Zadanie wspólne</div>
+  <div class="hero ${s.hot ? 'hot' : ''}">
+    <div class="time num">${s.time}</div>
+    <div class="when"><b>${s.whenB}</b><span>${s.whenS}</span></div>
+  </div>
+  <div class="card">
+    <div class="title ${s.done ? 'done' : ''}">${T.title}</div>
+    <div class="desc" style="margin-top:0">${T.desc}</div>
+    <div class="meta-line">${mikoSm} Utworzył(a) Mikołaj • sob 21 lis</div>
+    ${s.done ? `<div class="meta-line" style="margin-top:8px">${olaSm} Zrobił(a) Ola • ${doneAt}</div>` : ''}
+  </div>
+  <div class="actions"><div class="arow">${editBtn}${primary(s)}</div>${delHold}</div>`;
+}
+
+/* C: the checkbox is in the header + a short history as a timeline */
+function C(s) {
+  const steps = [
+    `<div class="step"><span class="dot">${ic('pencil', 12)}</span><div><div class="main">Utworzone przez Mikołaja</div><div class="sub">sob 21 lis, 10:00</div></div></div>`,
+    `<div class="step"><span class="dot ${s.hot ? 'hot' : ''}">${ic('clock', 12)}</span><div><div class="main num">Termin: ${s.due}</div><div class="sub ${s.hot ? 'hot' : ''}">${s.dueSub}</div></div></div>`
+  ];
+  if (s.done) steps.push(`<div class="step"><span class="dot ok">${ic('check', 12)}</span><div><div class="main">Zrobione przez Olę</div><div class="sub">${doneAt}</div></div></div>`);
+  return `
+  <div class="head-c" style="margin-top:12px">
+    <button class="bigbox ${s.done ? 'on' : ''}" aria-label="Zrobione">${s.done ? ic('check', 16) : ''}</button>
+    <div style="flex:1;min-width:0">
+      <div class="title ${s.done ? 'done' : ''}">${T.title}</div>
+      <div class="desc">${T.desc}</div>
+      <div class="chips" style="margin-top:12px"><span class="chip">${ic('users', 14)} Wspólne</span></div>
+    </div>
+  </div>
+  <div class="tl">${steps.join('')}</div>
+  <div class="actions"><div class="arow">${editBtn}<button class="btn surface wide">${ic('trash')} Usuń</button></div></div>`;
+}
+
+/* D: compact - chips instead of rows, one footer line, icon actions */
+function D(s) {
+  return `
+  <div style="margin-top:8px"><div class="title ${s.done ? 'done' : ''}">${T.title}</div><div class="desc">${T.desc}</div></div>
+  <div class="chips" style="margin-top:16px">
+    <span class="chip ${s.hot ? 'hot' : ''}">${ic('cal', 14)} <span class="num">${s.hot ? 'pon 6 gru, 18:00' : 'Dziś, 14:30'}</span></span>
+    ${s.hot ? `<span class="chip hot">${ic('clock', 14)} 3 dni po terminie</span>` : ''}
+    <span class="chip">${ic('users', 14)} Wspólne</span>
+    ${s.done ? `<span class="chip">${olaSm} Zrobiła Ola</span>` : ''}
+  </div>
+  <div class="foot">${mikoSm} Utworzył(a) Mikołaj • sob 21 lis, 10:00${s.done ? ` &nbsp;•&nbsp; zrobione ${doneAt}` : ''}</div>
+  <div class="iconbar">
+    ${editBtn}
+    ${primary(s)}
+    <button class="btn surface" aria-label="Usuń" style="color:var(--danger)">${ic('trash')}</button>
+  </div>`;
+}
+
+const VARIANTS = [
+  ['A. Lista z ikonami (obecny kierunek)', 'Wiersze bez karty: ikona lub avatar po lewej, wartość i szara linia pod spodem. Wszystko od tej samej lewej krawędzi co tytuł.', A],
+  ['B. Godzina jako bohater', 'Duża godzina na górze, bo to zwykle pierwsze pytanie ("na kiedy?"). Tytuł, opis i autorzy w jednej karcie.', B],
+  ['C. Checkbox w nagłówku + historia', 'Zrobione odhaczasz od razu w nagłówku. Termin, utworzenie i ukończenie jako krótka oś czasu.', C],
+  ['D. Kompakt', 'Najmniej miejsca: chipy zamiast wierszy, jedna linia o autorze, przyciski jako ikony. Dobry, gdy szczegółów jest mało.', D]
+];
+
+const grid = document.getElementById('grid');
+let state = 'todo';
+function render() {
+  const s = S[state];
+  grid.innerHTML = VARIANTS.map(([name, why, fn]) => `
+    <section class="variant">
+      <h2>${name}</h2>
+      <p class="why">${why}</p>
+      <div class="phone">
+        <div class="app-bg"><div class="t">Zadania</div><div class="r"></div><div class="r"></div><div class="r"></div></div>
+        <div class="dim"></div>
+        <div class="drawer"><div class="grab"></div>${fn(s)}</div>
+      </div>
+    </section>`).join('');
+}
+document.getElementById('state').addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]');
+  if (!b) return;
+  state = b.dataset.s;
+  document.querySelectorAll('#state button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  render();
+});
+render();
+</script>
+</body>
+</html>
