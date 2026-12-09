@@ -112,6 +112,10 @@ zaproszenia w dwóch miejscach, chyba że inaczej znikłaby kontrolka (np. wybó
 **Nie chowaj kontrolek razem z treścią.** Jeśli filtr (np. wybór osoby) może dać pusty wynik,
 karta z filtrem zostaje, z pustym stanem w środku.
 
+**Drawer i klawiatura** (`components/ui/drawer.tsx`): może być wysoki (prawie cały ekran), przy
+otwartej klawiaturze sam skraca się do miejsca nad nią, a treść przewija się w środku. Nie
+ustawiaj w nakładkach własnej obsługi klawiatury ani `bottom`.
+
 ## 7. Dotyk i ruch
 
 - Cel dotyku min. **44 px** (mniejsze przyciski: `after:absolute after:-inset-…`).

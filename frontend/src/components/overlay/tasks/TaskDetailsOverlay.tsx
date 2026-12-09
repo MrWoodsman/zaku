@@ -166,7 +166,7 @@ export function TaskDetailsOverlay({ task, onToggle, children }: TaskDetailsOver
             />
           </>
         ) : (
-          <div className="flex flex-col overflow-y-auto pt-5">
+          <div className="flex flex-col pt-5">
             <span className="mb-3 flex items-center gap-1.5 text-xs font-medium tracking-wider text-muted-foreground uppercase">
               {isPrivate ? <LockIcon className="size-3" /> : <UsersIcon className="size-3" />}
               {t(isPrivate ? "tasks.details.personalTask" : "tasks.details.sharedTask")}
