@@ -1,0 +1,190 @@
+import { useState } from "react";
+import { format, parseISO } from "date-fns";
+import { XIcon } from "lucide-react";
+import type { AddTaskPayload, Task, TaskVisibility } from "@shared/types";
+import { Button } from "@/components/ui/button";
+import { DepositDatePicker } from "@/components/deposit/DepositDatePicker";
+import { useLanguage } from "@/components/core/LanguageProvider";
+import { useMe } from "@/hooks/useMembers";
+import { cn } from "@/lib/utils";
+
+const fieldClass =
+  "h-11 w-full rounded-lg border border-input bg-background px-3 text-base text-foreground outline-none focus:ring-2 focus:ring-primary";
+
+const VISIBILITY_OPTIONS: { value: TaskVisibility; label: string }[] = [
+  { value: "private", label: "Osobiste" },
+  { value: "shared", label: "Wspólne" },
+];
+
+// Two-way switch: the orange pill slides between the options (transform only)
+function VisibilityToggle({
+  value,
+  onChange,
+  privateDisabled,
+}: {
+  value: TaskVisibility;
+  onChange: (value: TaskVisibility) => void;
+  privateDisabled: boolean;
+}) {
+  return (
+    <div role="radiogroup" className="relative grid grid-cols-2 rounded-xl bg-card p-1">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-highlight shadow-xs transition-transform duration-200 ease-snappy motion-reduce:transition-none"
+        style={{ transform: value === "shared" ? "translateX(100%)" : "translateX(0)" }}
+      />
+      {VISIBILITY_OPTIONS.map((option) => {
+        const isActive = value === option.value;
+        const disabled = option.value === "private" && privateDisabled;
+
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="radio"
+            aria-checked={isActive}
+            disabled={disabled}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "relative z-10 h-10 rounded-lg text-sm font-medium transition-[transform,color] duration-160 ease-snappy active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100",
+              isActive ? "text-background" : "text-foreground/60",
+              disabled && "opacity-40",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+interface TaskFormProps {
+  // Editing: the fields start from this task
+  task?: Task;
+  // Adding: what the form starts with (the view the user is on: personal -> private)
+  defaultVisibility?: TaskVisibility;
+  submitLabel: string;
+  isPending: boolean;
+  onSubmit: (payload: AddTaskPayload) => void;
+  // Shows a "Cancel" button next to the submit one
+  onCancel?: () => void;
+}
+
+// The fields of a task, shared by the add drawer and the edit mode of the details drawer.
+// Its state starts from the props, so mount it fresh (the drawer content does) for each use.
+export function TaskForm({
+  task,
+  defaultVisibility = "shared",
+  submitLabel,
+  isPending,
+  onSubmit,
+  onCancel,
+}: TaskFormProps) {
+  const { t } = useLanguage();
+  const me = useMe();
+
+  // A private task belongs to a person - without "who are you" there is nobody to give it to
+  const canBePrivate = me !== null;
+
+  const [title, setTitle] = useState(task?.title ?? "");
+  const [description, setDescription] = useState(task?.description ?? "");
+  const [visibility, setVisibility] = useState<TaskVisibility>(
+    task?.visibility ?? (canBePrivate ? defaultVisibility : "shared"),
+  );
+  const [date, setDate] = useState<Date | undefined>(
+    task?.plannedDate ? parseISO(task.plannedDate) : undefined,
+  );
+  const [time, setTime] = useState(task?.plannedTime ?? "");
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = title.trim();
+    if (!name) return;
+
+    onSubmit({
+      title: name,
+      description: description.trim() || null,
+      visibility,
+      plannedDate: date ? format(date, "yyyy-MM-dd") : null,
+      plannedTime: date && time ? time : null,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 overflow-y-auto py-2">
+      <input
+        type="text"
+        placeholder={t("tasks.addTask.namePlaceholder")}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        className={fieldClass}
+      />
+
+      <textarea
+        placeholder="Opis (opcjonalnie)"
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        rows={2}
+        className={`${fieldClass} h-auto min-h-20 resize-none py-2.5`}
+      />
+
+      <div className="flex flex-col gap-1.5">
+        <VisibilityToggle
+          value={visibility}
+          onChange={setVisibility}
+          privateDisabled={!canBePrivate && task?.visibility !== "private"}
+        />
+        <p className="px-1 text-xs text-muted-foreground">
+          {!canBePrivate && task?.visibility !== "private"
+            ? "Żeby mieć zadania osobiste, wybierz w Ustawieniach, kim jesteś."
+            : visibility === "private"
+              ? "Zobaczysz je tylko Ty."
+              : "Zobaczą je wszyscy w grupie."}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <DepositDatePicker value={date} onChange={setDate} />
+        <input
+          type="time"
+          aria-label="Godzina"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          disabled={!date}
+          className={`${fieldClass} disabled:opacity-50`}
+        />
+      </div>
+
+      {date && (
+        <button
+          type="button"
+          onClick={() => {
+            setDate(undefined);
+            setTime("");
+          }}
+          className="-mt-2 flex min-h-11 items-center gap-1.5 self-start px-1 text-sm font-medium text-muted-foreground transition-opacity duration-160 ease-snappy active:opacity-60 motion-reduce:transition-none"
+        >
+          <XIcon className="size-4" />
+          Bez terminu
+        </button>
+      )}
+
+      <div className={cn("mt-2 grid gap-2", onCancel ? "grid-cols-2" : "grid-cols-1")}>
+        {onCancel && (
+          <Button type="button" variant="surface" className="h-11" onClick={onCancel}>
+            Anuluj
+          </Button>
+        )}
+        <Button
+          type="submit"
+          variant="raised"
+          className="h-11"
+          disabled={isPending || title.trim().length === 0}
+        >
+          {isPending ? t("deposit.form.saving") : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}
