@@ -1,68 +1,53 @@
-import { useState, useEffect } from "react";
 import { LayoutGrid, User, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { TaskView } from "@shared/types";
+import { FILTER_LABELS, FILTER_TYPES } from "@/hooks/useTaskFilter";
 
-export type FilterType = "all" | "personal" | "shared";
+const ICONS = { all: LayoutGrid, personal: User, shared: Users } as const;
 
-const FILTER_LABELS: Record<FilterType, string> = {
-  all: "Wszystkie",
-  personal: "Osobiste",
-  shared: "Wspólne",
-};
+// Button size (size-8 = 32px) + gap-1 (4px): how far the indicator moves per step.
+const STEP_PX = 36;
 
 interface ViewFilterProps {
-  storageKey?: string;
-  onValueChange?: (value: FilterType, label: string) => void;
+  value: TaskView;
+  onChange: (value: TaskView) => void;
 }
 
-export function ViewFilter({
-  storageKey = "tasks-view-filter",
-  onValueChange,
-}: ViewFilterProps) {
-  const [active, setActive] = useState<FilterType>(() => {
-    const saved = localStorage.getItem(storageKey);
-    if (saved === "all" || saved === "personal" || saved === "shared") {
-      return saved;
-    }
-    return "all";
-  });
-
-  // Synchronizujemy z rodzicem przy starcie oraz przy każdej zmianie
-  useEffect(() => {
-    onValueChange?.(active, FILTER_LABELS[active]);
-  }, [active, onValueChange]);
-
-  const changeSelected = (id: FilterType) => {
-    setActive(id);
-    localStorage.setItem(storageKey, id);
-  };
-
-  const items = [
-    { id: "all", icon: LayoutGrid, label: FILTER_LABELS.all },
-    { id: "personal", icon: User, label: FILTER_LABELS.personal },
-    { id: "shared", icon: Users, label: FILTER_LABELS.shared },
-  ] as const;
+export function ViewFilter({ value, onChange }: ViewFilterProps) {
+  const activeIndex = FILTER_TYPES.indexOf(value);
 
   return (
-    <div className="inline-flex items-center gap-1 rounded-xl bg-card p-1">
-      {items.map((item) => {
-        const Icon = item.icon;
-        const isActive = active === item.id;
+    <div
+      role="radiogroup"
+      className="relative inline-flex items-center gap-1 rounded-xl bg-card p-1"
+    >
+      {/* Sliding highlight: only transform is animated, so it glides between slots */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-1 left-1 size-8 rounded-lg bg-highlight shadow-xs transition-transform duration-200 ease-snappy motion-reduce:transition-none"
+        style={{ transform: `translateX(${activeIndex * STEP_PX}px)` }}
+      />
+
+      {FILTER_TYPES.map((type) => {
+        const Icon = ICONS[type];
+        const isActive = value === type;
 
         return (
           <button
-            key={item.id}
+            key={type}
             type="button"
-            onClick={() => changeSelected(item.id)}
-            aria-label={item.label}
+            role="radio"
+            aria-checked={isActive}
+            aria-label={FILTER_LABELS[type]}
+            onClick={() => onChange(type)}
             className={cn(
-              "flex h-8 w-8 items-center justify-center rounded-lg transition-all",
+              "relative z-10 flex size-8 items-center justify-center rounded-lg transition-[transform,color] duration-160 ease-snappy after:absolute after:-inset-x-0.5 after:-inset-y-1.5 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100",
               isActive
-                ? "bg-highlight text-background shadow-xs"
+                ? "text-background"
                 : "text-foreground/40 hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4" />
+            <Icon className="size-4" />
           </button>
         );
       })}

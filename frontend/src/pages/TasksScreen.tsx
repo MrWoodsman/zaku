@@ -1,16 +1,55 @@
+import React from "react";
+import type { Task } from "@shared/types";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
+import { ScreenSkeleton } from "@/components/common/ScreenSkeleton";
+import { NotFound } from "@/components/common/NotFound";
 import { useLanguage } from "@/components/core/LanguageProvider";
 import { TaskAddOverlay } from "@/components/overlay/tasks/TaskAddOverlay";
-import { LockIcon, TextAlignStartIcon } from "lucide-react";
-import { Checkbox } from "@/components/ui/checkbox";
-import { format, isToday, isTomorrow } from "date-fns";
-import { pl } from "date-fns/locale";
-import React, { useState } from "react";
 import { ViewFilter } from "@/components/tasks/ViewFilter";
+import { TaskDaySection } from "@/components/tasks/TaskDaySection";
+import { LoadEarlierButton } from "@/components/tasks/LoadEarlierButton";
+import { FILTER_LABELS, useTaskFilter } from "@/hooks/useTaskFilter";
+import { useTasksArchiveQuery, useTasksQuery } from "@/hooks/useTasks";
+import { useToggleTaskMutation } from "@/hooks/useTaskMutations";
+import { groupTasks } from "@/lib/tasks";
 
 export function TaskScreen() {
   const { t } = useLanguage();
-  const [label, setLabel] = useState("Wszystkie");
+  const [view, setView] = useTaskFilter();
+
+  const list = useTasksQuery(view);
+  const archive = useTasksArchiveQuery(view);
+  const toggleMutation = useToggleTaskMutation();
+
+  // Earlier (done) days first, then the current list; the list wins if a task is in both
+  const tasks = React.useMemo(() => {
+    const current = list.data ?? [];
+    const known = new Set(current.map((task) => task.id));
+    const earlier = (archive.data?.pages ?? [])
+      .flatMap((page) => page.tasks)
+      .filter((task) => !known.has(task.id));
+    return [...earlier, ...current];
+  }, [list.data, archive.data]);
+
+  const { sections, todayCount, overdueCount } = React.useMemo(
+    () => groupTasks(tasks),
+    [tasks],
+  );
+
+  const handleToggle = (task: Task) =>
+    toggleMutation.mutate({ id: task.id, completed: !task.completedAt });
+
+  // Nothing was asked for yet (no data) or the server says there is more
+  const showEarlier = !archive.data || archive.hasNextPage;
+
+  if (list.isLoading) return <ScreenSkeleton header="title" shape="row" rows={7} />;
+  if (list.error || !list.data)
+    return (
+      <NotFound
+        title="Nie udało się wczytać zadań"
+        description="Sprawdź połączenie i spróbuj ponownie."
+      />
+    );
 
   return (
     <div className="h-full flex flex-col bg-background">
@@ -18,109 +57,30 @@ export function TaskScreen() {
         title={t("app.create.tasksTitle")}
         actions={
           <>
-            <ViewFilter onValueChange={(_, newLabel) => setLabel(newLabel)} />
-            <TaskAddOverlay />
+            <ViewFilter value={view} onChange={setView} />
+            <TaskAddOverlay defaultVisibility={view === "personal" ? "private" : "shared"} />
           </>
         }
       />
+
       <div className="flex-1 flex flex-col gap-4 overflow-y-auto px-4 pb-4 scrollbar-gutter-stable">
-        {/* SUB HEADING WITH / SELECTED GROUP / FOR TODAY / AFTER DEADLINE */}
-        <h3 className="text-foreground text-xs">
-          {label} • na dziś 3 •{" "}
-          <span className="text-highlight">zaległe 2</span>
-        </h3>
-        {/* LIST OF ALL TASKS */}
-        <div className="flex flex-col gap-2">
-          <DateWithTasks data={new Date(2026, 11, 5)} />
-          <DateWithTasks data={new Date(2026, 11, 6)} />
-          <DateWithTasks data={new Date(2026, 11, 7)} />
-          <DateWithTasks data={new Date(2026, 11, 10)} />
-        </div>
-      </div>
-    </div>
-  );
-}
+        <p className="text-foreground text-xs">
+          {FILTER_LABELS[view]} • na dziś {todayCount} •{" "}
+          <span className="text-highlight">zaległe {overdueCount}</span>
+        </p>
 
-function DateWithTasks({ data }: { data: Date }) {
-  let dayTitle;
-  const today = isToday(data);
-
-  if (isToday(data)) {
-    dayTitle = "dziś";
-  } else if (isTomorrow(data)) {
-    dayTitle = "jutro";
-  } else {
-    // 'EEE' w lokalizacji 'pl' zwraca skróty typu "pon.", "wt.", "śr."
-    // Jeśli chcesz dokładnie 3 litery bez kropki jak na screenie ("wto", "śro", "czw"):
-    dayTitle = format(data, "eeee", { locale: pl }).slice(0, 3);
-  }
-
-  return (
-    <div className="flex w-full items-start">
-      <div
-        className={`w-16 flex flex-col items-center justify-center ${
-          today ? "text-highlight" : ""
-        }`}
-      >
-        <h1 className="text-2xl font-semibold">{data.getDate()}</h1>
-        <h2 className="text-xs">{dayTitle}</h2>
-      </div>
-      <DayTasksBox>
-        <TaskBox title="Uporządkować szafę" isPrivate haveDescription />
-        <TaskBox title="Uporządkować szafę" haveDescription />
-        <TaskBox title="Uporządkować szafę" />
-      </DayTasksBox>
-    </div>
-  );
-}
-
-function DayTasksBox({ children }: { children?: React.ReactNode }) {
-  if (!children) return;
-
-  return (
-    <div className="flex flex-col gap-4 w-full bg-card p-4 rounded-xl">
-      {children}
-    </div>
-  );
-}
-
-function TaskBox({
-  title,
-  isPrivate,
-  haveDescription,
-}: {
-  title: string;
-  isPrivate?: boolean;
-  haveDescription?: boolean;
-}) {
-  const [isChecked, setIsChecked] = React.useState(false);
-
-  return (
-    <div className="flex gap-2">
-      <div className="p-1">
-        <Checkbox
-          checked={isChecked}
-          onCheckedChange={(checked) => setIsChecked(checked === true)}
-          className="h-4 w-4"
-        />
-      </div>
-      <div className="details flex flex-col gap-1">
-        <h1 className="title text-sm">{title}</h1>
-        <h2 className="info text-xs leading-1 inline-flex gap-1 items-center">
-          2 dni po terminie • sob 5 gru{" "}
-          {isPrivate && (
-            <>
-              {" • "}
-              <LockIcon size={10} />
-            </>
-          )}{" "}
-          {haveDescription && (
-            <>
-              {" • "}
-              <TextAlignStartIcon size={10} />
-            </>
+        <div className="flex flex-col gap-3">
+          {showEarlier && (
+            <LoadEarlierButton
+              loading={archive.isFetchingNextPage}
+              onClick={() => archive.fetchNextPage()}
+            />
           )}
-        </h2>
+
+          {sections.map((section) => (
+            <TaskDaySection key={section.key} section={section} onToggle={handleToggle} />
+          ))}
+        </div>
       </div>
     </div>
   );
