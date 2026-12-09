@@ -19,8 +19,6 @@ export const CHANGELOG: Release[] = [
       "Okienka na telefonie nie uciekają już poza górę ekranu, gdy wysunie się klawiatura - to, co się nie mieści, przewiniesz w środku",
     ],
   },
-  /* Not released yet - three versions, one theme each, shipped together. Uncomment them (and
-     check the dates) when they ship; "what's new" shows up to 3 unseen releases, so all of them.
   {
     version: "0.63.0",
     date: "28.11.2026",
@@ -62,7 +60,6 @@ export const CHANGELOG: Release[] = [
       "Lista sklepów jest ułożona według alfabetu wybranego języka, więc „Żabka” nie ląduje już na końcu",
     ],
   },
-  */
   {
     version: "0.60.0",
     date: "07.11.2026",
