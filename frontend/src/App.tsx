@@ -10,7 +10,7 @@ import { usePushNotifications } from "./hooks/usePushNotifications";
 import { useWhatsNew } from "./hooks/useWhatsNew";
 
 // COMPONENTS
-import { OnBoardingOverlay } from "./components/overlay/OnBoardingOverlay";
+import { OnBoardingScreen } from "./pages/OnBoardingScreen";
 import { NotificationPromptOverlay } from "./components/overlay/NotificationPromptOverlay";
 import { WhatsNewOverlay } from "./components/overlay/WhatsNewOverlay";
 import { WhoAreYouPrompt } from "./components/members/WhoAreYouPrompt";
@@ -63,7 +63,7 @@ function App() {
   if (showOnboarding) {
     return (
       <div className="fixed inset-0 z-50 bg-background w-full h-full">
-        <OnBoardingOverlay onComplete={handleCompleteOnboarding} />
+        <OnBoardingScreen onComplete={handleCompleteOnboarding} />
       </div>
     );
   }

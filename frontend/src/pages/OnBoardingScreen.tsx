@@ -12,7 +12,7 @@ const steps: { title: MessageKey; desc: MessageKey; icon: typeof ListChecks }[] 
   { title: "app.onboarding.accessTitle", desc: "app.onboarding.accessDesc", icon: Smartphone },
 ];
 
-export function OnBoardingOverlay({ onComplete }: { onComplete: () => void }) {
+export function OnBoardingScreen({ onComplete }: { onComplete: () => void }) {
   const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(0);
   const StepIcon = steps[currentStep].icon;
