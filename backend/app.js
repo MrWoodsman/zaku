@@ -18,6 +18,7 @@ const shopsRoutes = require("./routes/v1/shops.routes");
 const depositsRoutes = require("./routes/v1/deposits.routes");
 const plannerRoutes = require("./routes/v1/planner.routes");
 const membersRoutes = require("./routes/v1/members.routes");
+const tasksRoutes = require("./routes/v1/tasks.routes");
 
 // Buduje gotową aplikację Express, ale NIE odpala serwera (brak .listen).
 // Dzięki temu można ją "wziąć" w testach i strzelać w nią requestami przez supertest,
@@ -92,6 +93,7 @@ function createApp(db) {
   app.use("/api/v1/deposits", depositsRoutes);
   app.use("/api/v1/planner", plannerRoutes);
   app.use("/api/v1/members", membersRoutes);
+  app.use("/api/v1/tasks", tasksRoutes);
 
   app.get("/api/test", (req, res) => {
     res.json({ message: "Działa V1!" });

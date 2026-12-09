@@ -336,6 +336,32 @@ async function initDB() {
     await db.exec(`ALTER TABLE planner_meals ADD COLUMN servings INTEGER DEFAULT NULL`);
   }
 
+  // Household tasks. planned_date / planned_time are plain "YYYY-MM-DD" / "HH:mm" (no time zone).
+  // completed_at NULL = still to do. A private task belongs to created_by and only they see it.
+  // visibility is validated by the route, not by a CHECK (same reason as planner_meals.slot).
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS tasks (
+      id TEXT PRIMARY KEY,
+      group_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT,
+      visibility TEXT NOT NULL DEFAULT 'shared',
+      planned_date TEXT,
+      planned_time TEXT,
+      created_by TEXT,
+      created_at DATETIME DEFAULT (datetime('now','localtime')),
+      updated_at DATETIME DEFAULT (datetime('now','localtime')),
+      completed_by TEXT,
+      completed_at DATETIME DEFAULT NULL,
+      deleted_at DATETIME DEFAULT NULL,
+      FOREIGN KEY (group_id) REFERENCES groups(id),
+      FOREIGN KEY (created_by) REFERENCES planner_people(id) ON DELETE SET NULL,
+      FOREIGN KEY (completed_by) REFERENCES planner_people(id) ON DELETE SET NULL
+    )
+  `);
+
+  await db.exec(`CREATE INDEX IF NOT EXISTS idx_tasks_group ON tasks (group_id, completed_at)`);
+
   logger.info("Baza danych SQLite została załadowana i tabele są gotowe!");
   return db;
 }

@@ -107,12 +107,21 @@ router.put("/people/:id", async (req, res) => {
   }
 });
 
-// DELETE /api/v1/planner/people/:id -> Their meals stay and become shared (person_id = NULL)
+// DELETE /api/v1/planner/people/:id -> Their meals stay and become shared (person_id = NULL).
+// Their private tasks are deleted: without an owner nobody could see them, and making them
+// shared would show others what was meant to be private.
 router.delete("/people/:id", async (req, res) => {
   const groupId = req.headers["x-group-id"];
   if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   try {
+    // before the person goes: ON DELETE SET NULL would lose whose tasks these were
+    await req.db.run(
+      `UPDATE tasks SET deleted_at = datetime('now','localtime')
+       WHERE created_by = ? AND group_id = ? AND visibility = 'private' AND deleted_at IS NULL`,
+      [req.params.id, groupId],
+    );
+
     const result = await req.db.run(`DELETE FROM planner_people WHERE id = ? AND group_id = ?`, [
       req.params.id,
       groupId,
