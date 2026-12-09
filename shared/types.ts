@@ -200,3 +200,41 @@ export interface NotificationSettings {
   depositReminders: boolean;
   locale: "pl" | "en";
 }
+
+// ---- Tasks ----
+
+// "private" = only its owner sees it, "shared" = the whole group
+export type TaskVisibility = "private" | "shared";
+
+// Which tasks a screen asks for (the filter in the header)
+export type TaskView = "all" | "personal" | "shared";
+
+export interface Task {
+  id: string;
+  title: string;
+  description?: string | null;
+  visibility: TaskVisibility;
+  plannedDate?: string | null; // yyyy-MM-dd, a calendar day without a timezone
+  plannedTime?: string | null; // HH:mm, only together with plannedDate
+  completedAt?: string | null; // ISO timestamp of when it was ticked off; empty = to do
+  createdBy?: string | null; // member id; for a private task also its owner. null = member removed
+  completedBy?: string | null; // member id of who ticked it off; null = nobody / member removed
+  createdAt?: string | null; // ISO timestamp
+}
+
+// Body of POST /api/v1/tasks (the server adds id, createdBy = the member this device is, createdAt)
+// and of PATCH /api/v1/tasks/:id (all fields are replaced; null clears a field)
+export interface AddTaskPayload {
+  title: string;
+  description?: string | null;
+  visibility: TaskVisibility;
+  plannedDate?: string | null; // yyyy-MM-dd
+  plannedTime?: string | null; // HH:mm, only together with plannedDate
+}
+export type UpdateTaskPayload = AddTaskPayload;
+
+// GET /api/v1/tasks/archive - done tasks from earlier days, a few days per page
+export interface TasksArchivePage {
+  tasks: Task[];
+  nextCursor: string | null; // pass as `before` for the next (older) page, null = no more
+}

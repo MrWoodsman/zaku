@@ -20,7 +20,10 @@
     "saveNotificationSettings": "Nie udało się zapisać ustawień powiadomień",
     "addRecipe": "Wystąpił błąd podczas dodawania przepisu",
     "updateRecipe": "Wystąpił błąd podczas aktualizowania przepisu",
-    "deleteRecipe": "Wystąpił błąd podczas usuwania przepisu"
+    "deleteRecipe": "Wystąpił błąd podczas usuwania przepisu",
+    "addTask": "Nie udało się dodać zadania",
+    "updateTask": "Nie udało się zapisać zadania",
+    "deleteTask": "Nie udało się usunąć zadania"
   },
   "server": {
     "noGroup": "Brak ID grupy",

@@ -20,7 +20,10 @@
     "saveNotificationSettings": "Couldn't save notification settings",
     "addRecipe": "Couldn't add the recipe",
     "updateRecipe": "Couldn't update the recipe",
-    "deleteRecipe": "Couldn't delete the recipe"
+    "deleteRecipe": "Couldn't delete the recipe",
+    "addTask": "Could not add the task",
+    "updateTask": "Could not save the task",
+    "deleteTask": "Could not delete the task"
   },
   "server": {
     "noGroup": "Missing group ID",
