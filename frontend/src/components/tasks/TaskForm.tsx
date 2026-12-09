@@ -86,6 +86,9 @@ export function TaskForm({
 
   // A private task belongs to a person - without "who are you" there is nobody to give it to
   const canBePrivate = me !== null;
+  // Only the author can change the visibility of an existing task (the server enforces it)
+  const isSomeoneElses = Boolean(task) && task?.createdBy !== me?.id;
+  const privateDisabled = task?.visibility !== "private" && (!canBePrivate || isSomeoneElses);
 
   const [title, setTitle] = useState(task?.title ?? "");
   const [description, setDescription] = useState(task?.description ?? "");
@@ -133,11 +136,13 @@ export function TaskForm({
         <VisibilityToggle
           value={visibility}
           onChange={setVisibility}
-          privateDisabled={!canBePrivate && task?.visibility !== "private"}
+          privateDisabled={privateDisabled}
         />
         <p className="px-1 text-xs text-muted-foreground">
-          {!canBePrivate && task?.visibility !== "private"
-            ? "Żeby mieć zadania osobiste, wybierz w Ustawieniach, kim jesteś."
+          {privateDisabled
+            ? canBePrivate
+              ? "Widoczność może zmienić tylko autor zadania."
+              : "Żeby mieć zadania osobiste, wybierz w Ustawieniach, kim jesteś."
             : visibility === "private"
               ? "Zobaczysz je tylko Ty."
               : "Zobaczą je wszyscy w grupie."}

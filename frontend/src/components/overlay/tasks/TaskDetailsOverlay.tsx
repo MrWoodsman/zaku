@@ -69,7 +69,7 @@ function PersonLine({
         className="size-5 text-[10px]"
       />
       <span className="min-w-0">
-        {caption} {member?.name ?? "usunięta osoba"} • {at}
+        {caption} {member?.name ?? "ktoś"} • {at}
       </span>
     </p>
   );

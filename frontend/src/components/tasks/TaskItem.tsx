@@ -32,7 +32,7 @@ function TaskCompletedBy({ memberId, visible }: { memberId: string; visible: boo
         color={member?.color ?? "var(--muted-foreground)"}
         className="size-3.5 text-[9px]"
       />
-      {member?.name ?? "Usunięta osoba"}
+      {member?.name ?? "Ktoś"}
     </span>
   );
 }

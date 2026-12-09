@@ -7,11 +7,8 @@ import type {
 } from "@shared/types";
 import { fetchWithGroup } from "./api";
 import { apiErrorMessage, tNow } from "@/i18n";
-import * as mock from "./tasks.mock";
 
-// Flip to false once the backend serves /api/v1/tasks (api/tasks.mock.ts then goes away).
-// The contract the backend should meet is described on each function below.
-const USE_MOCK = true;
+// Backend: routes/v1/tasks.routes.js. The contract is described on each function below.
 
 // POBIERANIE ZADAŃ
 // GET /api/v1/tasks?view=all|personal|shared
@@ -19,8 +16,6 @@ const USE_MOCK = true;
 // "personal" = the caller's private tasks, "shared" = the group's, "all" = both.
 // Private tasks of other members are NEVER returned, whatever the view.
 export const fetchTasksApi = async (view: TaskView): Promise<Task[]> => {
-  if (USE_MOCK) return mock.fetchTasks(view);
-
   const response = await fetchWithGroup(`/api/v1/tasks?view=${view}`);
   if (!response.ok) throw new Error(tNow("errors.api.fetch"));
   return response.json();
@@ -35,8 +30,6 @@ export const fetchTasksArchiveApi = async (
   view: TaskView,
   before: string | null,
 ): Promise<TasksArchivePage> => {
-  if (USE_MOCK) return mock.fetchTasksArchive(view, before);
-
   const params = new URLSearchParams({ view });
   if (before) params.set("before", before);
   const response = await fetchWithGroup(`/api/v1/tasks/archive?${params}`);
@@ -48,8 +41,6 @@ export const fetchTasksArchiveApi = async (
 // PUT /api/v1/tasks/:id  body { completed: boolean }
 // -> Task. The server sets/clears completedAt (so the time comes from one clock).
 export const toggleTaskApi = async (id: string, completed: boolean): Promise<Task> => {
-  if (USE_MOCK) return mock.toggleTask(id, completed);
-
   const response = await fetchWithGroup(`/api/v1/tasks/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -69,8 +60,6 @@ export const toggleTaskApi = async (id: string, completed: boolean): Promise<Tas
 // The server sets createdBy (the member this device is) and createdAt. A private task needs
 // the device to be linked to a member - otherwise 400.
 export const addTaskApi = async (payload: AddTaskPayload): Promise<Task> => {
-  if (USE_MOCK) return mock.addTask(payload);
-
   const response = await fetchWithGroup("/api/v1/tasks", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -91,8 +80,6 @@ export const addTaskApi = async (payload: AddTaskPayload): Promise<Task> => {
 // Does not touch completion (that is the PUT above). A private task can only be edited by its
 // owner, and only its owner can change its visibility.
 export const updateTaskApi = async (id: string, payload: UpdateTaskPayload): Promise<Task> => {
-  if (USE_MOCK) return mock.updateTask(id, payload);
-
   const response = await fetchWithGroup(`/api/v1/tasks/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
@@ -110,8 +97,6 @@ export const updateTaskApi = async (id: string, payload: UpdateTaskPayload): Pro
 // USUWANIE ZADANIA
 // DELETE /api/v1/tasks/:id -> 204. A private task can only be deleted by its owner.
 export const deleteTaskApi = async (id: string): Promise<void> => {
-  if (USE_MOCK) return mock.deleteTask(id);
-
   const response = await fetchWithGroup(`/api/v1/tasks/${id}`, { method: "DELETE" });
 
   if (!response.ok) {
