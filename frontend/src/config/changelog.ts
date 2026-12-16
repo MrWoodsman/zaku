@@ -8,6 +8,15 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.65.0",
+    date: "16.12.2026",
+    changes: [
+      "Nowe pierwsze uruchomienie - najpierw wybierasz język (angielski albo polski), potem w kilku ekranach widzisz, co potrafi aplikacja",
+      "Nowy ekran dołączania do grupy: duży kod pod kulkami domowników zmienia się w trakcie pisania, a przełączanie między „Dołącz” i „Utwórz” niczego nie przesuwa",
+      "„Losuj” zmienia końcówkę kodu, zamiast doklejać kolejne",
+    ],
+  },
+  {
     version: "0.64.1",
     date: "16.12.2026",
     changes: [
