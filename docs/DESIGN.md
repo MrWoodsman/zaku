@@ -132,6 +132,20 @@ ustawiaj w nakładkach własnej obsługi klawiatury ani `bottom`.
   bez wykrzykników w komunikatach systemu.
 - Etykiety bez kropki na końcu, opisy z kropką.
 
+## 8a. Pierwsze uruchomienie
+
+Kolejność: **język → funkcje → grupa → powiadomienia**.
+
+- Pierwsze uruchomienie startuje po angielsku, wybór języka jest na pierwszym ekranie i działa od
+  razu. Kto używał apki wcześniej, zostaje przy swoim języku.
+- Ekrany funkcji przewija się palcem albo przyciskiem. Zawsze jest „Wstecz” i „Pomiń”, a jeden
+  główny przycisk (`variant="raised"`, `h-12`) na dole.
+- **Ilustracje to mini-ekrany apki** (`components/onboarding/Illustrations.tsx`): te same karty,
+  avatary i kółka postępu co w środku, na tle ekranu. Bez dużych ikon w świecących kółkach i bez
+  plików graficznych. Teksty przez `t()`, całość `aria-hidden`.
+- Ilustracja pokazuje tylko to, co apka naprawdę robi.
+- Ruch: co najwyżej jeden element ilustracji „dojeżdża”, gdy ekran staje się aktywny.
+
 ## 9. Stan przejścia na nowy wygląd
 
 Zrobione: wszystkie ekrany, nakładki (drawery), okno potwierdzenia, onboarding, „Co nowego”,

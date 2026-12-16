@@ -153,6 +153,7 @@ body {
 
 @theme inline {
   /* HoldToConfirmButton: light sweeping over the fill, springy pop + flash on completion */
+  --animate-bubble-float: bubble-float 3.6s ease-in-out infinite;
   --animate-hold-shimmer: hold-shimmer 700ms linear infinite;
   --animate-hold-pop: hold-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1);
   --animate-hold-flash: hold-flash 500ms ease-out forwards;
@@ -247,6 +248,13 @@ body {
      against a near-black background. */
   --highlight: oklch(0.7 0.15 55);
   --highlight-foreground: oklch(0.98 0.016 73.684); /* orange-50 */
+}
+
+/* The bubbles of the group screen: a few px up and down (see GroupArt) */
+@keyframes bubble-float {
+  50% {
+    translate: 0 -5px;
+  }
 }
 
 @keyframes hold-shimmer {

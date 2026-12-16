@@ -101,12 +101,16 @@ export const localeOf = (language: Language) =>
 
 export const LANGUAGE_STORAGE_KEY = "shopping-list-language";
 
+// A fresh install starts in English (and offers the choice on its first screen). Someone who used
+// the app before never had to pick Polish, so nothing is stored for them - they keep it. The
+// result is saved, so finishing the onboarding doesn't turn a new user into an "old" one.
 export function getStoredLanguage(): Language {
   try {
     const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    return LANGUAGES.some((language) => language.code === stored)
-      ? (stored as Language)
-      : DEFAULT_LANGUAGE;
+    if (LANGUAGES.some((language) => language.code === stored)) return stored as Language;
+    const first = localStorage.getItem("has-seen-onboarding") ? DEFAULT_LANGUAGE : "en";
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, first);
+    return first;
   } catch {
     return DEFAULT_LANGUAGE;
   }

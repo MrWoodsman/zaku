@@ -1,73 +1,191 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { CheckIcon, ChevronLeftIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ListChecks, Zap, Share2, Smartphone } from "lucide-react";
 import { useLanguage } from "@/components/core/LanguageProvider";
-import type { MessageKey } from "@/i18n";
+import {
+  DepositArt,
+  InstallArt,
+  ListsArt,
+  MealsArt,
+  TasksArt,
+} from "@/components/onboarding/Illustrations";
+import { ZakuLogo } from "@/components/onboarding/ZakuLogo";
+import { LANGUAGES, type MessageKey } from "@/i18n";
+import { cn } from "@/lib/utils";
 
-const steps: { title: MessageKey; desc: MessageKey; icon: typeof ListChecks }[] = [
-  { title: "app.onboarding.welcomeTitle", desc: "app.onboarding.welcomeDesc", icon: ListChecks },
-  { title: "app.onboarding.quickAddTitle", desc: "app.onboarding.quickAddDesc", icon: Zap },
-  { title: "app.onboarding.shareTitle", desc: "app.onboarding.shareDesc", icon: Share2 },
-  { title: "app.onboarding.accessTitle", desc: "app.onboarding.accessDesc", icon: Smartphone },
+interface Slide {
+  title: MessageKey;
+  desc: MessageKey;
+  Art: (props: { active: boolean }) => React.ReactNode;
+}
+
+const FEATURES: Slide[] = [
+  { title: "app.onboarding.listsTitle", desc: "app.onboarding.listsDesc", Art: ListsArt },
+  { title: "app.onboarding.mealsTitle", desc: "app.onboarding.mealsDesc", Art: MealsArt },
+  { title: "app.onboarding.depositTitle", desc: "app.onboarding.depositDesc", Art: DepositArt },
+  { title: "app.onboarding.tasksTitle", desc: "app.onboarding.tasksDesc", Art: TasksArt },
 ];
 
+// The last screen asks to install the app - only in a browser tab, an installed one is done
+const getSlides = (): Slide[] => {
+  if (window.matchMedia("(display-mode: standalone)").matches) return FEATURES;
+  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  return [
+    ...FEATURES,
+    {
+      title: "app.onboarding.installTitle",
+      desc: isIos ? "app.onboarding.installIosDesc" : "app.onboarding.installDesc",
+      Art: InstallArt,
+    },
+  ];
+};
+
+const SCREEN =
+  "flex h-full w-full flex-col bg-background pt-[max(16px,var(--safe-top))] pb-[max(16px,var(--safe-bottom))]";
+const MAIN_BUTTON = "h-12 w-full text-base font-semibold";
+
 export function OnBoardingScreen({ onComplete }: { onComplete: () => void }) {
-  const { t } = useLanguage();
-  const [currentStep, setCurrentStep] = useState(0);
-  const StepIcon = steps[currentStep].icon;
+  const [showFeatures, setShowFeatures] = useState(false);
+
+  return showFeatures ? (
+    <Features onBack={() => setShowFeatures(false)} onComplete={onComplete} />
+  ) : (
+    <Welcome onContinue={() => setShowFeatures(true)} />
+  );
+}
+
+// Language first, so everything after it is already readable
+function Welcome({ onContinue }: { onContinue: () => void }) {
+  const { t, language, setLanguage } = useLanguage();
+  // English first: it is what a fresh install starts in
+  const languages = [...LANGUAGES].sort((a, b) => Number(b.code === "en") - Number(a.code === "en"));
 
   return (
-    <Card className="fixed inset-0 w-full h-full border-none shadow-none bg-background rounded-none flex flex-col justify-between pt-[max(16px,var(--safe-top))]">
-      {" "}
-      <CardContent className="flex-2">
-        <div className="flex h-full items-center justify-center rounded-xl bg-card">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
-            <div className="relative flex size-28 items-center justify-center rounded-full bg-highlight/10">
-              <StepIcon className="size-12 text-highlight" strokeWidth={1.5} />
-            </div>
-          </div>
+    <div className={cn(SCREEN, "animate-in px-6 fade-in duration-300 motion-reduce:animate-none")}>
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 text-center">
+        <ZakuLogo className="h-32 w-auto" />
+        <div className="space-y-2">
+          <h1 className="text-3xl font-semibold tracking-tight">Zaku</h1>
+          <p className="text-muted-foreground text-balance">{t("app.onboarding.tagline")}</p>
         </div>
-      </CardContent>
-      <CardHeader>
-        <CardTitle className="text-2xl font-semibold tracking-tight">{t(steps[currentStep].title)}</CardTitle>
-        <p className="text-muted-foreground">{t(steps[currentStep].desc)}</p>
-      </CardHeader>
-      <CardFooter className="flex flex-col gap-4 border-0 bg-transparent pb-[max(16px,var(--safe-bottom))]">
-        {/* KROPKI (Indykatory) */}
-        <div className="flex gap-2">
-          {steps.map((_, i) => (
-            <div
-              key={i}
-              className={`h-2 rounded-full transition-[width,background-color] duration-200 ease-out motion-reduce:transition-none ${i === currentStep ? "w-6 bg-highlight" : "w-2 bg-muted-foreground/30"}`}
-            />
+      </div>
+
+      <div className="space-y-6">
+        <div
+          role="radiogroup"
+          aria-label={t("app.onboarding.languageLabel")}
+          className="max-h-50 overflow-y-auto overscroll-contain rounded-xl bg-card"
+        >
+          {languages.map(({ code, flag, label }) => (
+            <button
+              key={code}
+              type="button"
+              role="radio"
+              aria-checked={language === code}
+              lang={code}
+              onClick={() => setLanguage(code)}
+              className="flex w-full items-center gap-3 px-4 transition-colors duration-160 ease-snappy not-first:[&>span:last-child]:border-t active:bg-muted motion-reduce:transition-none"
+            >
+              <span className={`fi fi-${flag} shrink-0 rounded-sm`} aria-hidden="true" />
+              <span className="flex min-h-14 flex-1 items-center justify-between border-border/60 text-sm font-medium">
+                {label}
+                {language === code && <CheckIcon className="size-5 text-highlight" />}
+              </span>
+            </button>
           ))}
         </div>
 
-        {/* PRZYCISKI */}
-        <div className="flex w-full gap-2">
-          {currentStep > 0 && (
-            <Button
-              variant="surface"
-              className="h-12 flex-1 text-base"
-              onClick={() => setCurrentStep((s) => s - 1)}
-            >
-              {t("app.onboarding.back")}
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant="raised"
-            className="h-12 flex-1 text-base font-semibold"
-            onClick={() =>
-              currentStep < steps.length - 1 ? setCurrentStep((s) => s + 1) : onComplete()
-            }
+        <Button variant="raised" className={MAIN_BUTTON} onClick={onContinue}>
+          {t("app.onboarding.next")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// A swipeable pager on native scroll snapping: it follows the finger 1:1, keeps its momentum
+// and can be grabbed mid-way, with no gesture code of our own
+function Features({ onBack, onComplete }: { onBack: () => void; onComplete: () => void }) {
+  const { t } = useLanguage();
+  const [slides] = useState(getSlides);
+  const [index, setIndex] = useState(0);
+  const pager = useRef<HTMLDivElement>(null);
+  const isLast = index === slides.length - 1;
+
+  const goTo = (next: number) => {
+    const el = pager.current;
+    if (!el) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: next * el.clientWidth, behavior: reduced ? "instant" : "smooth" });
+  };
+
+  return (
+    <div className={cn(SCREEN, "animate-in fade-in duration-300 motion-reduce:animate-none")}>
+      <div className="flex shrink-0 items-center justify-between px-4">
+        <Button
+          variant="surface"
+          size="icon-lg"
+          className="relative after:absolute after:-inset-1"
+          aria-label={t("app.onboarding.back")}
+          onClick={() => (index === 0 ? onBack() : goTo(index - 1))}
+        >
+          <ChevronLeftIcon />
+        </Button>
+        <button
+          type="button"
+          onClick={onComplete}
+          className="min-h-11 px-2 text-sm font-medium text-muted-foreground transition-opacity duration-160 ease-snappy active:opacity-60 motion-reduce:transition-none"
+        >
+          {t("app.onboarding.skip")}
+        </button>
+      </div>
+
+      <div
+        ref={pager}
+        onScroll={(e) =>
+          setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))
+        }
+        className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {slides.map(({ title, desc, Art }, i) => (
+          <section
+            key={title}
+            aria-hidden={i !== index}
+            className="flex w-full shrink-0 snap-center snap-always flex-col px-6"
           >
-            {currentStep === steps.length - 1 ? t("app.onboarding.start") : t("app.onboarding.next")}
-          </Button>
+            {/* Shorter screens shrink the illustration instead of cutting it off */}
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden py-4 [@media(max-height:600px)]:*:scale-70 [@media(min-height:601px)_and_(max-height:700px)]:*:scale-85 [@media(min-height:800px)_and_(min-width:390px)]:*:scale-110">
+              <Art active={i === index} />
+            </div>
+            <div className="min-h-28 shrink-0 space-y-2 text-center">
+              <h2 className="text-2xl font-bold tracking-tight text-balance">{t(title)}</h2>
+              <p className="text-muted-foreground text-pretty">{t(desc)}</p>
+            </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="flex shrink-0 flex-col items-center gap-4 px-6 pt-4">
+        <div className="flex gap-2" aria-hidden="true">
+          {slides.map(({ title }, i) => (
+            <span
+              key={title}
+              className={cn(
+                "size-2 rounded-full transition-[transform,background-color] duration-200 ease-snappy motion-reduce:transition-none",
+                i === index ? "scale-125 bg-highlight" : "bg-muted-foreground/30",
+              )}
+            />
+          ))}
         </div>
-      </CardFooter>
-    </Card>
+        <Button
+          type="button"
+          variant="raised"
+          className={MAIN_BUTTON}
+          onClick={() => (isLast ? onComplete() : goTo(index + 1))}
+        >
+          {isLast ? t("app.onboarding.start") : t("app.onboarding.next")}
+        </Button>
+      </div>
+    </div>
   );
 }

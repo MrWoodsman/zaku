@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dices, Clock, Info, ShoppingBag } from "lucide-react";
+import { Dices, Clock, Info } from "lucide-react";
 import { ROUTES } from "@/config/routes";
 import { createGroupApi, joinGroupApi, GroupApiError } from "@/api/groups";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/components/core/LanguageProvider";
-
+import { GroupArt } from "@/components/onboarding/Illustrations";
 
 type Mode = "join" | "create";
+
+const randomSuffix = () => Math.random().toString(36).substring(2, 6).toUpperCase();
 
 interface HomeScreenProps {
   onJoin: (id: string) => void;
@@ -17,6 +19,8 @@ interface HomeScreenProps {
 
 export function HomeScreen({ onJoin }: HomeScreenProps) {
   const { t } = useLanguage();
+  // The word a random code starts with
+  const codeWord = t("app.home.codeWord");
   const navigate = useNavigate();
   const [groupId, setGroupId] = useState("");
   const [showHelp, setShowHelp] = useState(false);
@@ -24,12 +28,9 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  // 1. Leniwa inicjalizacja - naprawia błąd "cascading renders"
-  // Stan losuje się tylko RAZ przy pierwszym renderze, bez użycia useEffect
-  const [randomHint] = useState(() => {
-    const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-    return `DOM-${suffix}`;
-  });
+  // Drawn once, on the first render
+  const [hintSuffix] = useState(randomSuffix);
+  const randomHint = `${codeWord}-${hintSuffix}`;
 
   // To samo dla historii z localStorage
   const [recentGroups, setRecentGroups] = useState<string[]>(() => {
@@ -37,14 +38,16 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
     return saved ? JSON.parse(saved) : [];
   });
 
-  const handleAddSuffix = () => {
-    const randomStr = Math.random().toString(36).substring(2, 6).toUpperCase();
-    setGroupId((prev) => {
-      const trimmed = prev.trim();
-      if (trimmed === "") return `GRUPA-${randomStr}`;
-      const separator = trimmed.endsWith("-") ? "" : "-";
-      return `${trimmed}${separator}${randomStr}`;
-    });
+  // The ending added by the last tap, so the next tap swaps it instead of adding another one
+  const addedSuffix = useRef("");
+
+  const handleRandomize = () => {
+    const suffix = `-${randomSuffix()}`;
+    const previous = addedSuffix.current;
+    const typed = groupId.trim();
+    const base = previous && typed.endsWith(previous) ? typed.slice(0, -previous.length) : typed;
+    addedSuffix.current = suffix;
+    setGroupId(`${base.replace(/-+$/, "") || codeWord}${suffix}`);
     setError(null);
   };
 
@@ -87,23 +90,34 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
     <>
       {/* GŁÓWNY EKRAN */}
       <div className="w-full h-full flex flex-col p-4 pt-[max(16px,var(--safe-top))] relative z-10">
-        <div className="flex-1 flex items-center justify-center">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
-            <div className="relative flex size-40 items-center justify-center rounded-full bg-highlight/10">
-              <ShoppingBag className="size-16 text-highlight" strokeWidth={1.5} />
-            </div>
+        {/* Gives way (and hides) when the keyboard or a short screen leaves no room */}
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden [container-type:size]">
+          <div className="flex max-w-full justify-center px-2 [@container(min-height:261px)_and_(max-height:330px)]:scale-80 [@container(min-height:181px)_and_(max-height:260px)]:scale-60 [@container(max-height:180px)]:scale-45 [@container(max-height:120px)]:hidden">
+            {/* Shows the code as it is typed, in the form the server will save it */}
+            <GroupArt code={groupId.trim().toUpperCase().replace(/\s+/g, "-") || randomHint} />
           </div>
         </div>
 
         <div className="flex flex-col gap-6 pb-[max(8px,var(--safe-bottom))]">
           <div className="space-y-1">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              {isCreate ? t("app.home.createTitle") : t("app.home.joinTitle")}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {isCreate ? t("app.home.createDescription") : t("app.home.joinDescription")}
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-2xl font-semibold tracking-tight">
+                {isCreate ? t("app.home.createTitle") : t("app.home.joinTitle")}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowHelp(true)}
+                aria-label={t("app.home.helpLink")}
+                className="-my-2 -mr-2 flex size-11 shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-opacity duration-160 ease-snappy active:opacity-60 motion-reduce:transition-none"
+              >
+                <Info size={20} />
+              </button>
+            </div>
+            {/* Both texts share one cell, so the longer one sets the height for both tabs */}
+            <div className="grid text-sm text-muted-foreground *:col-start-1 *:row-start-1">
+              <p className={cn(!isCreate && "invisible")}>{t("app.home.createDescription")}</p>
+              <p className={cn(isCreate && "invisible")}>{t("app.home.joinDescription")}</p>
+            </div>
           </div>
 
           <div
@@ -128,19 +142,19 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
             ))}
           </div>
 
-          {!isCreate && recentGroups.length > 0 && (
+          {recentGroups.length > 0 && (
             <div className="flex flex-col gap-2.5">
               <div className="flex items-center gap-2 px-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
                 <Clock size={14} />
                 <span>{t("app.home.recent")}</span>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {recentGroups.map((recentId) => (
                   <button
                     key={recentId}
                     disabled={pending}
                     onClick={() => submit(recentId, "join")}
-                    className="min-h-11 rounded-full bg-card px-4 py-2 text-sm font-medium tabular-nums transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="min-h-11 shrink-0 rounded-full bg-card px-4 py-2 text-sm font-medium tabular-nums transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     {recentId}
                   </button>
@@ -153,7 +167,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
             <div className="relative">
               <Input
                 placeholder={t("app.home.placeholder", { hint: randomHint })}
-                className={cn("h-12 rounded-xl border-0 bg-card text-lg uppercase dark:bg-card", isCreate && "pr-28")}
+                className={cn("h-12 rounded-xl border-0 bg-card text-lg uppercase placeholder:normal-case dark:bg-card", isCreate && "pr-28")}
                 aria-invalid={error ? true : undefined}
                 value={groupId}
                 onChange={(e) => {
@@ -167,7 +181,7 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
               {isCreate && (
                 <button
                   type="button"
-                  onClick={handleAddSuffix}
+                  onClick={handleRandomize}
                   className="absolute top-1/2 right-1.5 flex h-9 -translate-y-1/2 items-center gap-1.5 rounded-lg bg-secondary px-3 text-xs font-medium transition-transform duration-160 ease-snappy after:absolute after:-inset-1 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
                 >
                   <Dices size={14} />
@@ -180,19 +194,6 @@ export function HomeScreen({ onJoin }: HomeScreenProps) {
               <p role="alert" className="text-sm text-destructive">
                 {error}
               </p>
-            )}
-
-            {isCreate && (
-              <div className="flex justify-center mt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowHelp(true)}
-                  className="flex min-h-11 cursor-pointer items-center gap-1.5 py-1 text-xs text-muted-foreground transition-opacity active:opacity-60 motion-reduce:transition-none"
-                >
-                  <Info size={12} />
-                  <span>{t("app.home.helpLink")}</span>
-                </button>
-              </div>
             )}
           </div>
 

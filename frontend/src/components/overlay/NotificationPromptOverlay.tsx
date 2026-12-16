@@ -1,5 +1,6 @@
-import { Bell, Loader2Icon } from "lucide-react";
+import { Loader2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NotificationArt } from "@/components/onboarding/Illustrations";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
@@ -26,13 +27,8 @@ export function NotificationPromptOverlay({ onComplete }: { onComplete: () => vo
   return (
     <Card className="fixed inset-0 w-full h-full border-none shadow-none bg-background rounded-none flex flex-col justify-between pt-[max(16px,var(--safe-top))]">
       <CardContent className="flex-2">
-        <div className="flex h-full items-center justify-center rounded-xl bg-card">
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-highlight/20 blur-2xl" />
-            <div className="relative flex size-28 items-center justify-center rounded-full bg-highlight/10">
-              <Bell className="size-12 text-highlight" strokeWidth={1.5} />
-            </div>
-          </div>
+        <div className="flex h-full items-center justify-center">
+          <NotificationArt />
         </div>
       </CardContent>
 

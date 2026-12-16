@@ -2,8 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { Locale } from "date-fns";
 import {
   DEFAULT_LANGUAGE,
-  LANGUAGES,
   LANGUAGE_STORAGE_KEY,
+  getStoredLanguage,
   localeOf,
   translate,
   type Language,
@@ -15,8 +15,6 @@ export type { Language };
 
 type LanguageProviderProps = {
   children: React.ReactNode;
-  defaultLanguage?: Language;
-  storageKey?: string;
 };
 
 type LanguageProviderState = {
@@ -39,32 +37,18 @@ const initialState: LanguageProviderState = {
 
 const LanguageProviderContext = createContext<LanguageProviderState>(initialState);
 
-const isLanguage = (value: unknown): value is Language =>
-  LANGUAGES.some((language) => language.code === value);
-
-export function LanguageProvider({
-  children,
-  defaultLanguage = DEFAULT_LANGUAGE,
-  storageKey = LANGUAGE_STORAGE_KEY,
-  ...props
-}: LanguageProviderProps) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const stored = localStorage.getItem(storageKey);
-    return isLanguage(stored) ? stored : defaultLanguage;
-  });
+export function LanguageProvider({ children }: LanguageProviderProps) {
+  const [language, setLanguageState] = useState<Language>(getStoredLanguage);
 
   // Screen readers and the browser's own UI (spellcheck, hyphenation) follow <html lang>
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
-  const setLanguage = useCallback(
-    (next: Language) => {
-      localStorage.setItem(storageKey, next);
-      setLanguageState(next);
-    },
-    [storageKey],
-  );
+  const setLanguage = useCallback((next: Language) => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
+    setLanguageState(next);
+  }, []);
 
   const t = useCallback<TranslateFn>((key, vars) => translate(language, key, vars), [language]);
 
@@ -80,7 +64,7 @@ export function LanguageProvider({
   );
 
   return (
-    <LanguageProviderContext.Provider {...props} value={value}>
+    <LanguageProviderContext.Provider value={value}>
       {children}
     </LanguageProviderContext.Provider>
   );
