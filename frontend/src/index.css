@@ -105,6 +105,15 @@
       --edge-clearance: 28px;
       --safe-top: calc(env(safe-area-inset-top) + var(--edge-clearance));
     }
+
+    /* iOS 27.3 made the blur much weaker, so no extra space is needed there. CSS
+       can't read the iOS version, so this tests for corner-shape, which first
+       shipped in Safari 27.3. */
+    @supports (corner-shape: squircle) {
+      :root {
+        --edge-clearance: 0px;
+      }
+    }
   }
 }
 

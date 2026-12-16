@@ -8,6 +8,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: "0.64.1",
+    date: "16.12.2026",
+    changes: [
+      "Na iPhonie z iOS 27.3 zniknął niepotrzebny odstęp nad nagłówkami. Na starszych wersjach iOS zostaje, żeby rozmycie u góry ekranu nie zasłaniało treści",
+    ],
+  },
+  {
     version: "0.64.0",
     date: "09.12.2026",
     changes: [
