@@ -54,7 +54,7 @@ export function TaskScreen() {
   return (
     <div className="h-full flex flex-col bg-background">
       <ScreenHeader
-        title={t("app.create.tasksTitle")}
+        title={t("nav.tasks")}
         actions={
           <>
             <ViewFilter value={view} onChange={setView} />
