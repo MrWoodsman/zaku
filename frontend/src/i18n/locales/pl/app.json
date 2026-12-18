@@ -152,10 +152,8 @@
     "unit": "Jednostka",
     "justAdded": "Dodane przed chwilą",
     "noLists": "Żeby dodawać produkty, najpierw utwórz listę",
-    "tasksTitle": "Zadania",
-    "soon": "Wkrótce",
-    "tasksDescription": "Dodasz tu też zadania dla domowników, np. „wynieś śmieci” - z przypomnieniem, kto i kiedy.",
     "addedHint": "Dodawaj po kolei - okno się nie zamknie",
-    "depositTitle": "Nowy kupon"
+    "depositTitle": "Nowy kupon",
+    "task": "Zadanie"
   }
 }

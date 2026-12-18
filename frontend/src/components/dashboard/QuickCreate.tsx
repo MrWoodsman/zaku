@@ -9,8 +9,14 @@ import {
   TicketSlashIcon,
   type LucideIcon,
 } from "lucide-react";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { DepositAddForm } from "@/components/overlay/deposit/depositAddOverlay";
+import { TaskAddForm } from "@/components/overlay/tasks/TaskAddOverlay";
 import { UNITS } from "@/components/overlay/items/ItemAddOverlay";
 import { useLanguage } from "@/components/core/LanguageProvider";
 import { useAllShoppingListsQuery } from "@/hooks/useLists";
@@ -25,19 +31,20 @@ import type { MessageKey } from "@/i18n";
 const LAST_LIST_KEY = "quick-create-list";
 
 // What the sheet is showing: the choice, or the form for one kind
-type Step = "choose" | "product" | "list" | "deposit";
-type Choice = "product" | "list" | "deposit";
+type Step = "choose" | "product" | "list" | "deposit" | "task";
+type Choice = "product" | "list" | "deposit" | "task";
 
 const CHOICES: { id: Choice; labelKey: MessageKey; icon: LucideIcon }[] = [
   { id: "product", labelKey: "app.create.product", icon: ShoppingCartIcon },
   { id: "list", labelKey: "app.create.list", icon: ListChecksIcon },
   { id: "deposit", labelKey: "app.create.deposit", icon: TicketSlashIcon },
+  { id: "task", labelKey: "app.create.task", icon: ListTodoIcon },
 ];
 
 // "Create" on the dashboard: a "+" in the thumb's reach opens one sheet. First you pick what to
 // create, then the same sheet asks only for what that needs - a product's name and amount (many
-// in a row, the sheet stays open), a list's name, a voucher's photo and details. Back is always
-// one tap away, on the title row.
+// in a row, the sheet stays open), a list's name, a voucher's photo and details, a task's fields.
+// Back is always one tap away, on the title row.
 export function QuickCreate() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -63,7 +70,9 @@ export function QuickCreate() {
         ? t("app.create.listTitle")
         : step === "deposit"
           ? t("app.create.depositTitle")
-          : t("app.create.title");
+          : step === "task"
+            ? t("tasks.addTask.title")
+            : t("app.create.title");
 
   return (
     <>
@@ -103,46 +112,31 @@ export function QuickCreate() {
           </DrawerHeader>
 
           {step === "choose" && (
-            <>
-              <div className="grid grid-cols-3 gap-2">
-                {CHOICES.map(({ id, labelKey, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => choose(id)}
-                    className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl bg-card px-1 text-sm font-medium transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
-                  >
-                    <Icon className="size-6 text-muted-foreground" />
-                    {t(labelKey)}
-                  </button>
-                ))}
-              </div>
-
-              {/* Coming soon: says what's next, and isn't a button that does nothing */}
-              <div className="mt-3 flex items-center gap-3 rounded-xl bg-card px-4 py-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-highlight/15 text-highlight">
-                  <ListTodoIcon className="size-5" />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 text-sm font-medium">
-                    {t("app.create.tasksTitle")}
-                    <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                      {t("app.create.soon")}
-                    </span>
-                  </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-muted-foreground">
-                    {t("app.create.tasksDescription")}
-                  </span>
-                </span>
-              </div>
-            </>
+            <div className="grid grid-cols-2 gap-2">
+              {CHOICES.map(({ id, labelKey, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => choose(id)}
+                  className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-xl bg-card px-1 text-sm font-medium transition-transform duration-160 ease-snappy active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
+                >
+                  <Icon className="size-6 text-muted-foreground" />
+                  {t(labelKey)}
+                </button>
+              ))}
+            </div>
           )}
 
           {step === "product" && (
-            <QuickAddProducts preferListId={freshListId} onNewList={() => setStep("list")} />
+            <QuickAddProducts
+              preferListId={freshListId}
+              onNewList={() => setStep("list")}
+            />
           )}
 
-          {step === "deposit" && <DepositAddForm onCreated={() => changeOpen(false)} />}
+          {step === "deposit" && (
+            <DepositAddForm onCreated={() => changeOpen(false)} />
+          )}
 
           {step === "list" && (
             <QuickAddList
@@ -151,6 +145,10 @@ export function QuickCreate() {
                 setStep("product");
               }}
             />
+          )}
+
+          {step === "task" && (
+            <TaskAddForm defaultVisibility="private" onCreated={() => changeOpen(false)} />
           )}
         </DrawerContent>
       </Drawer>
@@ -177,7 +175,10 @@ function QuickAddList({ onCreated }: { onCreated: (listId: string) => void }) {
   };
 
   return (
-    <form onSubmit={submit} className="flex h-12 items-center gap-2 rounded-xl bg-card pr-1.5 pl-4">
+    <form
+      onSubmit={submit}
+      className="flex h-12 items-center gap-2 rounded-xl bg-card pr-1.5 pl-4"
+    >
       <input
         autoFocus
         value={name}
@@ -223,7 +224,9 @@ function QuickAddProducts({
   const [name, setName] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [unit, setUnit] = useState(UNITS[0]);
-  const [added, setAdded] = useState<{ key: number; name: string; amount: string }[]>([]);
+  const [added, setAdded] = useState<
+    { key: number; name: string; amount: string }[]
+  >([]);
 
   const { mutate: addItem } = useAddItemMutation(listId ?? "");
 
@@ -241,7 +244,11 @@ function QuickAddProducts({
     addItem({ name: trimmed, quantity: qty, unit });
     setAdded((previous) =>
       [
-        { key: Date.now(), name: trimmed, amount: `${qty} ${displayUnit(unit, t)}` },
+        {
+          key: Date.now(),
+          name: trimmed,
+          amount: `${qty} ${displayUnit(unit, t)}`,
+        },
         ...previous,
       ].slice(0, 10),
     );
@@ -261,7 +268,9 @@ function QuickAddProducts({
         <span className="min-w-0 flex-1 text-sm text-muted-foreground">
           {t("app.create.noLists")}
         </span>
-        <span className="shrink-0 text-sm font-medium text-highlight">{t("app.create.list")}</span>
+        <span className="shrink-0 text-sm font-medium text-highlight">
+          {t("app.create.list")}
+        </span>
       </button>
     );
   }
@@ -273,7 +282,9 @@ function QuickAddProducts({
     <div className="flex flex-col gap-3">
       <div className="-mx-4 flex min-h-8 items-center gap-2 overflow-x-auto px-4 text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {added.length === 0 ? (
-          <span className="text-muted-foreground">{t("app.create.addedHint")}</span>
+          <span className="text-muted-foreground">
+            {t("app.create.addedHint")}
+          </span>
         ) : (
           <>
             <span className="shrink-0 text-xs text-muted-foreground">

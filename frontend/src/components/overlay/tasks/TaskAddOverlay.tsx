@@ -14,20 +14,55 @@ import { useLanguage } from "@/components/core/LanguageProvider";
 import { useAddTaskMutation } from "@/hooks/useTaskMutations";
 import { showSuccessToast } from "@/utils/toastHandler";
 
-interface TaskAddOverlayProps {
+interface TaskAddFormProps {
   // What the form starts with (the view the user is on: personal -> private)
+  defaultVisibility: TaskVisibility;
+  onCreated: () => void;
+}
+
+// Adding a task, without a drawer of its own - for a sheet that is already open
+export function TaskAddForm({
+  defaultVisibility,
+  onCreated,
+}: TaskAddFormProps) {
+  const { t } = useLanguage();
+  const { mutate: addTask, isPending } = useAddTaskMutation();
+
+  return (
+    <TaskForm
+      defaultVisibility={defaultVisibility}
+      submitLabel={t("tasks.addTask.submit")}
+      isPending={isPending}
+      onSubmit={(payload) =>
+        addTask(payload, {
+          onSuccess: () => {
+            showSuccessToast(
+              t("tasks.addTask.added", { title: payload.title }),
+            );
+            onCreated();
+          },
+        })
+      }
+    />
+  );
+}
+
+interface TaskAddOverlayProps {
   defaultVisibility: TaskVisibility;
 }
 
 export function TaskAddOverlay({ defaultVisibility }: TaskAddOverlayProps) {
   const { t } = useLanguage();
-  const { mutate: addTask, isPending } = useAddTaskMutation();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <Drawer open={isOpen} onOpenChange={setIsOpen}>
       <DrawerTrigger asChild>
-        <Button variant="accent" size="lg" onClick={(e) => e.currentTarget.blur()}>
+        <Button
+          variant="accent"
+          size="lg"
+          onClick={(e) => e.currentTarget.blur()}
+        >
           {t("common.add")} <Plus className="size-4" />
         </Button>
       </DrawerTrigger>
@@ -38,18 +73,9 @@ export function TaskAddOverlay({ defaultVisibility }: TaskAddOverlayProps) {
         </DrawerHeader>
 
         {/* The drawer content unmounts on close, so every opening starts with an empty form */}
-        <TaskForm
+        <TaskAddForm
           defaultVisibility={defaultVisibility}
-          submitLabel={t("tasks.addTask.submit")}
-          isPending={isPending}
-          onSubmit={(payload) =>
-            addTask(payload, {
-              onSuccess: () => {
-                showSuccessToast(t("tasks.addTask.added", { title: payload.title }));
-                setIsOpen(false);
-              },
-            })
-          }
+          onCreated={() => setIsOpen(false)}
         />
       </DrawerContent>
     </Drawer>

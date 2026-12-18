@@ -144,10 +144,8 @@
     "unit": "Unit",
     "justAdded": "Just added",
     "noLists": "To add products, create a list first",
-    "tasksTitle": "Tasks",
-    "soon": "Soon",
-    "tasksDescription": "You'll also add tasks for your household here, like “take out the trash” - with who and when.",
     "addedHint": "Add one after another - the sheet stays open",
-    "depositTitle": "New voucher"
+    "depositTitle": "New voucher",
+    "task": "Task"
   }
 }
