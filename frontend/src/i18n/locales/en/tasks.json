@@ -20,6 +20,8 @@
   },
   "overdueDays": {
     "one": "{count} day overdue",
+    "few": "{count} days overdue",
+    "many": "{count} days overdue",
     "other": "{count} days overdue"
   },
   "item": {

@@ -40,6 +40,8 @@
     "depositSectionTitle": "Vouchers",
     "depositCardCount": {
       "one": "{count} voucher to use",
+      "few": "{count} vouchers to use",
+      "many": "{count} vouchers to use",
       "other": "{count} vouchers to use"
     },
     "depositCardEmptyAction": "Add voucher",
@@ -49,6 +51,8 @@
     "toBuyTitle": "To buy",
     "toBuyInLists": {
       "one": "on {count} list",
+      "few": "on {count} lists",
+      "many": "on {count} lists",
       "other": "on {count} lists"
     },
     "allBought": "All bought",
@@ -56,6 +60,8 @@
     "nothingMoreToday": "Done for today",
     "moreMeals": {
       "one": "+{count} more dish",
+      "few": "+{count} more dishes",
+      "many": "+{count} more dishes",
       "other": "+{count} more dishes"
     },
     "mealsTileEmpty": "Nothing planned",
@@ -66,6 +72,8 @@
     },
     "depositUrgentMany": {
       "one": "{count} voucher worth {amount} expires {when}",
+      "few": "{count} vouchers worth {amount} expire {when}",
+      "many": "{count} vouchers worth {amount} expire {when}",
       "other": "{count} vouchers worth {amount} expire {when}"
     },
     "mealsEmpty": "Nothing planned for today"

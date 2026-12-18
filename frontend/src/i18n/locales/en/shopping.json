@@ -97,6 +97,8 @@
   },
   "allToBuy": {
     "one": "Everything to buy: {count} item",
+    "few": "Everything to buy: {count} items",
+    "many": "Everything to buy: {count} items",
     "other": "Everything to buy: {count} items"
   }
 }

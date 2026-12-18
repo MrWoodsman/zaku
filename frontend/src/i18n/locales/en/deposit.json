@@ -13,10 +13,14 @@
     "toCollect": "To collect",
     "countLine": {
       "one": "{count} voucher",
+      "few": "{count} vouchers",
+      "many": "{count} vouchers",
       "other": "{count} vouchers"
     },
     "expiringLine": {
       "one": "{count} expires soon",
+      "few": "{count} expire soon",
+      "many": "{count} expire soon",
       "other": "{count} expire soon"
     }
   },

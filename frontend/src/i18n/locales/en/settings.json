@@ -32,6 +32,8 @@
     "noPhone": "No phone",
     "phones": {
       "one": "{count} phone",
+      "few": "{count} phones",
+      "many": "{count} phones",
       "other": "{count} phones"
     },
     "you": "you",
