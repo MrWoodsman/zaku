@@ -2,7 +2,7 @@
 
 Jedno miejsce z zasadami wyglądu, żeby każdy ekran wyglądał tak samo i nie trzeba było
 zgadywać. Styl: **„Grafit dopracowany”** - czysto, premium, wygodnie. Wzorcem jest ekran
-główny (`pages/DashboardScreen.tsx`) i Ustawienia.
+główny (`features/dashboard/DashboardScreen.tsx`) i Ustawienia.
 
 Zanim zmienisz UI: przeczytaj to, potem skill `apple-design` (dotyk, ruch, dostępność).
 Jeśli coś tu nie pasuje do nowej potrzeby - najpierw zmień ten plik, potem kod.
@@ -60,13 +60,13 @@ Liczby, kwoty, „2 z 12” - zawsze `tabular-nums`.
 
 | Klocek | Plik | Kiedy |
 |---|---|---|
-| Nagłówek sekcji | `components/dashboard/DashboardCardHeader.tsx` | szara etykieta + link „Planer ›” nad kartą |
-| Kafelek | `components/dashboard/DashboardTile.tsx` | etykieta + duża wartość + 1 linia; `urgent` tylko dla dziś/jutro |
-| Pusty stan | `components/dashboard/EmptyInvite.tsx` | karta: opis po lewej, jedna pomarańczowa akcja po prawej |
-| Postęp listy | `components/dashboard/ProgressRing.tsx` | 40 px po lewej w wierszu listy |
-| Avatar domownika | `components/members/MemberAvatar.tsx` | kolor + pierwsza litera |
-| Ustawienia | `components/settings/SettingsSection.tsx`, `SettingsRow.tsx` | sekcje i wiersze ustawień |
-| Ładowanie ekranu | `components/common/ScreenSkeleton.tsx`, `ui/skeleton.tsx` | zamiast spinnera |
+| Nagłówek sekcji | `features/dashboard/components/DashboardCardHeader.tsx` | szara etykieta + link „Planer ›” nad kartą |
+| Kafelek | `features/dashboard/components/DashboardTile.tsx` | etykieta + duża wartość + 1 linia; `urgent` tylko dla dziś/jutro |
+| Pusty stan | `features/dashboard/components/EmptyInvite.tsx` | karta: opis po lewej, jedna pomarańczowa akcja po prawej |
+| Postęp listy | `shared/components/ProgressRing.tsx` | 40 px po lewej w wierszu listy |
+| Avatar domownika | `features/members/components/MemberAvatar.tsx` | kolor + pierwsza litera |
+| Ustawienia | `features/settings/components/SettingsSection.tsx`, `SettingsRow.tsx` | sekcje i wiersze ustawień |
+| Ładowanie ekranu | `shared/components/ScreenSkeleton.tsx`, `shared/ui/skeleton.tsx` | zamiast spinnera |
 
 ## 6. Wzorce
 
@@ -86,7 +86,7 @@ wygasają jutro”), nie pokazuj tylko pierwszej.
 **Nagłówek ekranu głównego**: data (mała, szara), pod nią tytuł i avatar w jednym wierszu,
 wyśrodkowane względem siebie.
 
-**Nagłówek każdego innego ekranu** (`components/layout/ScreenHeader.tsx`): duży tytuł
+**Nagłówek każdego innego ekranu** (`shared/components/ScreenHeader.tsx`): duży tytuł
 (`text-3xl font-semibold`) jak w Ustawieniach, akcje po prawej w tym samym wierszu, wyszukiwarka
 (`SearchField`) pod tytułem. Bez kolorowego kafelka z ikoną obok tytułu. Przyciski-ikony w
 nagłówku: `Button variant="surface" size="icon-lg"`; jedna główna akcja („Dodaj +”) może być
@@ -97,14 +97,14 @@ rzecz. Gdy rzeczy mają stany (kupony: do wykorzystania / po terminie / wykorzys
 sekcja z etykietą na każdy stan. Stan pokazuje tekst w wierszu (pomarańczowy „wygasa jutro”),
 nie ramka.
 
-**Przycisk „Utwórz”** (`components/dashboard/QuickCreate.tsx`): jedyny pływający przycisk, tylko
+**Przycisk „Utwórz”** (`features/dashboard/components/QuickCreate.tsx`): jedyny pływający przycisk, tylko
 na ekranie głównym, prawy dolny róg nad paskiem. Arkusz: najpierw wybór (siatka 2×2: Produkt,
 Lista, Kupon, Zadanie), potem w tym samym arkuszu pole tylko na to, czego wybór
 potrzebuje. Produkty seriami (arkusz się nie zamyka), nowa lista przechodzi od razu do produktów,
 kupon i zadanie to ich formularze wprost w arkuszu (bez
 drugiego drawera). Wstecz po lewej w linii wyśrodkowanego tytułu.
 
-**Lista zmian** (`components/common/ReleaseChanges.tsx`): w „Co nowego” i historii wersji wpisy
+**Lista zmian** (`features/settings/components/ReleaseChanges.tsx`): w „Co nowego” i historii wersji wpisy
 są pogrupowane pod małymi etykietami Nowe / Ulepszone / Poprawki, w języku aplikacji.
 
 **Wybór osoby** (planer, ekran główny): szara pigułka (`bg-card`), w kolorze osoby tylko gdy
@@ -116,7 +116,7 @@ zaproszenia w dwóch miejscach, chyba że inaczej znikłaby kontrolka (np. wybó
 **Nie chowaj kontrolek razem z treścią.** Jeśli filtr (np. wybór osoby) może dać pusty wynik,
 karta z filtrem zostaje, z pustym stanem w środku.
 
-**Drawer i klawiatura** (`components/ui/drawer.tsx`): może być wysoki (prawie cały ekran), przy
+**Drawer i klawiatura** (`shared/ui/drawer.tsx`): może być wysoki (prawie cały ekran), przy
 otwartej klawiaturze sam skraca się do miejsca nad nią, a treść przewija się w środku. Nie
 ustawiaj w nakładkach własnej obsługi klawiatury ani `bottom`.
 
@@ -144,7 +144,7 @@ Kolejność: **język → funkcje → grupa → powiadomienia**.
   razu. Kto używał apki wcześniej, zostaje przy swoim języku.
 - Ekrany funkcji przewija się palcem albo przyciskiem. Zawsze jest „Wstecz” i „Pomiń”, a jeden
   główny przycisk (`variant="raised"`, `h-12`) na dole.
-- **Ilustracje to mini-ekrany apki** (`components/onboarding/Illustrations.tsx`): te same karty,
+- **Ilustracje to mini-ekrany apki** (`features/onboarding/components/Illustrations.tsx`): te same karty,
   avatary i kółka postępu co w środku, na tle ekranu. Bez dużych ikon w świecących kółkach i bez
   plików graficznych. Teksty przez `t()`, całość `aria-hidden`.
 - Ilustracja pokazuje tylko to, co apka naprawdę robi.

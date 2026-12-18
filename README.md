@@ -74,17 +74,17 @@ A hobby project I mainly build for my own household — I wanted something login
 ```
 zaku/
 ├── backend/            # Express API + SQLite
-│   ├── routes/v1/      # groups, lists, items, recipes, planner, deposits, shops, scan, push
+│   ├── routes/v1/      # groups, lists, items, recipes, planner, tasks, members, deposits, shops, scan, push
 │   ├── services/       # image processing, push, servings
 │   ├── db.js           # DB init and table schema
 │   └── index.js        # starts the server (also serves the frontend build)
 ├── frontend/           # React + Vite PWA
-│   └── src/
-│       ├── pages/      # app screens
-│       ├── components/
-│       ├── hooks/
-│       ├── i18n/       # translations (pl, en) and the t() helper
-│       └── api/        # HTTP client (attaches the group header)
+│   └── src/            # grouped by feature, see docs/STRUCTURE.md
+│       ├── app/        # app shell: layout and bottom navigation
+│       ├── features/   # one folder per feature: screens, components, hooks, API calls
+│       ├── shared/     # UI kit, common components, hooks and the HTTP client
+│       ├── config/     # routes and changelog
+│       └── i18n/       # translations (pl, en) and the t() helper
 ├── shared/             # TS types shared between frontend/backend
 ├── Dockerfile
 ├── docker-compose.yml

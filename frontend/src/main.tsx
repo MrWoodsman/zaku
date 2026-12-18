@@ -6,8 +6,8 @@ import App from "./App.tsx";
 // TANSTACK QUERYY
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "framer-motion";
-import { ThemeProvider } from "./components/core/ThemeProvider.tsx";
-import { LanguageProvider } from "./components/core/LanguageProvider.tsx";
+import { ThemeProvider } from "@/shared/providers/ThemeProvider.tsx";
+import { LanguageProvider } from "@/shared/providers/LanguageProvider.tsx";
 
 const queryClient = new QueryClient();
 

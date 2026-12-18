@@ -4,36 +4,36 @@ import { Toaster } from "sonner";
 
 import { ROUTES } from "@/config/routes";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useGroup } from "./hooks/useGroup";
-import { useDeviceId } from "./hooks/useDeviceId";
-import { usePushNotifications } from "./hooks/usePushNotifications";
-import { useWhatsNew } from "./hooks/useWhatsNew";
+import { useGroup } from "@/shared/hooks/useGroup";
+import { useDeviceId } from "@/shared/hooks/useDeviceId";
+import { usePushNotifications } from "@/features/notifications/hooks/usePushNotifications";
+import { useWhatsNew } from "@/features/settings/hooks/useWhatsNew";
 
 // COMPONENTS
-import { OnBoardingScreen } from "./pages/OnBoardingScreen";
-import { NotificationPromptOverlay } from "./components/overlay/NotificationPromptOverlay";
-import { WhatsNewOverlay } from "./components/overlay/WhatsNewOverlay";
-import { WhoAreYouPrompt } from "./components/members/WhoAreYouPrompt";
-import { AppLayout } from "./components/layout/AppLayout";
+import { OnBoardingScreen } from "@/features/onboarding/OnBoardingScreen";
+import { NotificationPromptOverlay } from "@/features/notifications/overlays/NotificationPromptOverlay";
+import { WhatsNewOverlay } from "@/features/settings/overlays/WhatsNewOverlay";
+import { WhoAreYouPrompt } from "@/features/members/components/WhoAreYouPrompt";
+import { AppLayout } from "@/app/layout/AppLayout";
 
 // SCREENS
-import { ShoppingListsScreen } from "./pages/ShoppingListsScreen";
-import { HomeScreen } from "./pages/HomeScreen";
-import { ShoppingScreen } from "./pages/ShoppingScreen";
-import { SettingsScreen } from "./pages/SettingsScreen";
-import { MembersScreen } from "./pages/MembersScreen";
-import { RecipesScreen } from "./pages/RecipesScreen";
-import { AutoListScreen } from "./pages/AutoListScreen";
-import { ShoppingAllScreen } from "./pages/ShoppingAllScreen";
-import { RecipesDraftsScreen } from "./pages/RecipesDraftsScreen";
-import { RecipeEditorScreen } from "./pages/RecipeEditorScreen";
-import { RecipeViewScreen } from "./pages/RecipeViewScreen";
-import { RecipesAllScreen } from "./pages/RecipesAllScreen";
-import { LogsScreen } from "./pages/LogsScreen";
-import { DepositVouchersScreen } from "./pages/DepositVouchersScreen";
-import { PlannerScreen } from "./pages/PlannerScreen";
-import { DashboardScreen } from "./pages/DashboardScreen";
-import { TaskScreen } from "./pages/TasksScreen";
+import { ShoppingListsScreen } from "@/features/shopping/ShoppingListsScreen";
+import { HomeScreen } from "@/features/onboarding/HomeScreen";
+import { ShoppingScreen } from "@/features/shopping/ShoppingScreen";
+import { SettingsScreen } from "@/features/settings/SettingsScreen";
+import { MembersScreen } from "@/features/members/MembersScreen";
+import { RecipesScreen } from "@/features/recipes/RecipesScreen";
+import { AutoListScreen } from "@/features/shopping/AutoListScreen";
+import { ShoppingAllScreen } from "@/features/shopping/ShoppingAllScreen";
+import { RecipesDraftsScreen } from "@/features/recipes/RecipesDraftsScreen";
+import { RecipeEditorScreen } from "@/features/recipes/RecipeEditorScreen";
+import { RecipeViewScreen } from "@/features/recipes/RecipeViewScreen";
+import { RecipesAllScreen } from "@/features/recipes/RecipesAllScreen";
+import { LogsScreen } from "@/features/shopping/LogsScreen";
+import { DepositVouchersScreen } from "@/features/deposit/DepositVouchersScreen";
+import { PlannerScreen } from "@/features/planner/PlannerScreen";
+import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
+import { TaskScreen } from "@/features/tasks/TasksScreen";
 
 function App() {
   const { groupId, joinGroup, leaveGroup } = useGroup();

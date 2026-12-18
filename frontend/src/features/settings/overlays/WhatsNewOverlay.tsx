@@ -1,0 +1,87 @@
+import { SparklesIcon } from "lucide-react";
+import type { Release } from "@/config/changelog";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/shared/ui/drawer";
+import { Button } from "@/shared/ui/button";
+import { useLanguage } from "@/shared/providers/LanguageProvider";
+import { ReleaseChanges } from "@/features/settings/components/ReleaseChanges";
+
+
+interface WhatsNewOverlayProps {
+  // Releases to show, newest first (empty = closed)
+  releases: Release[];
+  onClose: () => void;
+  // false (popped up after an update): closes only with the button, so the news isn't
+  // skipped by accident. true (opened from Settings): swipe / tap outside work too,
+  // and the "updated to" / "history is in Settings" wording is dropped.
+  openedManually?: boolean;
+}
+
+// Shown once after the app updates to a new version (see useWhatsNew),
+// and on demand from Settings
+export function WhatsNewOverlay({ releases, onClose, openedManually = false }: WhatsNewOverlayProps) {
+  const { t } = useLanguage();
+  const [latest] = releases;
+
+  return (
+    <Drawer
+      open={releases.length > 0}
+      dismissible={openedManually}
+      onOpenChange={(open) => !open && onClose()}
+    >
+      <DrawerContent
+        className="bg-background border-border px-4 pb-[max(24px,var(--safe-bottom))]"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+      >
+        {latest && (
+          <>
+            <DrawerHeader className="items-center px-0 pb-4 text-center">
+              {/* Same glowing icon tile as onboarding / notification prompt */}
+              <div className="relative mb-2">
+                <div className="absolute inset-0 rounded-full bg-highlight/20 blur-xl" />
+                <div className="relative flex size-14 items-center justify-center rounded-full bg-highlight/10 text-highlight">
+                  <SparklesIcon className="size-7" />
+                </div>
+              </div>
+              <DrawerTitle className="text-xl">{t("app.whatsNew.title")}</DrawerTitle>
+              <DrawerDescription>
+                {openedManually ? t("app.whatsNew.manual") : t("app.whatsNew.updated")}
+                <span className="font-medium tabular-nums text-foreground">v{latest.version}</span>
+                {openedManually && ` · ${latest.date}`}
+              </DrawerDescription>
+            </DrawerHeader>
+
+            <div className="flex max-h-[50vh] flex-col gap-5 overflow-y-auto pr-1" data-vaul-no-drag>
+              {releases.map((release, releaseIndex) => (
+                <div key={release.version} className="flex flex-col gap-2.5">
+                  {/* Version headers only when more than one release is missed */}
+                  {releases.length > 1 && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-semibold tabular-nums">v{release.version}</span>
+                      <span className="text-xs tabular-nums text-muted-foreground">{release.date}</span>
+                    </div>
+                  )}
+                  <ReleaseChanges changes={release.changes} highlighted={releaseIndex === 0} />
+                </div>
+              ))}
+            </div>
+
+            <Button variant="raised" className="mt-5 h-11 w-full" onClick={onClose}>
+              {openedManually ? t("common.close") : t("app.whatsNew.gotIt")}
+            </Button>
+            {!openedManually && (
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                {t("app.whatsNew.historyHint")}
+              </p>
+            )}
+          </>
+        )}
+      </DrawerContent>
+    </Drawer>
+  );
+}
