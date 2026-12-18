@@ -1,12 +1,43 @@
 // Release history shown in VersionBadge (Settings) and WhatsNewOverlay.
 // The newest release MUST always be the FIRST entry - LATEST_VERSION comes from it.
+// Written only when releasing (rules in CLAUDE.md, "Releases")
+export type ChangeType = "new" | "improved" | "fix";
+
+export interface Change {
+  type: ChangeType;
+  pl: string;
+  en: string;
+}
+
 export interface Release {
   version: string;
   date: string;
-  changes: string[];
+  // Plain strings are releases from before types and English - Polish only, shown as they are
+  changes: Change[] | string[];
 }
 
 export const CHANGELOG: Release[] = [
+  {
+    version: "0.66.0",
+    date: "18.12.2026",
+    changes: [
+      {
+        type: "new",
+        pl: "Zadanie dodasz też z przycisku „+” na ekranie głównym, w tym samym oknie",
+        en: "You can now add a task from the “+” button on the home screen, in the same sheet",
+      },
+      {
+        type: "improved",
+        pl: "Historia zmian jest pogrupowana na nowości, ulepszenia i poprawki, a nowe wpisy są też po angielsku",
+        en: "The change history is grouped into new, improved and fixed, and new entries are in English too",
+      },
+      {
+        type: "fix",
+        pl: "Przy szybkim dodawaniu produktów okno nie przesuwa się już na boki",
+        en: "The quick add products sheet no longer slides sideways",
+      },
+    ],
+  },
   {
     version: "0.65.0",
     date: "16.12.2026",

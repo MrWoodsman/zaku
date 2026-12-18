@@ -128,7 +128,12 @@
   "version": {
     "history": "Change history",
     "description": "Everything that has changed in the app",
-    "latest": "Latest"
+    "latest": "Latest",
+    "types": {
+      "new": "New",
+      "improved": "Improved",
+      "fix": "Fixes"
+    }
   },
   "underConstruction": "Under construction",
   "create": {

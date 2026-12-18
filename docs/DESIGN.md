@@ -104,6 +104,9 @@ potrzebuje. Produkty seriami (arkusz się nie zamyka), nowa lista przechodzi od 
 kupon i zadanie to ich formularze wprost w arkuszu (bez
 drugiego drawera). Wstecz po lewej w linii wyśrodkowanego tytułu.
 
+**Lista zmian** (`components/common/ReleaseChanges.tsx`): w „Co nowego” i historii wersji wpisy
+są pogrupowane pod małymi etykietami Nowe / Ulepszone / Poprawki, w języku aplikacji.
+
 **Wybór osoby** (planer, ekran główny): szara pigułka (`bg-card`), w kolorze osoby tylko gdy
 jest wybrana. Nigdy pełny pomarańczowy przycisk.
 

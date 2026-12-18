@@ -10,9 +10,10 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRightIcon, CheckCircle2, HistoryIcon } from "lucide-react";
+import { ArrowUpRightIcon, HistoryIcon } from "lucide-react";
 import { CHANGELOG } from "@/config/changelog";
 import { useLanguage } from "@/components/core/LanguageProvider";
+import { ReleaseChanges } from "@/components/common/ReleaseChanges";
 
 
 export function VersionBadge() {
@@ -67,17 +68,7 @@ export function VersionBadge() {
               <span className="text-xs text-muted-foreground tabular-nums">{latestRelease.date}</span>
             </div>
 
-            <ul className="flex flex-col gap-2">
-              {latestRelease.changes.map((change, index) => (
-                <li
-                  key={index}
-                  className="flex items-start text-sm text-foreground/85 leading-relaxed"
-                >
-                  <CheckCircle2 className="mr-2 size-4 text-highlight shrink-0 mt-0.5" />
-                  <span>{change}</span>
-                </li>
-              ))}
-            </ul>
+            <ReleaseChanges changes={latestRelease.changes} highlighted />
           </div>
 
           {/* Starsze wersje - stonowane, żeby uwaga zostawała na najnowszej */}
@@ -94,17 +85,7 @@ export function VersionBadge() {
                   <span className="text-xs text-muted-foreground tabular-nums">{release.date}</span>
                 </div>
 
-                <ul className="flex flex-col gap-2">
-                  {release.changes.map((change, index) => (
-                    <li
-                      key={index}
-                      className="flex items-start text-sm text-foreground/70 leading-relaxed"
-                    >
-                      <CheckCircle2 className="mr-2 size-4 text-muted-foreground shrink-0 mt-0.5" />
-                      <span>{change}</span>
-                    </li>
-                  ))}
-                </ul>
+                <ReleaseChanges changes={release.changes} />
               </div>
             ))}
           </div>

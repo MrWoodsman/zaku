@@ -1,4 +1,4 @@
-import { CheckCircle2, SparklesIcon } from "lucide-react";
+import { SparklesIcon } from "lucide-react";
 import type { Release } from "@/config/changelog";
 import {
   Drawer,
@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/drawer";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/core/LanguageProvider";
+import { ReleaseChanges } from "@/components/common/ReleaseChanges";
 
 
 interface WhatsNewOverlayProps {
@@ -65,20 +66,7 @@ export function WhatsNewOverlay({ releases, onClose, openedManually = false }: W
                       <span className="text-xs tabular-nums text-muted-foreground">{release.date}</span>
                     </div>
                   )}
-                  <ul className="flex flex-col gap-2">
-                    {release.changes.map((change, index) => (
-                      <li key={index} className="flex items-start text-sm leading-relaxed text-foreground/85">
-                        <CheckCircle2
-                          className={
-                            releaseIndex === 0
-                              ? "mt-0.5 mr-2 size-4 shrink-0 text-highlight"
-                              : "mt-0.5 mr-2 size-4 shrink-0 text-muted-foreground"
-                          }
-                        />
-                        <span>{change}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <ReleaseChanges changes={release.changes} highlighted={releaseIndex === 0} />
                 </div>
               ))}
             </div>

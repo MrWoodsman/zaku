@@ -136,7 +136,12 @@
   "version": {
     "history": "Historia zmian",
     "description": "Wszystko, co zmieniło się w aplikacji",
-    "latest": "Najnowsza"
+    "latest": "Najnowsza",
+    "types": {
+      "new": "Nowe",
+      "improved": "Ulepszone",
+      "fix": "Poprawki"
+    }
   },
   "underConstruction": "W Trakcie budowy",
   "create": {
