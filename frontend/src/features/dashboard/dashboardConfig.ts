@@ -7,7 +7,7 @@ import type { MealSlot } from "@shared/types";
 export const DASHBOARD_URGENT_DAYS = 1;
 
 // From this hour on (0-24) a meal counts as over: today's meals card folds it to one line,
-// and it opens with a tap; the "next meal" tile skips it. 24 = never over (the last meal).
+// and it opens with a tap. 24 = never over (the last meal).
 export const DASHBOARD_MEAL_ENDS_AT: Record<MealSlot, number> = {
   breakfast: 10,
   second_breakfast: 12,
@@ -18,3 +18,7 @@ export const DASHBOARD_MEAL_ENDS_AT: Record<MealSlot, number> = {
 
 // How many shopping lists are listed; the rest are one tap away on "Wszystkie"
 export const DASHBOARD_MAX_LISTS = 3;
+
+// How many tasks are listed (one place goes to a task without a day); the rest are one tap away
+// on the tasks screen
+export const DASHBOARD_MAX_TASKS = 3;

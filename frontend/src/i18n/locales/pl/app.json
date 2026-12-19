@@ -30,13 +30,13 @@
     "mealsCardTitle": "Posiłki na dziś",
     "mealsNotLoaded": "Nie udało się wczytać planu",
     "shopingCardTitle": "Listy zakupów",
+    "shopingCardTitleToBuy": "Listy · {count} do kupienia",
+    "shopingCardOpenLists": "Listy",
     "shopingCardActionLabel": "Wszystkie",
     "shopingCardNotLoaded": "Nie udało się wczytać list",
     "shopingCardEmpty": "Nie masz jeszcze list zakupów",
-    "shopingListEmpty": "Pusta lista",
     "shopingListProgress": "{done} z {total} kupione",
     "mealsCardActionLabel": "Planer",
-    "depositCardEmpty": "Nie masz kuponów do wykorzystania",
     "depositSectionTitle": "Kupony",
     "depositCardCount": {
       "one": "{count} kupon do wykorzystania",
@@ -44,27 +44,10 @@
       "many": "{count} kuponów do wykorzystania",
       "other": "{count} kuponu do wykorzystania"
     },
-    "depositCardEmptyAction": "Dodaj kupon",
     "mealsEmptyAction": "Zaplanuj",
     "shopingCardEmptyAction": "Utwórz listę",
     "retry": "Spróbuj ponownie",
-    "toBuyTitle": "Do kupienia",
-    "toBuyInLists": {
-      "one": "na {count} liście",
-      "few": "na {count} listach",
-      "many": "na {count} listach",
-      "other": "na {count} listy"
-    },
     "allBought": "Wszystko kupione",
-    "today": "Dziś",
-    "nothingMoreToday": "Na dziś koniec",
-    "moreMeals": {
-      "one": "+{count} danie",
-      "few": "+{count} dania",
-      "many": "+{count} dań",
-      "other": "+{count} dania"
-    },
-    "mealsTileEmpty": "Nic w planie",
     "urgentWhen": {
       "today": "dziś",
       "tomorrow": "jutro",
@@ -76,7 +59,20 @@
       "many": "{count} kuponów na {amount} wygasa {when}",
       "other": "{count} kuponu na {amount} wygasa {when}"
     },
-    "mealsEmpty": "Nic nie zaplanowano na dziś"
+    "mealsEmpty": "Nic nie zaplanowano na dziś",
+    "tasksCardTitle": "Zadania",
+    "tasksToDo": "{count} do zrobienia",
+    "tasksOverdue": "{count} po terminie",
+    "tasksCardActionLabel": "Wszystkie",
+    "tasksNotLoaded": "Nie udało się wczytać zadań",
+    "tasksEmpty": "Nic do zrobienia",
+    "tasksEmptyAction": "Dodaj zadanie",
+    "tasksMore": {
+      "one": "Jeszcze {count} zadanie",
+      "few": "Jeszcze {count} zadania",
+      "many": "Jeszcze {count} zadań",
+      "other": "Jeszcze {count} zadania"
+    }
   },
   "onboarding": {
     "tagline": "Domowe sprawy w jednej apce. Bez konta i hasła.",

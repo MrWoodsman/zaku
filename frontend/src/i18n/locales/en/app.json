@@ -31,12 +31,12 @@
     "mealsCardActionLabel": "Planner",
     "mealsNotLoaded": "Couldn't load the plan",
     "shopingCardTitle": "Shopping lists",
+    "shopingCardTitleToBuy": "Lists · {count} to buy",
+    "shopingCardOpenLists": "Lists",
     "shopingCardActionLabel": "All",
     "shopingCardNotLoaded": "Couldn't load the lists",
     "shopingCardEmpty": "You don't have any shopping lists yet",
-    "shopingListEmpty": "Empty list",
     "shopingListProgress": "{done} of {total} bought",
-    "depositCardEmpty": "You have no vouchers to use",
     "depositSectionTitle": "Vouchers",
     "depositCardCount": {
       "one": "{count} voucher to use",
@@ -44,27 +44,10 @@
       "many": "{count} vouchers to use",
       "other": "{count} vouchers to use"
     },
-    "depositCardEmptyAction": "Add voucher",
     "mealsEmptyAction": "Plan",
     "shopingCardEmptyAction": "Create list",
     "retry": "Try again",
-    "toBuyTitle": "To buy",
-    "toBuyInLists": {
-      "one": "on {count} list",
-      "few": "on {count} lists",
-      "many": "on {count} lists",
-      "other": "on {count} lists"
-    },
     "allBought": "All bought",
-    "today": "Today",
-    "nothingMoreToday": "Done for today",
-    "moreMeals": {
-      "one": "+{count} more dish",
-      "few": "+{count} more dishes",
-      "many": "+{count} more dishes",
-      "other": "+{count} more dishes"
-    },
-    "mealsTileEmpty": "Nothing planned",
     "urgentWhen": {
       "today": "today",
       "tomorrow": "tomorrow",
@@ -76,7 +59,20 @@
       "many": "{count} vouchers worth {amount} expire {when}",
       "other": "{count} vouchers worth {amount} expire {when}"
     },
-    "mealsEmpty": "Nothing planned for today"
+    "mealsEmpty": "Nothing planned for today",
+    "tasksCardTitle": "Tasks",
+    "tasksToDo": "{count} to do",
+    "tasksOverdue": "{count} overdue",
+    "tasksCardActionLabel": "All",
+    "tasksNotLoaded": "Couldn't load the tasks",
+    "tasksEmpty": "Nothing to do",
+    "tasksEmptyAction": "Add task",
+    "tasksMore": {
+      "one": "{count} more task",
+      "few": "{count} more tasks",
+      "many": "{count} more tasks",
+      "other": "{count} more tasks"
+    }
   },
   "onboarding": {
     "tagline": "Your household in one app. No account, no password.",

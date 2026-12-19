@@ -91,7 +91,8 @@ export function TaskItem({ task, onToggle }: TaskItemProps) {
       <Checkbox
         checked={isChecked}
         onCheckedChange={() => onToggle(task)}
-        className="mt-0.5 h-4 w-4 shrink-0"
+        // 16px box; the pseudo-element stretches the tap area to 44px
+        className="mt-0.5 h-4 w-4 shrink-0 after:-inset-3.5"
       />
 
       {/* The text part opens the details; the checkbox next to it only ticks */}

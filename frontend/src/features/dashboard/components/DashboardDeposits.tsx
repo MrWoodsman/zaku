@@ -23,9 +23,9 @@ const PARAMS: DepositListParams = {
   showUsed: false,
 };
 
-// The wide tile at the top: money waiting in deposit vouchers. It turns orange only when a
+// The tile at the top: money waiting in deposit vouchers. It turns orange only when a
 // voucher runs out today or tomorrow - the one moment the screen should shout. The rest of the
-// time it's a plain tile, so orange keeps meaning "now".
+// time it's a plain tile, so orange keeps meaning "now". Without vouchers there's no tile.
 export function DashboardDeposits({ className }: { className?: string }) {
   const navigate = useNavigate();
   const { t, locale, dateLocale } = useLanguage();
@@ -37,25 +37,8 @@ export function DashboardDeposits({ className }: { className?: string }) {
   // Keeps the tile's place while loading, so the grid doesn't jump
   if (!summary) return <Skeleton className={`min-h-28 rounded-xl ${className ?? ""}`} />;
 
-  const open = () => navigate(ROUTES.DEPOSIT_SCREEN);
-
-  if (summary.count === 0) {
-    return (
-      <DashboardTile
-        icon={TicketSlashIcon}
-        label={t("app.dashboard.depositSectionTitle")}
-        value={t("app.dashboard.depositCardEmpty")}
-        textValue
-        detail={
-          <span className="font-medium text-highlight">
-            {t("app.dashboard.depositCardEmptyAction")}
-          </span>
-        }
-        onClick={open}
-        className={className}
-      />
-    );
-  }
+  // No vouchers, no tile: it would only push the rest down (a new one is added with "+")
+  if (summary.count === 0) return null;
 
   // The first page already comes sorted by expiry. Expired ones can't be spent; of the rest,
   // the ones running out today or tomorrow make the tile urgent.
@@ -106,7 +89,7 @@ export function DashboardDeposits({ className }: { className?: string }) {
       value={formatDepositValue(summary.total, locale, currency)}
       detail={detail}
       urgent={urgent}
-      onClick={open}
+      onClick={() => navigate(ROUTES.DEPOSIT_SCREEN)}
       className={className}
     />
   );

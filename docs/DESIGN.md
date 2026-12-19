@@ -78,10 +78,22 @@ Liczby, kwoty, „2 z 12” - zawsze `tabular-nums`.
   wierszem. Wszystko w karcie zaczyna się od tej samej lewej linii.
 - Grupy w karcie (np. pory dnia): mała etykieta `text-xs`, separator tylko między grupami.
 
-**Kafelki** (górę ekranu głównego): siatka `grid grid-cols-2 gap-3`, szeroki kafelek
-`col-span-2`. Kafelek pełny pomarańczowy tylko gdy coś wymaga uwagi **dziś/jutro**
+**Układ ekranu głównego**: każda rzecz jest na nim tylko raz. Od góry: kafelek kuponów (tylko
+gdy są kupony), „Posiłki na dziś”, „Zadania”, listy zakupów. Nie ma kafelka z tym samym, co
+pokazuje sekcja niżej. W nagłówku list stoi liczba do kupienia, a wiersze mają tylko listy, na
+których coś zostało (gdy wszystko kupione - jedna linia).
+
+**Kafelek** (kupony): pełny pomarańczowy tylko gdy coś wymaga uwagi **dziś/jutro**
 (`DASHBOARD_URGENT_DAYS`). Kilka pilnych rzeczy naraz - podsumuj („2 kupony na 7,00 zł
 wygasają jutro”), nie pokazuj tylko pierwszej.
+
+**Zadania na ekranie głównym** (`features/dashboard/components/DashboardTasks.tsx`): karta
+z wierszami, tymi samymi co na ekranie zadań (`TaskItem`). Na górze jedna mała linia „N do
+zrobienia” (i ile po terminie), niżej jedna lista, najwyżej 3 wiersze: zaległe i dzisiejsze, przy
+czym jedno miejsce jest dla zadania bez terminu. Reszta pod „Jeszcze N”. Zadania na później
+zostają na ekranie zadań. Odhaczony wiersz zostaje na swoim miejscu.
+Filtr wszystkie / prywatne / wspólne to pigułka w nagłówku sekcji, zapamiętany i wspólny
+z ekranem zadań.
 
 **Nagłówek ekranu głównego**: data (mała, szara), pod nią tytuł i avatar w jednym wierszu,
 wyśrodkowane względem siebie.

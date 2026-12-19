@@ -1,12 +1,11 @@
 import { useLanguage } from "@/shared/providers/LanguageProvider";
 import { DashboardCardHeader } from "@/features/dashboard/components/DashboardCardHeader";
 import { DashboardDeposits } from "@/features/dashboard/components/DashboardDeposits";
-import { DashboardNextMeal } from "@/features/dashboard/components/DashboardNextMeal";
-import { DashboardTile } from "@/features/dashboard/components/DashboardTile";
 import { ProgressRing } from "@/shared/components/ProgressRing";
 import { QuickCreate } from "@/features/dashboard/components/QuickCreate";
 import { DashboardMeals } from "@/features/dashboard/components/DashboardMeals";
 import { DashboardPersonPicker } from "@/features/dashboard/components/DashboardPersonPicker";
+import { DashboardTasks } from "@/features/dashboard/components/DashboardTasks";
 import { EmptyInvite } from "@/features/dashboard/components/EmptyInvite";
 import { DASHBOARD_MAX_LISTS } from "@/features/dashboard/dashboardConfig";
 import { ROUTES } from "@/config/routes";
@@ -19,7 +18,6 @@ import { cn } from "@/shared/lib/utils";
 import { format } from "date-fns";
 import {
   ChevronRightIcon,
-  ShoppingCartIcon,
   UserRoundIcon,
 } from "lucide-react";
 import { useState } from "react";
@@ -43,15 +41,10 @@ export function DashboardScreen() {
   // The request failed and there's nothing older to show: say so, instead of "no lists"
   const listsFailed = listsQuery.isError && !listsQuery.data;
   const mealsFailed = dayQuery.isError && !dayQuery.data;
-  // Lists that still have something to buy - "in 3 lists" on the tile
-  const listsToBuy = lists.filter(
-    (list) => list.itemsIn > list.completedCount,
-  ).length;
+  // Only lists with something left to buy are listed here; the rest are under "Wszystkie"
+  const openLists = lists.filter((list) => list.itemsIn > list.completedCount);
   // Everything still to buy, across all lists
-  const toBuy = lists.reduce(
-    (sum, list) => sum + Math.max(0, list.itemsIn - list.completedCount),
-    0,
-  );
+  const toBuy = openLists.reduce((sum, list) => sum + list.itemsIn - list.completedCount, 0);
 
   // The greeting uses your name once this phone knows who you are (Settings -> who are you)
   const me = useMe();
@@ -97,30 +90,13 @@ export function DashboardScreen() {
         </header>
 
         <div className="flex flex-col gap-6">
-          {/* === KAFELKI: the three answers at a glance - money that can run out, what's left to
-            buy, what's next to eat. Each opens its screen. === */}
-          <div className="grid grid-cols-2 gap-3">
-            <DashboardDeposits className="col-span-2" />
-            <DashboardTile
-              icon={ShoppingCartIcon}
-              label={t("app.dashboard.toBuyTitle")}
-              value={toBuy}
-              detail={
-                isLoadingLists
-                  ? undefined
-                  : toBuy > 0
-                    ? t("app.dashboard.toBuyInLists", { count: listsToBuy })
-                    : t("app.dashboard.allBought")
-              }
-              onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
-            />
-            <DashboardNextMeal meals={dayMeals} />
-          </div>
+          {/* === KUPONY: money that can run out. The only tile - it shows just when there are
+            vouchers; everything else has one place, its section below. === */}
+          <DashboardDeposits />
 
-          {/* === POSILKI NA DZIS: the full day, a row per dish. Hidden only when nobody has
-            anything today - then the "Dziś" tile above already invites to plan. With one person
-            picked it stays, so the picker is still there to switch back. === */}
-          {(dayMeals.length > 0 || mealsFailed || person !== null) && (
+          {/* === POSILKI NA DZIS: the full day, a row per dish; over meals are folded. With
+            nothing planned it's an invitation, like the other sections. === */}
+          {!dayQuery.isLoading && (
             <section>
               <DashboardCardHeader
                 title={t("app.dashboard.mealsCardTitle")}
@@ -147,23 +123,28 @@ export function DashboardScreen() {
                   onClick={() => dayQuery.refetch()}
                 />
               ) : (
-                !dayQuery.isLoading && (
-                  <EmptyInvite
-                    label={t("app.dashboard.mealsEmpty")}
-                    action={t("app.dashboard.mealsEmptyAction")}
-                    onClick={() => navigate(ROUTES.PLANNER)}
-                  />
-                )
+                <EmptyInvite
+                  label={t("app.dashboard.mealsEmpty")}
+                  action={t("app.dashboard.mealsEmptyAction")}
+                  onClick={() => navigate(ROUTES.PLANNER)}
+                />
               )}
             </section>
           )}
+
+          {/* === ZADANIA: overdue, today's and undated ones, ticked off in place === */}
+          <DashboardTasks />
 
           {/* === LISTY ZAKUPOW: one grouped card with rows, so it reads differently from the meals.
             Always there once loaded - with no lists it's an invitation, like the meals. === */}
           {!isLoadingLists && (
             <section>
               <DashboardCardHeader
-                title={t("app.dashboard.shopingCardTitle")}
+                title={
+                  toBuy > 0
+                    ? t("app.dashboard.shopingCardTitleToBuy", { count: toBuy })
+                    : t("app.dashboard.shopingCardTitle")
+                }
                 actionLabel={t("app.dashboard.shopingCardActionLabel")}
                 onAction={() => navigate(ROUTES.SHOPPING_LISTS)}
               />
@@ -179,9 +160,15 @@ export function DashboardScreen() {
                   action={t("app.dashboard.shopingCardEmptyAction")}
                   onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
                 />
+              ) : openLists.length === 0 ? (
+                <EmptyInvite
+                  label={t("app.dashboard.allBought")}
+                  action={t("app.dashboard.shopingCardOpenLists")}
+                  onClick={() => navigate(ROUTES.SHOPPING_LISTS)}
+                />
               ) : (
                 <ul className="overflow-hidden rounded-xl bg-card">
-                  {lists.slice(0, DASHBOARD_MAX_LISTS).map((list, index) => (
+                  {openLists.slice(0, DASHBOARD_MAX_LISTS).map((list, index) => (
                     <li key={list.id}>
                       <button
                         type="button"
@@ -204,12 +191,10 @@ export function DashboardScreen() {
                               {list.name}
                             </span>
                             <span className="block text-xs text-muted-foreground tabular-nums">
-                              {list.itemsIn === 0
-                                ? t("app.dashboard.shopingListEmpty")
-                                : t("app.dashboard.shopingListProgress", {
-                                    done: list.completedCount,
-                                    total: list.itemsIn,
-                                  })}
+                              {t("app.dashboard.shopingListProgress", {
+                                done: list.completedCount,
+                                total: list.itemsIn,
+                              })}
                             </span>
                           </span>
                           <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground opacity-60" />
