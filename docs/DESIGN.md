@@ -128,6 +128,12 @@ drugiego drawera). Wstecz po lewej w linii wyśrodkowanego tytułu.
 **Lista zmian** (`features/settings/components/ReleaseChanges.tsx`): w „Co nowego” i historii wersji wpisy
 są pogrupowane pod małymi etykietami Nowe / Ulepszone / Poprawki, w języku aplikacji.
 
+**Nowe wydanie** (`features/settings/components/NewReleaseCard.tsx`): gdy na GitHubie jest nowsze
+wydanie niż zainstalowane, w Ustawieniach pod tytułem stoi osobna karta (`rounded-xl bg-card`):
+pomarańczowa ikona na `bg-highlight/15`, „Dostępna wersja vX.Y.Z”, w dopisku, że aktualizuje
+administrator, po prawej strzałka na zewnątrz. Otwiera opis wydania. Bez okienek, toastów i
+przycisku aktualizacji; gdy nie da się sprawdzić - nic.
+
 **Wybór osoby** (planer, ekran główny): szara pigułka (`bg-card`), w kolorze osoby tylko gdy
 jest wybrana. Nigdy pełny pomarańczowy przycisk.
 

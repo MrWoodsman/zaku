@@ -80,6 +80,8 @@
   },
   "app": {
     "title": "Aplikacja",
-    "whatsNew": "Co nowego w v{version}"
+    "whatsNew": "Co nowego w v{version}",
+    "newRelease": "Dostępna wersja v{version}",
+    "newReleaseHint": "Zaktualizować może ją administrator serwera."
   }
 }

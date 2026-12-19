@@ -80,6 +80,8 @@
   },
   "app": {
     "title": "App",
-    "whatsNew": "What's new in v{version}"
+    "whatsNew": "What's new in v{version}",
+    "newRelease": "Version v{version} is available",
+    "newReleaseHint": "The server admin can update the app."
   }
 }

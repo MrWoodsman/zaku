@@ -1,6 +1,7 @@
 import { ChevronRight, LogOut, Smartphone, Users } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { VersionBadge } from "@/features/settings/components/VersionBadge";
+import { NewReleaseCard } from "@/features/settings/components/NewReleaseCard";
 import { MeCard } from "@/features/settings/components/MeCard";
 import { GroupCodeRow } from "@/features/settings/components/GroupCodeRow";
 import { SettingsSection } from "@/features/settings/components/SettingsSection";
@@ -24,6 +25,8 @@ export function SettingsScreen({ groupId, onLeave }: { groupId: string; onLeave:
   return (
     <div className="p-4 space-y-6 pt-[max(16px,var(--safe-top))]">
       <h1 className="text-2xl font-bold tracking-tight">{t("settings.title")}</h1>
+
+      <NewReleaseCard />
 
       <MeCard groupId={groupId} />
 
