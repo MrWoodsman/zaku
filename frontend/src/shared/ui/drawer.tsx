@@ -191,6 +191,7 @@ function DrawerContent({
   className,
   children,
   style,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
   // set only while the drawer is open - the content is not in the page otherwise
@@ -230,6 +231,14 @@ function DrawerContent({
               }
             : style
         }
+        // touching a toast is not "outside": it must not close the drawer
+        onPointerDownOutside={(event) => {
+          onPointerDownOutside?.(event);
+          const target = event.target;
+          if (target instanceof Element && target.closest("[data-sonner-toast]")) {
+            event.preventDefault();
+          }
+        }}
         {...props}
       >
         <div className="mx-auto mt-4 hidden h-1 w-25 shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" />

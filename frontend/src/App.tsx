@@ -155,6 +155,8 @@ function App() {
       {/* <--- GLOBALNY TOASTER ---> */}
       <Toaster
         position="top-center"
+        // a toast goes away with a swipe up or to either side
+        swipeDirections={["top", "left", "right"]}
         toastOptions={{ style: { marginTop: "var(--safe-top)" } }}
       />
     </>

@@ -128,6 +128,12 @@
   background: color-mix(in srgb, var(--background), black 40%);
 }
 
+/* An open drawer switches pointer events off for everything outside it; toasts lie over it and
+   must still take a swipe */
+[data-sonner-toast] {
+  pointer-events: auto;
+}
+
 html,
 body {
   overscroll-behavior: none;
