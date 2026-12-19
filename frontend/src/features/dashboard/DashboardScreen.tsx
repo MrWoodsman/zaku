@@ -12,6 +12,7 @@ import { ROUTES } from "@/config/routes";
 import { MemberAvatar } from "@/features/members/components/MemberAvatar";
 import { useAllShoppingListsQuery } from "@/features/shopping/hooks/useLists";
 import { useMe } from "@/features/members/hooks/useMembers";
+import { useKeptScroll } from "@/shared/hooks/useKeptScroll";
 import { usePlannerDay } from "@/features/planner/hooks/usePlannerDay";
 import { toDateKey } from "@/features/planner/plannerDates";
 import { cn } from "@/shared/lib/utils";
@@ -49,10 +50,17 @@ export function DashboardScreen() {
   // The greeting uses your name once this phone knows who you are (Settings -> who are you)
   const me = useMe();
 
+  // Coming back from a list, a recipe etc. lands where you left
+  const scroll = useKeptScroll("dashboard");
+
   return (
     <>
       {/* pb-24: room for the "+" so it never covers the last list */}
-      <div className="relative z-10 h-full w-full overflow-y-auto p-4 pt-[max(16px,var(--safe-top))] pb-24">
+      <div
+        ref={scroll.ref}
+        onScroll={scroll.onScroll}
+        className="relative z-10 h-full w-full overflow-y-auto p-4 pt-[max(16px,var(--safe-top))] pb-24"
+      >
         {/* === NAGLOWEK === */}
         <header className="pb-5">
           <p className="text-sm text-muted-foreground first-letter:uppercase">
