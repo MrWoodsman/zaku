@@ -51,7 +51,7 @@ curl -X PUT -H "x-group-id: DOM-AB12" -H "Content-Type: application/json" \
 | `POST`           | `/api/v1/lists/add-from-recipe`              | add a recipe's ingredients to a list            |
 | `POST`           | `/api/v1/lists/:id/seen`                     | mark a list as seen by this device (`deviceId`) |
 | `GET`            | `/api/v1/items`                              | products from all lists                         |
-| `GET`            | `/api/v1/items/completed`                    | purchased products, paged                       |
+| `GET`            | `/api/v1/items/completed`                    | purchased products, paged (`cursor`, `limit`, `until=yyyy-MM-dd`), with who bought them |
 | `PUT` / `DELETE` | `/api/v1/items/:id`                          | edit / delete a single product                  |
 
 ## Recipes

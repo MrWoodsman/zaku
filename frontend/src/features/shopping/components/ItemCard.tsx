@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState } from "react";
 import { Checkbox } from "@/shared/ui/checkbox";
+import { MemberAvatar } from "@/features/members/components/MemberAvatar";
 import { ItemSettingsOverlay } from "@/features/shopping/overlays/ItemSettingsOverlay";
 import { cn } from "@/shared/lib/utils";
 import type { ShoppingItem } from "@shared/types";
@@ -89,6 +90,21 @@ export const ItemCard = memo(
                   <>
                     <span aria-hidden="true">·</span>
                     <span className="truncate">{item.list_name}</span>
+                  </>
+                )}
+
+                {/* Who bought it - nothing when that isn't known */}
+                {item.completed && item.completed_by_name && item.completed_by_color && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <MemberAvatar
+                      name={item.completed_by_name}
+                      color={item.completed_by_color}
+                      className="size-4 text-[9px]"
+                    />
+                    <span className="-ml-0.5 truncate">
+                      {item.completed_by_name}
+                    </span>
                   </>
                 )}
               </span>

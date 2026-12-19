@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 // GET /api/v1/items -> Pobranie wszystkich produktów ze wszystkich list
 router.get("/", async (req, res) => {
   const groupId = req.headers["x-group-id"];
@@ -8,9 +10,11 @@ router.get("/", async (req, res) => {
 
   try {
     let items = await req.db.all(
-      `SELECT i.id, i.name, i.quantity, i.unit, i.completed_at, i.list_id, l.name as list_name 
+      `SELECT i.id, i.name, i.quantity, i.unit, i.completed_at, i.list_id, l.name as list_name,
+         p.name as completed_by_name, p.color as completed_by_color
        FROM items i
        JOIN lists l ON i.list_id = l.id
+       LEFT JOIN planner_people p ON p.id = i.completed_by
        WHERE l.group_id = ? AND i.deleted_at IS NULL AND l.deleted_at IS NULL
        ORDER BY (i.completed_at IS NULL) DESC, i.completed_at DESC, i.name ASC`,
       [groupId],
@@ -26,16 +30,28 @@ router.get("/", async (req, res) => {
 });
 
 // GET /api/v1/items/completed -> Pobiera zakupione przedmioty stronami (kursor po completed_at + id)
+// ?until=yyyy-MM-dd starts the history at that day (it and everything older).
+// The first page also says the oldest day there is, to bound the date picker.
 router.get("/completed", async (req, res) => {
   const groupId = req.headers["x-group-id"];
   if (!groupId) return res.status(401).json({ code: "NO_GROUP", message: "Brak ID grupy" });
 
   const limit = Math.min(Number(req.query.limit) || 50, 100);
   const cursor = req.query.cursor;
+  const until = req.query.until;
+  if (until && !DATE_RE.test(until)) {
+    return res.status(400).json({ code: "INVALID_DATE", message: "Nieprawidłowa data" });
+  }
 
   try {
     const params = [groupId];
+    let untilSql = "";
     let cursorSql = "";
+
+    if (until) {
+      untilSql = "AND i.completed_at < date(?, '+1 day')";
+      params.push(until);
+    }
 
     if (cursor) {
       const separatorIndex = String(cursor).lastIndexOf("_");
@@ -46,10 +62,12 @@ router.get("/completed", async (req, res) => {
     }
 
     const items = await req.db.all(
-      `SELECT i.id, i.name, i.quantity, i.unit, i.completed_at, i.list_id, l.name as list_name
+      `SELECT i.id, i.name, i.quantity, i.unit, i.completed_at, i.list_id, l.name as list_name,
+      p.name as completed_by_name, p.color as completed_by_color
     FROM items i
     JOIN lists l ON i.list_id = l.id
-    WHERE l.group_id = ? AND i.completed_at IS NOT NULL ${cursorSql}
+    LEFT JOIN planner_people p ON p.id = i.completed_by
+    WHERE l.group_id = ? AND i.completed_at IS NOT NULL ${untilSql} ${cursorSql}
     ORDER BY i.completed_at DESC, i.id DESC
     LIMIT ?`,
       [...params, limit + 1],
@@ -63,7 +81,16 @@ router.get("/completed", async (req, res) => {
     const last = page.at(-1);
     const nextCursor = hasMore && last ? `${last.completed_at}_${last.id}` : null;
 
-    res.json({ items: page, nextCursor });
+    let oldestDay;
+    if (!cursor) {
+      const oldest = await req.db.get(
+        `SELECT date(MIN(i.completed_at)) as day FROM items i JOIN lists l ON i.list_id = l.id WHERE l.group_id = ?`,
+        [groupId],
+      );
+      oldestDay = oldest.day;
+    }
+
+    res.json({ items: page, nextCursor, oldestDay });
   } catch (error) {
     req.log.error({ err: error }, "Failed: GET /api/v1/items/completed");
     res.status(500).json({ code: "SERVER_ERROR", message: "Błąd", error: error.message });
@@ -89,10 +116,16 @@ router.put("/:id", async (req, res) => {
     const updates = [];
     const params = [];
 
-    if (typeof completed === "boolean") {
+    if (completed === true) {
+      // Saving an edit of a bought item sends completed: true again - keep when and who.
+      // Who = the member this device is (NULL if it never said).
       updates.push(
-        completed ? "completed_at = datetime('now','localtime')" : "completed_at = NULL",
+        "completed_by = CASE WHEN completed_at IS NULL THEN (SELECT person_id FROM device_members WHERE device_id = ? AND group_id = ?) ELSE completed_by END",
+        "completed_at = COALESCE(completed_at, datetime('now','localtime'))",
       );
+      params.push(req.headers["x-device-id"] || "", groupId);
+    } else if (completed === false) {
+      updates.push("completed_at = NULL", "completed_by = NULL");
     }
     if (name !== undefined) {
       updates.push("name = ?");

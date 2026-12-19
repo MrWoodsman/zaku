@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { Plus, ShoppingBagIcon } from "lucide-react";
+import { LogsIcon, Plus, ShoppingBagIcon } from "lucide-react";
 import { ROUTES } from "@/config/routes";
 import { Button } from "@/shared/ui/button";
 import { ScreenHeader, SearchField } from "@/shared/components/ScreenHeader";
@@ -12,7 +12,7 @@ type ShoppingListsNavbarProps = {
   setInputVal: (val: string) => void;
 };
 
-// Lists screen header: title, "everything to buy" (with the count) and "Add", search under it
+// Lists screen header: title, history, "everything to buy" (with the count) and "Add", search under it
 export function ShoppingListsNavbar({ inputVal, setInputVal, itemToButSum }: ShoppingListsNavbarProps) {
   const { t } = useLanguage();
   const navigate = useNavigate();
@@ -22,6 +22,16 @@ export function ShoppingListsNavbar({ inputVal, setInputVal, itemToButSum }: Sho
       title={t("nav.lists")}
       actions={
         <>
+          <Button
+            variant="surface"
+            size="icon-lg"
+            className="relative after:absolute after:-inset-1"
+            aria-label={t("shopping.history.title")}
+            // The state gives the history a way back here (as a tab it has none)
+            onClick={() => navigate(ROUTES.SHOPPING_HISTORY, { state: { fromLists: true } })}
+          >
+            <LogsIcon className="size-4" />
+          </Button>
           <Button
             variant="surface"
             size="icon-lg"

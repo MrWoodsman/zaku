@@ -15,7 +15,13 @@
   "history": {
     "title": "Ostatnio kupione",
     "emptyTitle": "Brak historii",
-    "emptyDescription": "Kupione produkty będą się tu pojawiać w miarę odhaczania ich na listach."
+    "emptyDescription": "Kupione produkty będą się tu pojawiać w miarę odhaczania ich na listach.",
+    "pickDate": "Wybierz datę",
+    "until": "Do {date}",
+    "showLatest": "Pokaż najnowsze",
+    "emptyUntilTitle": "Nic z tego okresu",
+    "emptyUntilDescription": "Do wybranego dnia nie ma żadnych zakupów.",
+    "retry": "Spróbuj ponownie"
   },
   "auto": {
     "title": "Inteligentna Lista",

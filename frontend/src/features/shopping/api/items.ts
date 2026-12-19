@@ -6,15 +6,17 @@ import { apiErrorMessage, tNow } from "@/i18n";
 export interface CompletedItemsPage {
   items: HistoryItem[];
   nextCursor: string | null;
+  oldestDay?: string | null; // yyyy-MM-dd of the first purchase ever, only on the first page
 }
 
 export const fetchCompletedItems = async (
   cursor?: string | null,
+  until?: string | null, // yyyy-MM-dd: start at this day and go back
 ): Promise<CompletedItemsPage> => {
-  const url = cursor
-    ? `/api/v1/items/completed?cursor=${encodeURIComponent(cursor)}`
-    : "/api/v1/items/completed";
-  const response = await fetchWithGroup(url);
+  const params = new URLSearchParams();
+  if (cursor) params.set("cursor", cursor);
+  if (until) params.set("until", until);
+  const response = await fetchWithGroup(`/api/v1/items/completed?${params}`);
 
   if (!response.ok) throw new Error(tNow("errors.api.fetch"));
 

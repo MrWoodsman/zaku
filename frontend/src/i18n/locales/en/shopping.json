@@ -15,7 +15,13 @@
   "history": {
     "title": "Recently bought",
     "emptyTitle": "No history",
-    "emptyDescription": "Bought items will show up here as you tick them off on your lists."
+    "emptyDescription": "Bought items will show up here as you tick them off on your lists.",
+    "pickDate": "Pick a date",
+    "until": "Up to {date}",
+    "showLatest": "Show latest",
+    "emptyUntilTitle": "Nothing from then",
+    "emptyUntilDescription": "There are no purchases up to the chosen day.",
+    "retry": "Try again"
   },
   "auto": {
     "title": "Smart List",

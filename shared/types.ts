@@ -13,6 +13,9 @@ export interface ShoppingItem {
   quantity: number;
   unit: string;
   completed: boolean;
+  // Who ticked it off; null = not known (bought before this was recorded, or member removed)
+  completed_by_name?: string | null;
+  completed_by_color?: string | null;
 }
 
 export interface HistoryItem extends ShoppingItem {

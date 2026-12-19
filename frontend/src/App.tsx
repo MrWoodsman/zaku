@@ -29,7 +29,7 @@ import { RecipesDraftsScreen } from "@/features/recipes/RecipesDraftsScreen";
 import { RecipeEditorScreen } from "@/features/recipes/RecipeEditorScreen";
 import { RecipeViewScreen } from "@/features/recipes/RecipeViewScreen";
 import { RecipesAllScreen } from "@/features/recipes/RecipesAllScreen";
-import { LogsScreen } from "@/features/shopping/LogsScreen";
+import { ShoppingHistoryScreen } from "@/features/shopping/ShoppingHistoryScreen";
 import { DepositVouchersScreen } from "@/features/deposit/DepositVouchersScreen";
 import { PlannerScreen } from "@/features/planner/PlannerScreen";
 import { DashboardScreen } from "@/features/dashboard/DashboardScreen";
@@ -130,7 +130,10 @@ function App() {
           {/* TASKS */}
           <Route path={ROUTES.TASKS_SCREEN} element={<TaskScreen />} />
           {/* LOGS */}
-          <Route path={ROUTES.LOGS} element={<LogsScreen />} />
+          <Route
+            path={ROUTES.SHOPPING_HISTORY}
+            element={<ShoppingHistoryScreen />}
+          />
           {/* === ???? === */}
           <Route path={ROUTES.AUTO_LIST} element={<AutoListScreen />} />
           {/* === USTAWIENIA === */}

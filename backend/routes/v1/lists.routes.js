@@ -51,7 +51,10 @@ router.get("/:id", async (req, res) => {
     if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     const items = await req.db.all(
-      `SELECT id, name, quantity, unit, completed_at FROM items WHERE list_id = ? AND deleted_at IS NULL`,
+      `SELECT i.id, i.name, i.quantity, i.unit, i.completed_at,
+         p.name AS completed_by_name, p.color AS completed_by_color
+       FROM items i LEFT JOIN planner_people p ON p.id = i.completed_by
+       WHERE i.list_id = ? AND i.deleted_at IS NULL`,
       [listId],
     );
     list.items = items.map((i) => ({ ...i, completed: !!i.completed_at }));
@@ -224,8 +227,10 @@ router.put("/:id/items/mark-all", async (req, res) => {
     if (!list) return res.status(404).json({ code: "NOT_FOUND", message: "Nie znaleziono" });
 
     await req.db.run(
-      `UPDATE items SET completed_at = datetime('now','localtime') WHERE list_id = ? AND completed_at IS NULL AND deleted_at IS NULL`,
-      [req.params.id],
+      `UPDATE items SET completed_at = datetime('now','localtime'),
+         completed_by = (SELECT person_id FROM device_members WHERE device_id = ? AND group_id = ?)
+       WHERE list_id = ? AND completed_at IS NULL AND deleted_at IS NULL`,
+      [req.headers["x-device-id"] || "", groupId, req.params.id],
     );
     res.json({ message: "Wszystko kupione" });
   } catch (error) {
@@ -247,7 +252,7 @@ router.put("/:id/items/reset-all", async (req, res) => {
     if (!list) return res.status(404).json({ code: "LIST_NOT_FOUND", message: "Nie znaleziono listy" });
 
     await req.db.run(
-      `UPDATE items SET completed_at = NULL WHERE list_id = ? AND deleted_at IS NULL`,
+      `UPDATE items SET completed_at = NULL, completed_by = NULL WHERE list_id = ? AND deleted_at IS NULL`,
       [req.params.id],
     );
     res.json({ message: "Reset" });

@@ -27,14 +27,15 @@ export const NAV_TABS: NavTab[] = [
     labelKey: "nav.lists",
     to: ROUTES.SHOPPING_LISTS,
     icon: ListChecks,
-    isActive: (path) => path.startsWith(ROUTES.SHOPPING_LISTS),
+    // the history lives under /shopping too, but has its own tab
+    isActive: (path) => path.startsWith(ROUTES.SHOPPING_LISTS) && path !== ROUTES.SHOPPING_HISTORY,
   },
   {
     id: "history",
     labelKey: "nav.history",
-    to: ROUTES.LOGS,
+    to: ROUTES.SHOPPING_HISTORY,
     icon: LogsIcon,
-    isActive: (path) => path === ROUTES.LOGS,
+    isActive: (path) => path === ROUTES.SHOPPING_HISTORY,
   },
   {
     id: "tasks",

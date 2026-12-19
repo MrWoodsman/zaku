@@ -104,6 +104,15 @@ wyśrodkowane względem siebie.
 nagłówku: `Button variant="surface" size="icon-lg"`; jedna główna akcja („Dodaj +”) może być
 `variant="accent"`.
 
+**Historia i skok do daty** (`features/shopping/ShoppingHistoryScreen.tsx`): w nagłówku przycisk
+z kalendarzem (`variant="surface"`) jako `trigger` w `shared/components/DatePicker.tsx` (z `minDate`:
+rok i miesiąc z listy, tylko dni od pierwszego wpisu do dziś). Wybrany dzień pokazuje pigułka pod tytułem „Do 5 marca 2026 ✕”,
+która wraca do najnowszych. W wierszu po prawej godzina, a kto kupił - w dopisku, tak jak na liście;
+gdy nie wiadomo, kto - nic (żadnego zastępczego kółka).
+
+**Kto kupił na liście** (`features/shopping/components/ItemCard.tsx`): w dopisku kupionego produktu,
+po ilości: `·`, małe kółko `MemberAvatar` (16 px) i imię. Gdy nie wiadomo, kto - nic.
+
 **Kolekcje rzeczy** (listy zakupów, kupony): jedna karta z wierszami, nie osobna karta na każdą
 rzecz. Gdy rzeczy mają stany (kupony: do wykorzystania / po terminie / wykorzystane) - osobna
 sekcja z etykietą na każdy stan. Stan pokazuje tekst w wierszu (pomarańczowy „wygasa jutro”),

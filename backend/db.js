@@ -66,6 +66,16 @@ async function initDB() {
     )
   `);
 
+  // Who ticked the item off (NULL = still to buy, unknown device, or bought before this was
+  // recorded). Added after the table existed; planner_people is created further down, which
+  // SQLite allows for a foreign key.
+  const itemColumns = await db.all(`PRAGMA table_info(items)`);
+  if (!itemColumns.some((column) => column.name === "completed_by")) {
+    await db.exec(
+      `ALTER TABLE items ADD COLUMN completed_by TEXT DEFAULT NULL REFERENCES planner_people(id) ON DELETE SET NULL`,
+    );
+  }
+
   // Generated once on first run and reused forever after - existing push
   // subscriptions are tied to this exact key pair, so it must stay stable.
   await db.exec(`

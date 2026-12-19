@@ -13,6 +13,7 @@ import {
 import { type ShoppingListData } from "@shared/types";
 import { showErrorToast } from "@/shared/utils/toastHandler";
 import { useDeviceId } from "@/shared/hooks/useDeviceId";
+import { useMe } from "@/features/members/hooks/useMembers";
 
 // DODAWANIE PRZEDMIOTÓW
 export const useAddItemMutation = (listId: string) => {
@@ -50,6 +51,7 @@ export const useDeleteItemMutation = (listId: string) => {
 // ZMIANA STANU KUPIENIA
 export const useToggleItemMutation = (id: string) => {
   const queryClient = useQueryClient();
+  const me = useMe();
 
   return useMutation({
     mutationFn: ({ itemId, completed }: { itemId: string; completed: boolean }) =>
@@ -63,7 +65,16 @@ export const useToggleItemMutation = (id: string) => {
         if (!oldData) return oldData;
         return {
           ...oldData,
-          items: oldData.items.map((item) => (item.id === itemId ? { ...item, completed } : item)),
+          items: oldData.items.map((item) =>
+            item.id === itemId
+              ? {
+                  ...item,
+                  completed,
+                  completed_by_name: completed ? me?.name : null,
+                  completed_by_color: completed ? me?.color : null,
+                }
+              : item,
+          ),
         };
       });
 
@@ -122,6 +133,7 @@ export const useUpdateItemMutation = (listId: string) => {
 
 export const useMarkAllMutation = (listID: string) => {
   const queryClient = useQueryClient();
+  const me = useMe();
   return useMutation({
     mutationFn: () => markAllItemsApi(listID),
     onMutate: async () => {
@@ -133,7 +145,12 @@ export const useMarkAllMutation = (listID: string) => {
           if (!oldData) return oldData;
           return {
             ...oldData,
-            items: oldData.items.map((item) => ({ ...item, completed: true })),
+            // already bought ones keep their buyer, like on the server
+            items: oldData.items.map((item) =>
+              item.completed
+                ? item
+                : { ...item, completed: true, completed_by_name: me?.name, completed_by_color: me?.color },
+            ),
             completedCount: oldData.items.length,
           };
         },

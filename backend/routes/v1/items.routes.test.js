@@ -230,6 +230,66 @@ describe("GET /api/v1/items/completed", () => {
     expect(new Set(wszystkieNazwy).size).toBe(5);
   });
 
+  it("zapisuje, kto odznaczył produkt, i nie zmienia tego przy kolejnym zapisie", async () => {
+    const listId = await createList("test-grupa");
+    await addItem("test-grupa", listId, { name: "Produkt" });
+    const itemId = await getItemId(listId, "Produkt");
+    for (const [person, name, device] of [["p1", "Ola", "tel-1"], ["p2", "Jan", "tel-2"]]) {
+      await db.run(
+        "INSERT INTO planner_people (id, group_id, name, color) VALUES (?, 'test-grupa', ?, '#8b5cf6')",
+        [person, name],
+      );
+      await db.run("INSERT INTO device_members (device_id, group_id, person_id) VALUES (?, 'test-grupa', ?)", [
+        device,
+        person,
+      ]);
+      await request(app)
+        .put(`/api/v1/items/${itemId}`)
+        .set("x-group-id", "test-grupa")
+        .set("x-device-id", device)
+        .send({ completed: true });
+    }
+
+    const res = await request(app).get("/api/v1/items/completed").set("x-group-id", "test-grupa");
+
+    expect(res.body.items[0].completed_by_name).toBe("Ola");
+    expect(res.body.items[0].completed_by_color).toBe("#8b5cf6");
+
+    // the same on the list itself and on the combined one
+    const list = await request(app).get(`/api/v1/lists/${listId}`).set("x-group-id", "test-grupa");
+    expect(list.body.items[0].completed_by_name).toBe("Ola");
+    const all = await request(app).get("/api/v1/items").set("x-group-id", "test-grupa");
+    expect(all.body[0].completed_by_name).toBe("Ola");
+  });
+
+  it("until pokazuje wybrany dzień i starsze, a pierwsza strona podaje najstarszy dzień", async () => {
+    const listId = await createList("test-grupa");
+    for (const [name, completedAt] of [
+      ["Stary", "2026-01-10 12:00:00"],
+      ["Wybrany", "2026-03-05 23:59:00"],
+      ["Nowszy", "2026-03-06 00:01:00"],
+    ]) {
+      await addItem("test-grupa", listId, { name });
+      await db.run("UPDATE items SET completed_at = ? WHERE id = ?", [completedAt, await getItemId(listId, name)]);
+    }
+
+    const res = await request(app)
+      .get("/api/v1/items/completed?until=2026-03-05")
+      .set("x-group-id", "test-grupa");
+
+    expect(res.body.items.map((i) => i.name)).toEqual(["Wybrany", "Stary"]);
+    expect(res.body.items[0].completed_by_name).toBeNull();
+    expect(res.body.oldestDay).toBe("2026-01-10");
+  });
+
+  it("odrzuca nieprawidłową datę until", async () => {
+    const res = await request(app)
+      .get("/api/v1/items/completed?until=wczoraj")
+      .set("x-group-id", "test-grupa");
+
+    expect(res.status).toBe(400);
+  });
+
   it("limit jest ograniczony do maksymalnie 100", async () => {
     const res = await request(app)
       .get("/api/v1/items/completed?limit=9999")
