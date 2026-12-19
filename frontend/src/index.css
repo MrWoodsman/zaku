@@ -26,7 +26,9 @@
   letter-spacing: 0.18px;
   color-scheme: dark;
   color: var(--text);
-  background: var(--bg);
+  /* The canvas behind the app: it shows for a moment when iOS resizes the layout for the
+     keyboard, so it has to follow the theme, not stay white */
+  background: var(--background);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -117,6 +119,15 @@
   }
 }
 
+/* While iOS moves the page for the keyboard, it shows bare background around it. With a drawer
+   open, give that the colour of the dimmed page (the overlay is black/40), so it doesn't flash.
+   Both html and body: iOS takes body's colour for what lies outside the page. The app itself
+   keeps its normal colour on #root. */
+:root:has([data-slot="drawer-overlay"][data-state="open"]),
+:root:has([data-slot="drawer-overlay"][data-state="open"]) body {
+  background: color-mix(in srgb, var(--background), black 40%);
+}
+
 html,
 body {
   overscroll-behavior: none;
@@ -129,6 +140,7 @@ body {
 }
 
 #root {
+  background: var(--background);
   display: flex;
   flex-direction: column;
   /* Używamy 100dvh zamiast 100vh - to dynamiczna wysokość, która reaguje na klawiaturę */

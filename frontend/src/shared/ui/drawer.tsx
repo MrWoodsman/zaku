@@ -3,8 +3,14 @@ import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@/shared/lib/utils";
 
-// The on-screen keyboard shrinks only the visual viewport: vh / dvh stay as tall as before, so
-// a drawer lifted above the keyboard would stick out over the top of the screen. We follow
+// Browsers that honour `interactive-widget=resizes-content` (index.html) shrink the whole layout
+// above the keyboard, so a drawer needs no help there. iOS has no way to ask for that support;
+// corner-shape shipped in the same Safari (27.3), as in index.css.
+const LAYOUT_FOLLOWS_KEYBOARD =
+  typeof CSS !== "undefined" && CSS.supports("corner-shape", "squircle");
+
+// Elsewhere the on-screen keyboard shrinks only the visual viewport: vh / dvh stay as tall as
+// before, so a drawer lifted above the keyboard would stick out over the top of the screen. We follow
 // visualViewport ourselves (vaul's own input repositioning goes stale when the keyboard
 // flickers) and report:
 //   inset         - how much of the bottom of the layout viewport the keyboard covers
@@ -106,6 +112,48 @@ function usePageScrollLock(locked: boolean) {
   }, [locked]);
 }
 
+// On focusing a field iOS first pushes the page to bring it into view, then corrects itself once
+// the layout has shrunk - that's the jump. A field that is (for one frame) far above the screen
+// when focused gets no push.
+const TEXT_FIELD =
+  'textarea, input:not([type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="range"], [type="date"], [type="time"])';
+
+function useFocusWithoutJump(content: HTMLElement | null, enabled: boolean) {
+  React.useEffect(() => {
+    if (!content || !enabled) return;
+    let startX = 0;
+    let startY = 0;
+
+    const onStart = (event: TouchEvent) => {
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    };
+
+    const onEnd = (event: TouchEvent) => {
+      const field = event.target;
+      if (!(field instanceof HTMLElement) || !field.matches(TEXT_FIELD)) return;
+      if (field === document.activeElement || !event.cancelable) return;
+      const { clientX, clientY } = event.changedTouches[0];
+      // a swipe that started on the field, not a tap
+      if (Math.hypot(clientX - startX, clientY - startY) > 10) return;
+
+      event.preventDefault();
+      field.style.transform = "translateY(-2000px)";
+      field.focus();
+      requestAnimationFrame(() => {
+        field.style.transform = "";
+      });
+    };
+
+    content.addEventListener("touchstart", onStart, { passive: true });
+    content.addEventListener("touchend", onEnd, { passive: false });
+    return () => {
+      content.removeEventListener("touchstart", onStart);
+      content.removeEventListener("touchend", onEnd);
+    };
+  }, [content, enabled]);
+}
+
 function Drawer({ ...props }: React.ComponentProps<typeof DrawerPrimitive.Root>) {
   return <DrawerPrimitive.Root data-slot="drawer" repositionInputs={false} {...props} />;
 }
@@ -130,7 +178,8 @@ function DrawerOverlay({
     <DrawerPrimitive.Overlay
       data-slot="drawer-overlay"
       className={cn(
-        "fixed inset-0 z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        // reaches below the screen, so the dimming stays put while the keyboard resizes the layout
+        "fixed inset-0 -bottom-[50lvh] z-50 bg-black/40 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className,
       )}
       {...props}
@@ -146,7 +195,8 @@ function DrawerContent({
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
   // set only while the drawer is open - the content is not in the page otherwise
   const [content, setContent] = React.useState<HTMLDivElement | null>(null);
-  const { inset, visibleHeight } = useKeyboard(content !== null);
+  const { inset, visibleHeight } = useKeyboard(content !== null && !LAYOUT_FOLLOWS_KEYBOARD);
+  useFocusWithoutJump(content, LAYOUT_FOLLOWS_KEYBOARD);
   const keyboardOpen = content !== null && visibleHeight !== null;
   usePageScrollLock(keyboardOpen);
 

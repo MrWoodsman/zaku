@@ -130,7 +130,9 @@ karta z filtrem zostaje, z pustym stanem w środku.
 
 **Drawer i klawiatura** (`shared/ui/drawer.tsx`): może być wysoki (prawie cały ekran), przy
 otwartej klawiaturze sam skraca się do miejsca nad nią, a treść przewija się w środku. Nie
-ustawiaj w nakładkach własnej obsługi klawiatury ani `bottom`.
+ustawiaj w nakładkach własnej obsługi klawiatury ani `bottom`. Od iOS 27.3 układ zmniejsza
+sama przeglądarka (`interactive-widget=resizes-content`), a kod drawera działa tylko na
+starszych.
 
 ## 7. Dotyk i ruch
 
