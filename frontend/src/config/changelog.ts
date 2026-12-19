@@ -19,12 +19,37 @@ export interface Release {
 export const CHANGELOG: Release[] = [
   {
     version: "0.66.0",
-    date: "18.12.2026",
+    date: "19.12.2026",
     changes: [
       {
         type: "new",
         pl: "Zadanie dodasz też z przycisku „+” na ekranie głównym, w tym samym oknie",
         en: "You can now add a task from the “+” button on the home screen, in the same sheet",
+      },
+      {
+        type: "new",
+        pl: "Na ekranie głównym widzisz zadania i odhaczasz je na miejscu, z filtrem: wszystkie, prywatne albo wspólne",
+        en: "The home screen now shows your tasks and you can tick them off right there, filtered by all, private or shared",
+      },
+      {
+        type: "new",
+        pl: "Na listach i w historii zakupów widać, kto kupił produkt",
+        en: "Lists and shopping history now show who bought each item",
+      },
+      {
+        type: "new",
+        pl: "W historii zakupów wybierzesz datę, żeby od razu przejść do tego dnia",
+        en: "You can pick a date in the shopping history to jump straight to that day",
+      },
+      {
+        type: "improved",
+        pl: "Ekran główny jest prostszy: liczbę rzeczy do kupienia widać w nagłówku list, a puste listy i kafelek kuponów bez kuponów się nie pokazują",
+        en: "The home screen is simpler: the number of items to buy sits in the lists header, and finished lists and an empty coupon tile are hidden",
+      },
+      {
+        type: "improved",
+        pl: "Komunikaty odsuniesz palcem w górę lub w bok, także gdy otwarte jest okienko",
+        en: "You can swipe notifications up or sideways, even while a sheet is open",
       },
       {
         type: "improved",
@@ -35,6 +60,21 @@ export const CHANGELOG: Release[] = [
         type: "fix",
         pl: "Przy szybkim dodawaniu produktów okno nie przesuwa się już na boki",
         en: "The quick add products sheet no longer slides sideways",
+      },
+      {
+        type: "fix",
+        pl: "Po powrocie na ekran główny jesteś w tym samym miejscu co wcześniej",
+        en: "Going back to the home screen keeps your scroll position",
+      },
+      {
+        type: "fix",
+        pl: "Na iOS 27.3 klawiatura nie przesuwa już strony pod otwartym okienkiem",
+        en: "On iOS 27.3 the keyboard no longer shifts the page behind an open sheet",
+      },
+      {
+        type: "fix",
+        pl: "Edycja kupionego produktu nie zmienia już godziny zakupu",
+        en: "Editing a bought item no longer changes the time it was bought",
       },
     ],
   },
